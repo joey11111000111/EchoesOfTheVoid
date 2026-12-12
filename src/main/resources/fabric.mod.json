@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "echoes_of_the_void",
+  "version": "${version}",
+  "name": "Echoes of the Void",
+  "description": "Exploration, flight and a home among the islands of the End.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["hu.kovtamas.echoesofthevoid.EchoesOfTheVoid"],
+    "client": ["hu.kovtamas.echoesofthevoid.client.EchoesClient"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "${minecraft}",
+    "java": ">=25",
+    "fabric-api": ">=${api}"
+  }
+}

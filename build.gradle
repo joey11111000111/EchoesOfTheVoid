@@ -1,0 +1,72 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = 'hu.kovtamas.echoesofthevoid'
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        echoes_of_the_void {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    def metadata = [version: project.version, minecraft: minecraft_version,
+                    loader: loader_version, api: fabric_api_version]
+    inputs.properties(metadata)
+    filesMatching('fabric.mod.json') { expand(metadata) }
+}
+
+jar {
+    from('LICENSE') { rename { 'LICENSE_echoes_of_the_void' } }
+}
+
+// Keep ordinary builds independent of graphics drivers and a desktop session.
+if (providers.gradleProperty('clientTests').isPresent()) {
+    fabricApi {
+        configureTests {
+            createSourceSet = true
+            modId = 'echoes_of_the_void_test'
+            enableGameTests = false
+            enableClientGameTests = true
+        }
+    }
+
+    // Loom recreates the test directory on every run. Only stage mod JARs.
+    def profileMods = providers.gradleProperty('profileMods')
+    if (profileMods.isPresent()) {
+        def mods = file(profileMods.get())
+        if (!new File(mods, "fabric-api-${fabric_api_version}.jar").isFile()) {
+            throw new GradleException("Expected Fabric API ${fabric_api_version} in ${mods}")
+        }
+        def stageMods = tasks.register('stageProfileMods', Copy) {
+            dependsOn 'deleteGameTestRunDir'
+            from(mods) {
+                include '*.jar'
+                exclude 'fabric-api-*.jar', 'echoes-of-the-void-*.jar'
+            }
+            into layout.buildDirectory.dir('run/clientGameTest/mods')
+        }
+        tasks.named('runClientGameTest') { dependsOn stageMods }
+    }
+}
