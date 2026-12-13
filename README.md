@@ -1,7 +1,7 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.2.0-dev az első játszható részlet. A Suttogó kertek a külső Endben generálódnak.
+A 0.2.1-dev változatban együtt használható a széljáró csizma és az elytra. A Suttogó kertek a külső Endben generálódnak.
 
 ## Első játékpróba Windows alatt
 
@@ -9,7 +9,7 @@ Indítsd el a [Play-Gardens.bat](Play-Gardens.bat) fájlt dupla kattintással. A
 
 1. A széljáró csizma már rajtad van. Ugorj, engedd fel az ugrásgombot, majd a levegőben nyomd meg még egyszer. Földet érés után újra működik.
 2. Keress felfelé szálló fényeket. Dobj közéjük egy blokkot, aztán lépj be te is. Guggolással ereszkedhetsz, oldalra mozdulva kiléphetsz.
-3. Vedd fel az elytrát a második helyről. Az ugrásgomb így a szárnyat nyitja. A légi lépéshez vedd le az elytrát.
+3. Vedd fel az elytrát a második helyről. A levegőben az ugrás nyitja a szárnyat. Ha ehelyett légi lépést szeretnél, tartsd lenyomva a guggolást, és úgy ugorj (alapból Shift + Space). Újabb lépésre csak földet érés után van lehetőség. A guggolást felengedve ugyanabban az ugrásban is szárnyat nyithatsz.
 
 A próba túlélő módban, békés nehézséggel indul. Csak ebben a mentésben kapcsoltuk ki a zuhanási sebzést és be a tárgyak megtartását. A void továbbra is halálos. Az újjáéledési pont a kertben van. Ha eltévedsz, a próba világában használható az `/execute in minecraft:the_end run tp @s 1928.5 64 351.5 180 9` parancs.
 

@@ -2,9 +2,9 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
-Az első játékpróba folyamatban van. Megérkeztek [Tamás első benyomásai és a nyitott ötletek](PLAYTESTS.md). A korábbi átadási jegyzetben feltett kérdések egy részére már válaszolt. A következő körben a csizma és a szárny együttes vezérlését érdemes először tisztázni. A kert sűrűségéről még nincs döntés.
+A [játékpróba](PLAYTESTS.md) alapján a 0.2.1-dev változatban a használható elytra mellett a guggolás és ugrás együtt a csizmáé. A sima ugrás a szárnyat nyitja, így nem kell időzítéssel vagy felszereléscserével választani. A kliens a szárnynyitás hívásánál foglalja le a kombinációt, a légi lépést a szerver engedélyezi. A kliensoldali mixin célpontját verzióváltáskor ellenőrizni kell.
 
-Ellenőrizve a 0.2.0-dev receptjei, a szélhang forrása, a légi lépés és a telepített Java 26.1.2 siklási kopása. Most csak a dokumentáció frissült. A futó próba és a mentés változatlan. Az új javaslatok még nincsenek beépítve.
+Az elkülönített Fabric-próba sikeres a két felszereléssel, az elhasznált lépés ismétlésével és szárnynyitással. Új próbamásolatban munkapad és két bőr is jár. A meglévő mentés változatlan. Következő lépés a közeli szélhang, a két modkészlet ellenőrzése és a nagy légáramlatok tervezése.
 
 ## Ütemezés
 

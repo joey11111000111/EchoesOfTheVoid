@@ -8,8 +8,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 
-final class AirStep {
+public final class AirStep {
     private boolean pressed;
     private boolean available;
     private boolean releasedInAir;
@@ -23,15 +24,20 @@ final class AirStep {
         });
     }
 
+    public static boolean canUseBoots(Player player) {
+        return player.getItemBySlot(EquipmentSlot.FEET).is(GardenContent.BOOTS)
+                && !player.getAbilities().mayfly && !player.isPassenger() && !player.isInLiquid()
+                && !player.onClimbable() && !player.isFallFlying() && player.isAlive();
+    }
+
     private void tick(ServerPlayer player) {
-        boolean jump = player.getLastClientInput().jump();
+        var input = player.getLastClientInput();
+        boolean jump = input.jump();
         boolean tapped = jump && !pressed;
         pressed = jump;
-        if (!player.getItemBySlot(EquipmentSlot.FEET).is(GardenContent.BOOTS)
-                || player.getAbilities().mayfly || player.isPassenger() || player.isInLiquid()
-                || player.onClimbable() || player.isFallFlying() || !player.isAlive()
-                || LivingEntity.canGlideUsing(player.getItemBySlot(EquipmentSlot.CHEST), EquipmentSlot.CHEST)) {
+        if (!canUseBoots(player)) {
             available = false;
+            releasedInAir = false;
             return;
         }
         if (player.onGround()) {
@@ -40,6 +46,8 @@ final class AirStep {
         } else if (!jump) {
             releasedInAir = true;
         } else if (available && releasedInAir && tapped) {
+            if (!input.shift() && LivingEntity.canGlideUsing(player.getItemBySlot(EquipmentSlot.CHEST),
+                    EquipmentSlot.CHEST)) return;
             available = false;
             // Walking and sprinting are client-driven. The server's own delta may be zero.
             var v = player.getKnownMovement();

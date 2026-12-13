@@ -1,0 +1,6 @@
+{
+  "required": true,
+  "package": "hu.kovtamas.echoesofthevoid.client.mixin",
+  "client": ["LocalPlayerMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

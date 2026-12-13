@@ -6,6 +6,9 @@
   "description": "Exploration, flight and a home among the islands of the End.",
   "license": "MIT",
   "environment": "*",
+  "mixins": [
+    { "config": "echoes_of_the_void.client.mixins.json", "environment": "client" }
+  ],
   "entrypoints": {
     "main": ["hu.kovtamas.echoesofthevoid.EchoesOfTheVoid"],
     "client": ["hu.kovtamas.echoesofthevoid.client.EchoesClient"]

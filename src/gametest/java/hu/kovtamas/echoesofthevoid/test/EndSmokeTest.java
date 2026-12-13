@@ -50,6 +50,23 @@ public final class EndSmokeTest implements FabricClientGameTest {
             input.holdKeyFor(o -> o.keyJump, 2);
             context.waitFor(c -> c.player.getY() > 106, 20);
             context.waitFor(c -> c.player.onGround(), 60);
+            server.runCommand("item replace entity @a armor.chest with minecraft:elytra");
+            context.waitFor(c -> c.player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA));
+            context.waitTicks(4);
+            input.holdKeyFor(o -> o.keyJump, 2);
+            context.waitTicks(2);
+            input.holdKey(o -> o.keyShift);
+            context.waitTicks(1);
+            input.holdKeyFor(o -> o.keyJump, 2);
+            context.waitFor(c -> c.player.getY() > 106 && !c.player.isFallFlying(), 20);
+            context.waitFor(c -> c.player.getDeltaMovement().y < -0.05, 20);
+            input.holdKeyFor(o -> o.keyJump, 2);
+            context.waitTicks(2);
+            if (context.computeOnClient(c -> c.player.isFallFlying() || c.player.getDeltaMovement().y > 0)) {
+                throw new AssertionError("Spent step deployed wings or granted a third jump");
+            }
+            input.releaseKey(o -> o.keyShift);
+            context.waitFor(c -> c.player.onGround(), 60);
             server.runCommand("execute in minecraft:the_end run setblock 8 104 8 echoes_of_the_void:star_reed");
             context.waitFor(c -> c.level.getBlockState(new BlockPos(8, 104, 8))
                     .getValueOrElse(BlockStateProperties.LIT, false), 60);
@@ -73,7 +90,6 @@ public final class EndSmokeTest implements FabricClientGameTest {
             server.runCommand("gamemode spectator @a");
             server.runCommand("execute in minecraft:the_end run fill 6 103 6 10 103 10 minecraft:air");
             // Even with the boots equipped, the ordinary jump button must still open an elytra.
-            server.runCommand("item replace entity @a armor.chest with minecraft:elytra");
             server.runCommand("execute in minecraft:the_end run tp @a 8.5 130 8.5 0 0");
             server.runCommand("gamemode survival @a");
             context.waitFor(c -> c.player.getY() > 120 && c.player.getDeltaMovement().y < -0.15);
@@ -108,6 +124,8 @@ public final class EndSmokeTest implements FabricClientGameTest {
             server.runCommand("give @a echoes_of_the_void:nacre 64");
             server.runCommand("give @a echoes_of_the_void:tide_pearl 32");
             server.runCommand("give @a minecraft:ender_pearl 16");
+            server.runCommand("give @a minecraft:crafting_table");
+            server.runCommand("give @a minecraft:leather 2");
             context.waitTicks(15);
             context.runOnClient(c -> c.options.hideGui = true);
             world.getClientLevel().waitForChunksRender();
