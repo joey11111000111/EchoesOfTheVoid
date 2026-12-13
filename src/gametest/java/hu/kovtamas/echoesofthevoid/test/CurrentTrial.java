@@ -26,12 +26,12 @@ final class CurrentTrial {
             server.runCommand("gamerule minecraft:keep_inventory true");
             server.runCommand("gamerule minecraft:fall_damage false");
             server.runCommand("gamemode spectator @a");
-            server.runCommand(END + "tp @a 576.5 112 493.5 180 0");
+            server.runCommand(END + "tp @a 2065.5 132 -897.5 180 0");
             context.waitFor(c -> c.level != null && c.level.dimension() == Level.END && c.player != null, 1200);
             world.getClientLevel().waitForChunksDownload();
-            server.runCommand(END + "fill 572 105 490 580 105 498 echoes_of_the_void:nacre");
-            server.runCommand(END + "fill 576 105 490 576 105 498 echoes_of_the_void:tide_pearl");
-            server.runCommand(END + "spawnpoint @a 576 106 493 180 0");
+            server.runCommand(END + "fill 2061 124 -901 2069 124 -893 echoes_of_the_void:nacre");
+            server.runCommand(END + "fill 2065 124 -901 2065 124 -893 echoes_of_the_void:tide_pearl");
+            server.runCommand(END + "spawnpoint @a 2065 125 -898 180 0");
             server.runCommand("item replace entity @a armor.head with echoes_of_the_void:echo_lens");
             launch(server);
             context.waitFor(c -> c.player.onGround() && !c.player.isSpectator());
@@ -40,27 +40,27 @@ final class CurrentTrial {
             context.takeScreenshot("departure");
 
             depart(context);
-            context.waitFor(c -> c.player.getZ() < 280, 300);
+            context.waitFor(c -> c.player.getZ() < -1110, 300);
             context.takeScreenshot("cruise");
-            context.waitFor(c -> c.player.getZ() < -170 || !c.player.isFallFlying(), 460);
+            context.waitFor(c -> c.player.getZ() < -1560 || !c.player.isFallFlying(), 460);
             double straight = context.computeOnClient(c -> c.player.getY());
             if (wear(server) == 0) throw new AssertionError("Free glide should consume durability");
-            System.out.println("Straight glide at z=-170: " + straight);
-            if (straight < 30 || straight >= 106 || !context.computeOnClient(c -> c.player.isFallFlying())) {
+            System.out.println("Straight glide at z=-1560: " + straight);
+            if (straight < 30 || straight >= 125 || !context.computeOnClient(c -> c.player.isFallFlying())) {
                 throw new AssertionError("Straight glide balance");
             }
 
             server.runCommand("gamemode spectator @a");
             launch(server);
-            context.waitFor(c -> c.player.onGround() && c.player.getZ() > 490 && !c.player.isFallFlying(), 200);
+            context.waitFor(c -> c.player.onGround() && c.player.getZ() > -900 && !c.player.isFallFlying(), 200);
             context.waitTicks(10);
             depart(context);
-            context.waitFor(c -> c.player.getZ() < 280, 300);
+            context.waitFor(c -> c.player.getZ() < -1110, 300);
             // Follow the core at our altitude using yaw alone, only in the test.
             int entryWear = wear(server);
             context.waitFor(c -> {
                 var p = c.player;
-                var t = WindField.thermal(2, 1, c.level.getGameTime());
+                var t = WindField.thermal(6, -3, c.level.getGameTime());
                 var v = p.getDeltaMovement();
                 double x = p.getX() + 9*v.x - t.xAt(p.getY());
                 double z = p.getZ() + 9*v.z - t.zAt(p.getY());
@@ -82,13 +82,13 @@ final class CurrentTrial {
             launch(server);
             server.runCommand("item replace entity @a armor.feet with echoes_of_the_void:drift_boots");
             server.runCommand("give @a minecraft:firework_rocket 16");
-            context.waitFor(c -> c.player.onGround() && c.player.getZ() > 490 && !c.player.isFallFlying(), 200);
+            context.waitFor(c -> c.player.onGround() && c.player.getZ() > -900 && !c.player.isFallFlying(), 200);
             context.waitTicks(10);
         }
         try (var restored = save.open()) {
             restored.getServer().runOnServer(s -> {
                 var player = s.getPlayerList().getPlayers().getFirst();
-                if (player.level().dimension() != Level.END || player.distanceToSqr(576.5, 106, 493.5) > 2
+                if (player.level().dimension() != Level.END || player.distanceToSqr(2065.5, 125, -897.5) > 2
                         || !player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)
                         || player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
                         || player.getRespawnConfig() == null) throw new AssertionError("Trial save failed");
@@ -99,14 +99,14 @@ final class CurrentTrial {
     private static void depart(ClientGameTestContext context) {
         var input = context.getInput();
         input.holdKey(o -> o.keyUp);
-        context.waitFor(c -> c.player.getY() < 105, 80);
+        context.waitFor(c -> c.player.getY() < 124, 80);
         input.releaseKey(o -> o.keyUp);
         input.holdKeyFor(o -> o.keyJump, 2);
         context.waitFor(c -> c.player.isFallFlying(), 20);
     }
 
     private static void traverse(ClientGameTestContext context, TestServerContext server, int j) {
-        var s = context.computeOnClient(c -> WindField.stream(2, j, c.level.getGameTime()));
+        var s = context.computeOnClient(c -> WindField.stream(j == 1 ? 11 : 7, j == 1 ? -4 : 6, c.level.getGameTime()));
         if (s == null || s.life().permanent() != (j == 1)) throw new AssertionError("Missing test stream");
         server.runCommand("gamemode spectator @a");
         server.runCommand(END + String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f %.3f 0",
@@ -151,7 +151,7 @@ final class CurrentTrial {
     }
 
     private static void launch(TestServerContext server) {
-        server.runCommand(END + "tp @a 576.5 106 493.5 180 0");
+        server.runCommand(END + "tp @a 2065.5 125 -897.5 180 0");
         server.runCommand("item replace entity @a armor.chest with minecraft:elytra");
         server.runCommand("gamemode survival @a");
     }

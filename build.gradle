@@ -4,8 +4,11 @@ plugins {
 
 def currents = providers.gradleProperty('currents').isPresent()
 def spires = providers.gradleProperty('spires').isPresent()
-def previewDir = spires ? 'run-spires' : currents ? 'run-currents' : 'run-gardens'
-def previewName = spires ? 'WindSpire' : currents ? 'VoidCurrents' : 'WhisperingGardens'
+def eternal = providers.gradleProperty('eternal').isPresent()
+def trial = eternal ? 'Eternal' : spires ? 'Spires' : currents ? 'Currents' : 'Gardens'
+def worldName = [Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
+def previewDir = 'run-' + trial.toLowerCase(Locale.ROOT)
+def previewName = worldName.replace(' ', '')
 version = project.mod_version
 group = 'hu.kovtamas.echoesofthevoid'
 
@@ -66,15 +69,16 @@ if (providers.gradleProperty('clientTests').isPresent()) {
     tasks.named('runClientGameTest') {
         systemProperty 'echoes.currentTrial', currents.toString()
         systemProperty 'echoes.spireTrial', spires.toString()
+        systemProperty 'echoes.eternalTrial', eternal.toString()
     }
 
     // The test closes and reopens this world before it can become a playable save.
     // The persistent copy lives outside build/ and is never synchronized back.
-    tasks.register(spires ? 'prepareSpires' : currents ? 'prepareCurrents' : 'prepareGardens', Copy) {
+    tasks.register('prepare' + trial, Copy) {
         dependsOn 'runClientGameTest'
         def destination = file("${previewDir}/saves/${previewName}")
         onlyIf { !destination.exists() }
-        from(layout.buildDirectory.dir('run/clientGameTest/saves/' + (spires ? 'Wind Spire' : currents ? 'Void Currents' : 'Whispering Gardens')))
+        from(layout.buildDirectory.dir('run/clientGameTest/saves/' + worldName))
         exclude 'session.lock'
         into destination
         doLast {

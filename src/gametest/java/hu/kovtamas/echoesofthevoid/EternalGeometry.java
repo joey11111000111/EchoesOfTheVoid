@@ -1,0 +1,34 @@
+package hu.kovtamas.echoesofthevoid;
+
+public final class EternalGeometry {
+    public static void verify() {
+        var lanes = EternalCurrent.LANES;
+        if (lanes.size() != 11 || !lanes.getFirst().loop()) throw new AssertionError("Missing lanes");
+        for (var lane : lanes) {
+            var start = lane.points().getFirst();
+            double bearing = Math.atan2(start.z(), start.x());
+            double tangent = start.heading() + (lane.inbound() ? Math.PI : 0);
+            if (Math.abs(Math.hypot(start.x(), start.z()) - 150) > 0.001
+                    || Math.sin(tangent - bearing) < 0.999) throw new AssertionError("Disconnected turn");
+            for (var p : lane.points()) {
+                double vx = Math.cos(p.heading()), vz = Math.sin(p.heading());
+                if (lane.inbound()) { vx = -vx; vz = -vz; }
+                if (EternalCurrent.sample(p.x(), 96, p.z(), vx, vz, -1).force() != 0)
+                    throw new AssertionError("Early wind");
+                if (!lane.loop() && lane.length() - p.distance() < 60) continue;
+                if (EternalCurrent.sample(p.x(), 96, p.z(), vx, vz, 400).force() < 0.999)
+                    throw new AssertionError("Gap at " + p);
+                if (lane.sample(p.x(), 96, p.z(), -vx, -vz, 400, EternalCurrent.Push.NONE).force() > 0)
+                    throw new AssertionError("Upstream boost");
+            }
+        }
+        for (int i = 1; i < lanes.size(); i += 2) {
+            var a = lanes.get(i).points().getLast();
+            var b = lanes.get(i+1).points().getLast();
+            if (Math.abs(Math.hypot(a.x()-b.x(), a.z()-b.z()) - 156) > 0.01)
+                throw new AssertionError("Wrong pairing");
+        }
+    }
+
+    public static void main(String[] args) { verify(); }
+}

@@ -5,6 +5,7 @@ import java.util.SplittableRandom;
 /** Stateless wind map. Only world ticks advance it, even across a save and reload. */
 public final class WindField {
     public static final int SPACING = 368;
+    public static final int INNER_GAP = 1024;
     public static final int FLOOR = 12, CEILING = 235;
     private static final int OFFSET_X = -160, OFFSET_Z = -48;
     private static final double TAU = 2 * Math.PI;
@@ -94,7 +95,7 @@ public final class WindField {
     }
 
     private static long key(int i, int j) {
-        // Pick a stable map where the launch platform faces a long northbound stream.
+        // Keep the existing outer wind map stable across versions.
         return i * 0xD1342543DE82EF95L + j * 0xC2B2AE3D27D4EB4FL + 0x9A06A8EB41BD3307L;
     }
 
@@ -111,7 +112,7 @@ public final class WindField {
         double slope = random.nextInt(5) == 0 ? 0 : random.nextDouble(0.06, 0.46);
         double angle = random.nextDouble(TAU);
         double radius = random.nextDouble(35, 80);
-        if (Math.hypot(x, z) < 300 + radius + 125*slope) return null;
+        if (Math.hypot(x, z) < INNER_GAP + radius + 125*slope) return null;
         return new Thermal(x, z, slope*Math.cos(angle), slope*Math.sin(angle), radius,
                 random.nextDouble(0.65, 1.55), life);
     }
@@ -143,7 +144,7 @@ public final class WindField {
         double dx = Math.cos(angle), dz = Math.sin(angle);
         // Keep the entire winding corridor clear of the central arena.
         double nearest = Math.clamp(-(x*dx + z*dz), 0, length);
-        if (Math.hypot(x + nearest*dx, z + nearest*dz) < 300 + bend + radius) return null;
+        if (Math.hypot(x + nearest*dx, z + nearest*dz) < INNER_GAP + bend + radius) return null;
         return new Stream(x, y, z, dx, dz, length, bend, radius, random.nextDouble(2.25, 2.85),
                 fixed ? Life.FIXED : parent.life());
     }

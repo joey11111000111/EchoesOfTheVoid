@@ -40,6 +40,10 @@ final class CurrentRibbons {
     private static void drawNatural(VertexConsumer out, PoseStack.Pose pose, Vec3 camera, long ticks) {
         var winds = FlightWind.nearby(camera, ticks);
         double range = 350 + 180 * smooth((camera.y - 65) / 135);
+        long age = VoidCurrents.age(ticks);
+        if (age >= 0 && Math.hypot(camera.x, camera.z) < 1150 + range) {
+            for (var lane : EternalCurrent.LANES) drawLane(out, pose, lane, camera, range, ticks, age);
+        }
         for (var t : winds.thermals()) {
             double d = Math.hypot(t.x() - camera.x, t.z() - camera.z);
             double alpha = smooth((range - d) / 100) * Math.clamp(d / 70, 0.25, 1);
@@ -48,6 +52,37 @@ final class CurrentRibbons {
         for (var s : winds.streams()) {
             if (s.near(camera.x, camera.z, range + 40)) {
                 drawStream(out, pose, s, camera, range, winds.ticks()/20.0);
+            }
+        }
+    }
+
+    private static void drawLane(VertexConsumer out, PoseStack.Pose pose, EternalCurrent.Lane lane,
+                                 Vec3 camera, double range, long ticks, long age) {
+        int count = lane.loop() ? 12 : 7;
+        double direction = lane.inbound() ? -1 : 1;
+        var strips = new Strip[count];
+        for (int k = 0; k < count; k++) strips[k] = new Strip(out, pose, color(Life.FIXED, k, true));
+        for (var point : lane.points()) {
+            double cx = point.x()-camera.x, cz = point.z()-camera.z;
+            if (cx*cx + cz*cz > (range+36)*(range+36)) continue;
+            double tx = Math.cos(point.heading()), tz = Math.sin(point.heading());
+            double f = point.distance()/lane.length();
+            double fade = lane.envelope(point.distance(), age);
+            if (!lane.loop()) fade *= smooth(point.distance()/38);
+            for (int k = 0; k < count; k++) {
+                double phase = k*2*Math.PI/count;
+                double twist = phase + 2*Math.PI*f*(lane.loop() ? 1 : 1.5) - ticks*0.008*direction;
+                double radius = lane.radius()*(0.52 + 0.15*(k%3));
+                double side = radius*Math.cos(twist);
+                double x = cx-tz*side, z = cz+tx*side;
+                double y = EternalCurrent.Y-camera.y + radius*Math.sin(twist);
+                double distance = Math.sqrt(x*x+y*y+z*z);
+                double wave = 0.5 + 0.5*Math.cos(2*Math.PI*12*f - ticks*0.18*direction + phase);
+                double alpha = fade * smooth((range-distance)/85) * smooth(distance/32)
+                        * (0.18 + 0.82*wave*wave*wave);
+                double wx = -tz*y, wy = tz*x-tx*z, wz = tx*y;
+                double w = (lane.loop() ? 1.5 : 2.1)*(0.65+0.65*wave)/Math.max(1, Math.sqrt(wx*wx+wy*wy+wz*wz));
+                strips[k].point(x,y,z,wx*w,wy*w,wz*w,alpha);
             }
         }
     }

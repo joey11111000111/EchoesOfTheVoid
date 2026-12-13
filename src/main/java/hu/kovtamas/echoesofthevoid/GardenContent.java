@@ -85,6 +85,7 @@ final class GardenContent {
         }
         AirStep.register();
         WindSpire.register();
+        DragonWind.register();
         GardenFeature.register();
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("natural_blocks"))).register(out -> {

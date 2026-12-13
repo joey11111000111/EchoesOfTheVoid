@@ -1,12 +1,20 @@
 package hu.kovtamas.echoesofthevoid;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class VoidCurrents {
+    private static long start = DragonWind.LOCKED;
+
+    public static long age(long ticks) { return ticks - start; }
+
     public static void register() {
+        ClientPlayNetworking.registerGlobalReceiver(DragonWind.TYPE, (packet, context) -> start = packet.start());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> start = DragonWind.LOCKED);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             var player = client.player;
             if (player == null || client.isPaused() || player.isPassenger()
@@ -43,27 +51,25 @@ public final class VoidCurrents {
         double gain = Math.clamp((1.7 - speed) * 0.045 + 0.015, 0, 0.036) * flow;
         Vec3 lift = v.add(gain*Math.cos(angle), climb, gain*Math.sin(angle));
 
-        double best = 0;
-        WindField.Stream stream = null;
+        var push = winds == null ? EternalCurrent.Push.NONE
+                : EternalCurrent.sample(p.x, p.y, p.z, v.x, v.z, age(winds.ticks()));
         if (winds != null) for (var s : winds.streams()) {
             double force = s.strength(p.x, p.y, p.z, v.x, v.z);
-            if (force > best) {
-                best = force;
-                stream = s;
+            if (force > push.force()) {
+                push = new EternalCurrent.Push(force, s.heading(s.along(p.x, p.z)), s.speed());
             }
         }
-        if (stream == null) {
+        if (push.force() == 0) {
             if (flow > 0) player.setDeltaMovement(lift);
             return;
         }
 
         // Blend between currents rather than stacking boosts at a crossing.
-        double heading = stream.heading(stream.along(p.x, p.z));
-        double push = Math.clamp(0.01*speed + (stream.speed() - speed)*0.065, 0, 0.075);
+        double acceleration = Math.clamp(0.01*speed + (push.speed() - speed)*0.065, 0, 0.075);
         // Level vanilla gliding subtracts 0.02 next tick. Ease into support and preserve intentional climbs.
         double vy = v.y + Math.clamp(0.02 - v.y, 0, 0.07);
-        var drift = new Vec3(v.x + push*Math.cos(heading), vy, v.z + push*Math.sin(heading));
-        player.setDeltaMovement(lift.lerp(drift, best));
+        var drift = new Vec3(v.x + acceleration*Math.cos(push.heading()), vy, v.z + acceleration*Math.sin(push.heading()));
+        player.setDeltaMovement(lift.lerp(drift, push.force()));
     }
 
     private VoidCurrents() {}

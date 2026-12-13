@@ -15,6 +15,8 @@ final class WindFieldTest {
             var t = WindField.thermal(i, j, 0);
             if (t != null) {
                 count++;
+                check(Math.hypot(t.xAt(12), t.zAt(12)) >= 1024+t.radius()
+                        && Math.hypot(t.xAt(235), t.zAt(235)) >= 1024+t.radius(), "inner gap");
                 if (t.slopeX() != 0 || t.slopeZ() != 0) tilted++;
                 long change = t.life().period() - t.life().elapsed();
                 var last = WindField.thermal(i, j, change - 1);
@@ -41,7 +43,7 @@ final class WindFieldTest {
             for (double d = 75; d < s.length() - 70; d += 40) {
                 double x = s.xAt(d), z = s.zAt(d);
                 double vx = Math.cos(s.heading(d)), vz = Math.sin(s.heading(d));
-                check(Math.hypot(x, z) > 300 + s.radius(), "central island");
+                check(Math.hypot(x, z) > 1024 + s.radius(), "central void");
                 check(s.strength(x, s.y(), z, -vx, -vz) == 0 && s.strength(x, s.y(), z, vz, -vx) == 0, "one way");
                 if (s.life().power() == 1) check(s.strength(x, s.y(), z, vx, vz) == 1, "curved core");
             }

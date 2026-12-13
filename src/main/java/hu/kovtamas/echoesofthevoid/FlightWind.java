@@ -36,6 +36,7 @@ public final class FlightWind {
         if (player.level().dimension() != Level.END) return false;
         var p = player.position();
         var v = player.getKnownMovement();
+        if (EternalCurrent.sample(p.x, p.y, p.z, v.x, v.z, DragonWind.age(player.level())).force() > 0) return true;
         var winds = nearby(p, player.level().getGameTime());
         for (var t : winds.thermals) if (t.strength(p.x, p.y, p.z) > 0) return true;
         for (var s : winds.streams) if (s.strength(p.x, p.y, p.z, v.x, v.z) > 0) return true;
