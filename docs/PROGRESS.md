@@ -2,6 +2,14 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
+A **0.2.6-dev** változatban a [játékpróba](PLAYTESTS.md) alapján Y=200-ig megmarad a teljes függőleges rásegítés az oszlop közepén, Y=235-ig fokozatosan elfogy. A korábbi felső sávban körözve kb. Y=155 volt elérhető. A lila és a türkiz ugyanazt a feláramlást jelzi, leáramlás nincs. Az indítók és a meglévő mentések használhatók újraindítás után.
+
+**Ellenőrzés.** A fordítás és az elkülönített Fabric-klienspróba sikeres. A korábbi három áramlat mérései változatlanok. A meghosszabbított, egyenes útvonalon Y=106-ról indulva kb. 1469 blokk után Y=200,34-ig jutott a karakter rakéta nélkül. A szalagok ekkor is látszanak, a tesztmentés újranyílt. A körözést és a headsetes élményt nem mértük.
+
+**Következő lépés.** Érdemes megfigyelni, elég-e a tartalék a következő áramlat elvétésekor, és hogyan lehetne egyértelműbben jelezni a közepet és az alsó határt a két kedvelt szín megtartásával.
+
+## Első Void Currents próba · 0.2.5-dev
+
 A **0.2.5-dev** első Void Currents próbája a [Play-Currents.bat](../Play-Currents.bat) fájllal indul. Saját, tartós mentés a `run-currents/saves/VoidCurrents` alatt. A kertet változatlanul hagytuk. Az előkészítés és a kézi játék lépései a [README-ben](../README.md) vannak.
 
 Az Endben a központi térségen kívül 192 blokkonként kissé eltolt, 50–57 blokk sugarú áramlatok vannak Y=12 és 177 között. A helyük egyelőre minden világban azonos, így mentésmódosítás és távoli chunkok lekérése nélkül kipróbálható a mozgás. Sziget fölött is előfordulhatnak. Az emelés csak siklás közben működik, guggolással elengedhető. A vízszintes rásegítés a meglévő lendületet követi, hogy egyenes átrepüléssel is tovább lehessen jutni. Az Echo Lens önálló fejfelszerelésként mutatja a szalagokat. Így külön vizsgálható a tájékozódás és a repülés. A kopás változatlan. Az emelés a helyi kliensen fut, többjátékos használatra még nincs hitelesítve.

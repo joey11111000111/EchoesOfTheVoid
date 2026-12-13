@@ -51,6 +51,12 @@ final class CurrentTrial {
                 if (z == 330) context.takeScreenshot("cruise");
             }
             if (context.computeOnClient(c -> c.player.getY()) < 112) throw new AssertionError("No net lift");
+            context.waitFor(c -> c.player.getY() >= 200 || !c.player.isFallFlying(), 1200);
+            context.runOnClient(c -> {
+                if (!c.player.isFallFlying() || c.player.getY() < 200) throw new AssertionError("Lost flight before Y=200");
+                System.out.println("Current trial high glide at " + c.player.position());
+            });
+            context.takeScreenshot("high_glide");
             context.runOnClient(c -> c.options.hideGui = false);
             server.runCommand("gamemode spectator @a");
             launch(server);

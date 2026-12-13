@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 public final class VoidCurrents {
     static final int SPACING = 192;
     static final int FLOOR = 12;
-    static final int CEILING = 177;
+    static final int CEILING = 235;
 
     record Column(double x, double z, double radius) {
         double strength(Vec3 pos) {

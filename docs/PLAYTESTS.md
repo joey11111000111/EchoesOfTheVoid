@@ -63,3 +63,9 @@ Az első teszten mérjük meg, mennyi magasságot veszítünk két áramlat köz
 Az első hosszú repüléshez megtartottuk a már kipróbált kiosztást, hogy a megszokott szárnynyitással lehessen megítélni az emelést. A fordított változatot később építkezés és váratlan zuhanás közben is érdemes összehasonlítani vele.
 
 A külön rajthely a belső és a külső szigetek közötti üres térben van. Így ugyanaz az út többször kipróbálható terepakadályok nélkül. Az első kérdés, hogy a játékos már az egyik áramlatban észreveszi-e a következőt, és marad-e izgalom az útvonal megválasztásában.
+
+### Első hosszú repülés a kertből · 2026. december 13.
+
+Tamás hosszú távot is repült. A türkiz és a lila együtt különösen tetszett neki. Először az egyes szalagokat próbálta eltalálni, majd ráérzett a köztük lévő széles feláramlásra. A voidba zuhanáskor a lilát leáramlásként értelmezte. Mindkét szín ugyanazt az oszlopot rajzolja ki, a zuhanás pontos oka ismeretlen. Ha később valódi leáramlás kerül be, célszerű az alakjával és mozgásával is megkülönböztetni.
+
+Körözve kb. Y=155-ig jutott, legalább Y=200-ig szeretne emelkedni. A 0.2.6-dev változatban Y=200 fölött kezd el gyengülni az emelés. Az alsó határt, az erősséget és a sűrűséget meghagytuk, így külön megítélhető a magasságtartalék hatása.
