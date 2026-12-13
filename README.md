@@ -1,7 +1,13 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.2.9-dev változatban mindhárom dimenzióban építhetsz állandó feláramlást. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+A 0.2.10-dev változatban az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+
+## Eternal Current · a sárkánysziget körül
+
+A [Play-Eternal.bat](Play-Eternal.bat) külön próbájában már megvolt az első győzelem. A fénycsík mentén sétálj le a peremről, nyiss szárnyat és nézz vízszintesen. Ha a körön maradnál, folyamatosan kanyarodj jobbra. Kifelé a balra leváló aranyszálak ívét kövesd. A visszaúthoz a szomszédos, ellenkező irányú ágat keresd. A platformra az `/execute in minecraft:the_end run tp @s 150.5 106 0.5 0 0` paranccsal térhetsz vissza.
+
+Normál játékban az első sárkánygyőzelem után alakul ki a hálózat. A későbbi újraidézéskor is megmarad. A kör sugara 150 blokk, középvonala Y=96. Az öt útvonalpár külső végei nagyjából 1100 blokkra vannak a középponttól, egymástól páronként 156 blokkra. Nem minden végpont alatt van szárazföld. Az 1024 blokk sugarú belső térben nincsenek véletlenszerű termikek és streamek. Saját Wind Spire-t itt is építhetsz.
 
 ## Wind Spire · saját feláramlás
 
@@ -23,7 +29,9 @@ E...E
 | 7×7 | 20 | 28 | 100 |
 | 9×9 | 28 | 55 | 200 |
 
-A legnagyobb teljes gyűrű működik. A középpont fölötti szilárd mennyezet és az építési magasság korlátozza az oszlopot. A szélszívre érkező redstone-jel 0-nál teljes erőt ad, 1–14 között fokozatosan gyengíti az emelést, 15-nél kikapcsolja. A blokkok újra felhasználhatók.
+A táblázat az Overworldre és az Endre vonatkozik. A Netherben szabad térben a három magasság 160, 180 és 200 blokk. A tető fölött az építési határ nem állítja meg a szelet. A középpont fölötti szilárd mennyezet mindenhol korlátozza az oszlopot.
+
+A legnagyobb teljes gyűrű működik. A szélszívre érkező redstone-jel 0-nál teljes erőt ad, 1–14 között fokozatosan gyengíti az emelést, 15-nél kikapcsolja. Az emelés a kapcsolást követi. A spirál megjelenése és eltűnése nagyjából három másodperc alatt halad végig alulról fölfelé. A blokkok újra felhasználhatók.
 
 **Receptek.** Két gyöngyház és két End Stone egy 2×2-es sakktáblamintában négy éterkövet ad. A szélszívhez középre tegyél egy purpurblokkot, a sarkokba égselymet, a fennmaradó négy helyre árapálygyöngyöt.
 
@@ -45,9 +53,9 @@ Dupla kattintás a [Play-Currents.bat](Play-Currents.bat) fájlon. A konzol mara
 | Arany, borostyán és réz | Állandó stream, 600–1800 blokk |
 | Szabályos spirál | Wind Spire az Endben ametiszt–magenta, az Overworldben égkék–zafír, a Netherben vörös–narancs |
 
-Az elhaló termikeken és streameken sötét hullámok futnak végig. A próbahelyről a világító sáv irányában, nagyjából Y=198-on keress aranyszínű szalagokat. Az oda vezető termik helye és ereje idővel változik. Ha már van mentésed, a korábbi helyeden folytatod a játékot.
+Az elhaló termikeken és streameken sötét hullámok futnak végig. Ha már van mentésed, a korábbi helyeden folytatod a játékot. A régi platform az új szélcsendes sávban áll. Innen az első győzelem előtt vigyél rakétát, vagy használd az Eternal Current külön próbáját.
 
-A békés túlélőpróbában a zuhanási sebzés ki van kapcsolva, halálkor a tárgyak megmaradnak. A void továbbra is halálos. Az indulóhelyre az `/execute in minecraft:the_end run tp @s 576.5 106 493.5 180 0` paranccsal térhetsz vissza. A kert külön mentésben folytatható.
+A békés túlélőpróbában a zuhanási sebzés ki van kapcsolva, halálkor a tárgyak megmaradnak. A void továbbra is halálos. A 0.2.10-dev verziótól újonnan készített próba platformjára az `/execute in minecraft:the_end run tp @s 2065.5 125 -897.5 180 0` paranccsal térhetsz vissza. Régi mentésben ez a platform nincs meg, ott a régi rajthely parancsa `/execute in minecraft:the_end run tp @s 576.5 106 493.5 180 0`.
 
 ## Első játékpróba Windows alatt
 
@@ -77,6 +85,7 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\dev.ps1 play` | Külön fejlesztői kliens kézi játékpróbához a `run/` könyvtárban |
 | `.\Play-Gardens.bat` | Az elkülönített, tartós első játékpróba, alap Fabric API-val |
 | `.\Play-Spires.bat` | Külön építési próba a `run-spires/saves/WindSpire` alatt, előkészítés a `-PclientTests -Pspires prepareSpires` kapcsolókkal |
+| `.\Play-Eternal.bat` | Központi kör és ágak a `run-eternal/saves/EternalCurrent` alatt, előkészítés a `-PclientTests -Peternal prepareEternal` kapcsolókkal |
 | `.\Play-Currents.bat` | Külön repülési próba, hiányzó világ esetén automatikus előkészítés a `-PclientTests -Pcurrents prepareCurrents` kapcsolókkal |
 
 Más rendszeren Java 25-tel a fordítás `./gradlew build`, a grafikus próba `./gradlew -PclientTests runClientGameTest`.

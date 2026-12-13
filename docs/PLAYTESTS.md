@@ -117,3 +117,15 @@ Tamás a fokozatos fékezés után teljesen biztonságos érkezést választotta
 ### A sárkánysziget körüli szél · nyitott ötlet
 
 Tamás a harc alatt kizárná az időszakos áramlatokat a központi szigetről. Az oszlopokon kívül alacsony, végtelen körpályát képzel el, amelyről állandó ágak vezetnének át a külső szigetekig. Az üres sávban elsőre csak ezeket hagyná meg. Még nyitott az irányok elosztása, a magasság, az ágak száma és az, mikor jelenjen meg a kör. A 0.2.9-dev ezt nem tartalmazza. A repülési próba jelenleg éppen az üres sávban használ termikeket, ezért változtatáskor a próba útvonalát is át kell gondolni.
+
+### A 0.2.9-dev próbája és az Eternal Current
+
+> Tetszenek a színek, rendesen el is különülnek. Jó az is hogy az elytra nem veszít durability-t a stream-ekben és current-ekben.
+
+> A zuhanás tompítás tetszik ahogy meglett. A nagyobb ugrás is jó. És külön élmény, hogy a cipővel a dupla ugrást is gyönyörűen rá lehet tenni :)
+
+Maradnak az új színek, a spirál, a tartósság és az ugrás beállításai. Tamás a kapcsoláskor mindkét irányban alulról felfelé haladó változást szeretne. A szél fizikai hatása azonnal követi a kapcsolót, hogy a redstone-vezérlés kiszámítható legyen. A Netherben a kisebb oszlopok túl rövidek voltak. A méreteket úgy választottuk, hogy szabad légtérben a legkisebb is legalább 150 blokkot emelhessen, a tető fölött is.
+
+> Nekem is a B és a D tetszik. A D praktukusabb. Legyen a D, ha nem tetszik, akkor meg átalakíthatjuk a B-re.
+
+A választott D változatban a körre öt kivezető és öt visszavezető ág csatlakozik. A párok külső végeit azért hoztuk egymás közelébe, hogy kifelé repülve már látszódjon a hazaút is. A B változatban körben egyenletesebben oszlanának el a felváltva kifelé és befelé tartó ágak, így nagyobb út lenne megtalálni a visszautat. A kör neve Eternal Current. Az első győzelem előtt a harc környezete szélcsendes. Utána a tartós útvonalakra építők miatt az újraidézés nem zárja le a hálózatot.
