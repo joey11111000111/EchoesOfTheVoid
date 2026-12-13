@@ -67,6 +67,9 @@ public final class WindField {
     /** Along and across are coordinates in the horizontal frame of the end-to-end chord. */
     public record Stream(double x, double y, double z, double dx, double dz, double length,
                          double bend, double radius, double speed, Life life) {
+        Stream atHeight(double px, double py, double pz) {
+            return new Stream(px, py, pz, dx, dz, length, bend, radius, speed, life);
+        }
         public double along(double px, double pz) { return (px - x)*dx + (pz - z)*dz; }
         public double across(double px, double pz) { return (pz - z)*dx - (px - x)*dz; }
         // Extend the permanent routes without moving their previously flown bends.
@@ -118,6 +121,20 @@ public final class WindField {
     }
 
     public static Stream stream(int i, int j, long ticks) {
+        Stream s = originalStream(i, j, ticks);
+        if (s == null) return null;
+        if (s.life.permanent()) return PeakRoutes.permanent(s);
+        if (!PeakRoutes.crossesPeaks(s)) return s;
+        // Keep the connection to the moving, tilted source and its original lifetime.
+        var source = thermal(i, j, ticks);
+        double height = (key(i,j) & 1) == 0 ? 16 + Math.abs(s.bend) % 5 : 223;
+        double x = source.xAt(height), z = source.zAt(height);
+        double near = Math.clamp(-(x*s.dx + z*s.dz), 0, s.length);
+        if (Math.hypot(x + near*s.dx, z + near*s.dz) < INNER_GAP + s.bend + s.radius) return s;
+        return s.atHeight(x, height, z);
+    }
+
+    static Stream originalStream(int i, int j, long ticks) {
         long seed = key(i, j) ^ 0x632BE59BD9B4E019L;
         var random = new SplittableRandom(seed);
         boolean fixed = random.nextInt(16) == 0;

@@ -10,7 +10,7 @@ final class WindFieldTest {
         var old = new Life(9450, 10000);
         check(young.power() < mature.power() && old.power() < mature.power(), "age and power");
         check(young.envelope(0.8, 0.1, 0.1) == 0 && old.envelope(0.2, 0.1, 0.1) == 0, "age and extent");
-        int count = 0, fixed = 0, temporary = 0, tilted = 0;
+        int count = 0, fixed = 0, temporary = 0, tilted = 0, lowFixed = 0, lowTemporary = 0;
         for (int i = -40; i < 40; i++) for (int j = -40; j < 40; j++) {
             var t = WindField.thermal(i, j, 0);
             if (t != null) {
@@ -32,9 +32,11 @@ final class WindFieldTest {
             if (s.life().permanent()) {
                 check(s.length() >= 600 && s.length() <= 1800, "extended length");
                 fixed++;
+                if (s.y()<55) lowFixed++;
                 check(s.equals(WindField.stream(i, j, 9000000)), "permanent geometry");
             } else {
                 temporary++;
+                if (s.y()<55) lowTemporary++;
                 check(s.length() >= 400 && s.length() <= 1200, "temporary length");
                 check(t != null && t.life().equals(s.life()) && s.x() == t.xAt(s.y())
                         && s.z() == t.zAt(s.y()), "shared lifecycle and origin");
@@ -48,7 +50,8 @@ final class WindFieldTest {
                 if (s.life().power() == 1) check(s.strength(x, s.y(), z, vx, vz) == 1, "curved core");
             }
         }
-        check(fixed > 0 && temporary > 0 && (fixed + temporary)*5 < count && tilted > 0 && tilted < count, "distribution");
+        check(fixed == 408 && temporary == 524 && (fixed + temporary)*5 < count && tilted > 0 && tilted < count, "distribution");
+        check(lowFixed > 0 && lowTemporary > 0 && lowFixed < fixed/4 && lowTemporary < temporary/4, "low lanes");
         System.out.printf("Wind checks passed: %d thermals (%d tilted), %d fixed and %d temporary streams%n",
                 count, tilted, fixed, temporary);
     }
