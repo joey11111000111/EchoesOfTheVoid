@@ -41,7 +41,8 @@ final class AirStep {
             releasedInAir = true;
         } else if (available && releasedInAir && tapped) {
             available = false;
-            var v = player.getDeltaMovement();
+            // Walking and sprinting are client-driven. The server's own delta may be zero.
+            var v = player.getKnownMovement();
             player.setDeltaMovement(v.x, Math.max(v.y, 0.52), v.z);
             player.hurtMarked = true;
             player.resetFallDistance();

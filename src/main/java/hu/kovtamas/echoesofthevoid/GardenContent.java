@@ -1,6 +1,7 @@
 package hu.kovtamas.echoesofthevoid;
 
 import java.util.function.Function;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -8,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -17,8 +19,19 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 
 final class GardenContent {
+    static final Block MOSS = block("mist_moss", Block::new, BlockBehaviour.Properties.of()
+            .strength(0.55f).sound(SoundType.MOSS));
+    static final Block NACRE = block("nacre", Block::new, BlockBehaviour.Properties.of()
+            .strength(1.2f).sound(SoundType.AMETHYST));
+    static final Block PEARL = block("tide_pearl", Block::new, BlockBehaviour.Properties.of()
+            .strength(0.65f).sound(SoundType.AMETHYST_CLUSTER).lightLevel(state -> 14));
+    static final Block PETAL = block("dusk_petal", Block::new, BlockBehaviour.Properties.of()
+            .strength(0.35f).sound(SoundType.AZALEA_LEAVES).lightLevel(state -> 5));
+    static final Block REED = block("star_reed", GardenPlant::new, plant().sound(SoundType.FLOWERING_AZALEA));
+    static final Block VEIL = block("veil", GardenPlant::new, plant().sound(SoundType.HANGING_ROOTS));
     static final Block WELL = block("wind_bloom", WindBloom::new, BlockBehaviour.Properties.of()
             .strength(1.4f).sound(SoundType.AMETHYST).lightLevel(state -> 14));
     static final BlockEntityType<WindBloom.Current> CURRENT = Registry.register(
@@ -35,6 +48,11 @@ final class GardenContent {
         return Identifier.fromNamespaceAndPath(EchoesOfTheVoid.MOD_ID, path);
     }
 
+    private static BlockBehaviour.Properties plant() {
+        return BlockBehaviour.Properties.of().noCollision().noOcclusion().instabreak()
+                .pushReaction(PushReaction.DESTROY).lightLevel(state -> state.getValue(GardenPlant.LIT) ? 13 : 4);
+    }
+
     private static Block block(String path, Function<BlockBehaviour.Properties, Block> factory,
                                BlockBehaviour.Properties properties) {
         var key = ResourceKey.create(Registries.BLOCK, id(path));
@@ -49,7 +67,20 @@ final class GardenContent {
     }
 
     static void initialize() {
+        for (String path : new String[]{"garden.wind", "music.tidelight"}) {
+            Registry.register(BuiltInRegistries.SOUND_EVENT, id(path), SoundEvent.createVariableRangeEvent(id(path)));
+        }
         AirStep.register();
+        GardenFeature.register();
+        CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
+                Identifier.withDefaultNamespace("natural_blocks"))).register(out -> {
+            for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL}) out.accept(block);
+        });
+        CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
+                Identifier.withDefaultNamespace("tools_and_utilities"))).register(out -> {
+            out.accept(FILAMENT);
+            out.accept(BOOTS);
+        });
     }
 
     private GardenContent() {}

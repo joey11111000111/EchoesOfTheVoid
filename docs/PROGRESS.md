@@ -23,3 +23,9 @@ Az első JAR (`0.1.0-dev`) a közös és kliensoldali belépési pontot tölti b
 ## 2026. december 13. – 2. szakasz, mozgás
 
 A `0.2.0-dev` első ellenőrzőpontján működik a szélvirág feláramlása és a széljáró csizma egyszeri légi lépése. A meglévő ugrásgombot használja, használható elytra mellett a szárny kap elsőbbséget. A guggolás szabályozott süllyedést ad az áramlatban. A saját sprite-ok forrása a `tools/` alatt van. A `.\dev.ps1 test` sikeresen végigpróbálta a dupla ugrást, az emelkedést, a süllyedést és a dimenzióváltást ideiglenes platformon. A természetes lelőhely, a biom és a kézi próbahelyszín még hátravan.
+
+### Természetes kert
+
+A Whispering Gardens a külső End Highlands és Midlands egy részén jelenik meg Fabric segítségével. Az End City és a visszaút átjárója továbbra is generálódhat. A biomon belül moha, gyöngyház, fényforrások, növények, természetes feláramlások, helyi szélhang és egy 96 másodperces eredeti zene készült. A csizmához az égselyem csillagnádból készíthető, így nem kell elpusztítani a természetes feláramlásokat. Az alapanyagok hordozhatók, a légi lépés minden dimenzióban használható. A látvány, ritkaság és mozgás játékpróbára szánt első változat.
+
+A `.\dev.ps1 test` az eldobott tárgy emelkedését, az érintésre világító növényt, a természetes szélvirágot és az elkülönített világ újranyitását is ellenőrizte. A próbahely koordinátája a 2612-es seeden 1928, 64, 351. Az első biomkeresési kísérlet túl kis súlyt használt. A Fabric abszolút zajmintát vesz, a jelenlegi 1,8-as súly nem százalék. A vizsgált helyszínen End City is létrejött. A gyakoriságot több seeden kell majd értékelni. Következő ellenőrzés a két helyi modkészlet és a tartós tesztpéldány indítása.

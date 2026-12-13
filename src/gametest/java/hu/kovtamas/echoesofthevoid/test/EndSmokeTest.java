@@ -2,20 +2,30 @@ package hu.kovtamas.echoesofthevoid.test;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public final class EndSmokeTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        TestWorldSave save;
         try (var world = context.worldBuilder()
                 .setUseConsistentSettings(false)
                 .adjustSettings(settings -> {
-                    settings.setName("Echoes - End smoke test");
+                    settings.setName("Whispering Gardens");
                     settings.setSeed("2612");
                     settings.setAllowCommands(true);
                 }).create()) {
+            save = world.getWorldSave();
             var server = world.getServer();
             server.runCommand("gamemode spectator @a");
             server.runCommand("execute in minecraft:the_end run tp @a 0 90 0");
@@ -36,15 +46,74 @@ public final class EndSmokeTest implements FabricClientGameTest {
             input.holdKeyFor(o -> o.keyJump, 2);
             context.waitFor(c -> c.player.getY() > 106, 20);
             context.waitFor(c -> c.player.onGround(), 60);
+            server.runCommand("execute in minecraft:the_end run setblock 8 104 8 echoes_of_the_void:star_reed");
+            context.waitFor(c -> c.level.getBlockState(new BlockPos(8, 104, 8))
+                    .getValueOrElse(BlockStateProperties.LIT, false), 60);
+            server.runCommand("execute in minecraft:the_end run setblock 8 104 8 minecraft:air");
             server.runCommand("execute in minecraft:the_end run setblock 8 103 8 echoes_of_the_void:wind_bloom");
+            var sample = server.computeOnServer(s -> {
+                var end = s.getLevel(Level.END);
+                var drop = new ItemEntity(end, 8.5, 104.2, 8.5, new ItemStack(Items.END_STONE), 0, 0, 0);
+                drop.setNeverPickUp();
+                end.addFreshEntity(drop);
+                return drop;
+            });
             context.waitFor(c -> c.player.getY() > 116, 100);
+            server.runOnServer(s -> {
+                if (sample.getY() < 107) throw new AssertionError("Dropped item did not rise");
+                sample.discard();
+            });
             input.holdKey(o -> o.keyShift);
             context.waitFor(c -> c.player.onGround() && c.player.getY() == 104, 150);
             input.releaseKey(o -> o.keyShift);
             server.runCommand("gamemode spectator @a");
             server.runCommand("execute in minecraft:the_end run fill 6 103 6 10 103 10 minecraft:air");
             server.runCommand("execute in minecraft:overworld run tp @a 0 120 0");
-            context.waitFor(client -> client.level != null && client.level.dimension() == Level.OVERWORLD, 1200);
+            context.waitFor(c -> c.level != null && c.level.dimension() == Level.OVERWORLD, 1200);
+
+            // A real, naturally generated patch on seed 2612. No /place or biome edits.
+            server.runCommand("execute in minecraft:the_end run tp @a 1928.5 74 351.5 180 9");
+            var vent = new BlockPos(1928, 62, 344);
+            var wind = BuiltInRegistries.BLOCK.getValue(Identifier.parse("echoes_of_the_void:wind_bloom"));
+            context.waitFor(c -> c.level != null && c.level.dimension() == Level.END
+                    && c.level.getBlockState(vent).is(wind), 1200);
+            server.runOnServer(s -> {
+                var end = s.getLevel(Level.END);
+                if (!end.getBiome(vent).is(Identifier.parse("echoes_of_the_void:whispering_gardens"))
+                        || end.getBlockEntity(vent) == null) throw new AssertionError("Natural wind bloom missing");
+            });
+            server.runCommand("difficulty peaceful");
+            server.runCommand("gamerule minecraft:keep_inventory true");
+            server.runCommand("gamerule minecraft:fall_damage false");
+            server.runCommand("gamemode survival @a");
+            context.waitFor(c -> c.player.onGround() && !c.player.isSpectator(), 200);
+            server.runCommand("execute as @a at @s run spawnpoint @s ~ ~ ~ 180 9");
+            server.runCommand("give @a minecraft:end_stone 48");
+            server.runCommand("give @a minecraft:elytra");
+            server.runCommand("give @a minecraft:firework_rocket 32");
+            server.runCommand("give @a minecraft:iron_pickaxe");
+            server.runCommand("give @a echoes_of_the_void:nacre 64");
+            server.runCommand("give @a echoes_of_the_void:tide_pearl 32");
+            server.runCommand("give @a minecraft:ender_pearl 16");
+            context.waitTicks(15);
+            context.runOnClient(c -> c.options.hideGui = true);
+            world.getClientLevel().waitForChunksRender();
+            context.takeScreenshot("arrival");
+            context.runOnClient(c -> c.options.hideGui = false);
+        }
+        try (var restored = save.open()) {
+            restored.getServer().runOnServer(server -> {
+                var player = server.getPlayerList().getPlayers().getFirst();
+                var point = player.getRespawnConfig();
+                var rules = player.level().getGameRules();
+                if (player.level().dimension() != Level.END || player.isSpectator()
+                        || point == null || !point.forced() || point.respawnData().dimension() != Level.END
+                        || player.distanceToSqr(1928.5, 64, 351.5) > 4
+                        || !rules.get(GameRules.KEEP_INVENTORY) || rules.get(GameRules.FALL_DAMAGE)
+                        || !player.getInventory().getItem(1).is(Items.ELYTRA)) {
+                    throw new AssertionError("Playtest arrival, equipment or safety rules lost after reload");
+                }
+            });
         }
     }
 }

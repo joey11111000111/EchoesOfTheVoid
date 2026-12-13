@@ -1,0 +1,8 @@
+{
+  "garden.wind": {
+    "sounds": [{"name": "echoes_of_the_void:drift", "stream": true}]
+  },
+  "music.tidelight": {
+    "sounds": [{"name": "echoes_of_the_void:tidelight", "stream": true}]
+  }
+}

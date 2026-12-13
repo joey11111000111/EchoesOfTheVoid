@@ -1,0 +1,37 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "loop": "echoes_of_the_void:garden.wind"
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "echoes_of_the_void:music.tidelight",
+        "min_delay": 1500,
+        "max_delay": 4300,
+        "replace_current_music": true
+      }
+    },
+    "minecraft:visual/fog_color": "#393053",
+    "minecraft:visual/ambient_light_color": "#536379",
+    "minecraft:visual/ambient_particles": [
+      { "particle": {"type": "minecraft:glow"}, "probability": 0.003 }
+    ]
+  },
+  "carvers": [],
+  "downfall": 0,
+  "effects": {"water_color": "#63bdba"},
+  "features": [
+    [], [], [], [],
+    ["minecraft:end_gateway_return"],
+    [], [], [], [],
+    ["echoes_of_the_void:garden"]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "monster": [
+      {"type": "minecraft:enderman", "minCount": 1, "maxCount": 3, "weight": 10}
+    ]
+  },
+  "temperature": 0.5
+}

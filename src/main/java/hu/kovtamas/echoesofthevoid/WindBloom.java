@@ -106,7 +106,8 @@ final class WindBloom extends BaseEntityBlock {
                 double h = n == 0 ? 0.04 : random.nextDouble() * height;
                 double r = 0.3 + random.nextDouble() * 1.25;
                 double a = angle + Math.PI * n + h * 0.4;
-                level.addParticle(ParticleTypes.END_ROD, source.x + Math.cos(a)*r, source.y + h,
+                if (n == 0 && random.nextBoolean()) continue;
+                level.addParticle(n == 0 ? ParticleTypes.GLOW : ParticleTypes.END_ROD, source.x + Math.cos(a)*r, source.y + h,
                         source.z + Math.sin(a)*r, -Math.sin(a)*0.024, 0.16 + random.nextDouble()*0.10, Math.cos(a)*0.024);
             }
         }

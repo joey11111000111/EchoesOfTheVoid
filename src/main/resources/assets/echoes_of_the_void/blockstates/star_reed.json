@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "echoes_of_the_void:block/star_reed"
+    },
+    "lit=true": {
+      "model": "echoes_of_the_void:block/star_reed_lit"
+    }
+  }
+}

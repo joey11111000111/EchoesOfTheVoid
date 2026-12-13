@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "R": "echoes_of_the_void:star_reed"
+  },
+  "pattern": [
+    "RR"
+  ],
+  "result": {
+    "id": "echoes_of_the_void:sky_silk",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "echoes_of_the_void:block/veil"
+    },
+    "lit=true": {
+      "model": "echoes_of_the_void:block/veil_lit"
+    }
+  }
+}
