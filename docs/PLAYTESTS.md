@@ -97,3 +97,23 @@ Az állandó streameket visszatérő utazásokhoz is meg lehet tanulni. A helyü
 Az időszakos stream egy termikből ágazik ki, annak életkorát és színeit követi. Így ugyanazt a jelzést elég egyszer megtanulni. A levendulaszínű szálak fokozatosan türkizre váltanak, néhány lila megmarad. A mélyibolya az elhalást jelzi. A szalagok mozgása a pillanatnyi erővel változik. Az alak mutatja, hogy fölfelé vagy oldalra visz a szél.
 
 A kanyarokat a játékos követi. A sodrás a haladási irányhoz igazodva segít, a kamerát szabadon hagyja. A próba kérdése, hogy kényelmesen tartható-e az ív, és elég korán felismerhető-e az irány és az elhalás. Alacsonyan gyakrabban kelljen mérlegelni még egy kört, magasról pedig legyen idő választani a távolabbi lehetőségek közül.
+
+### A 0.2.8-dev próbája és döntések a 0.2.9-dev változathoz
+
+> Kezd egy új egyénisége lenni az endnek, tetszik amerre tartunk.
+
+> Nem tudom viszont ránézésre megkülönböztetni a születésben lévő és a meghaló emeléseket.
+
+A világoslila születést mentazöld és lime váltja, így már a rövid, gyenge szálak is elkülönülnek az elhaló ibolyától. A játékos a hullámzó áttetszőséget az elmúlás jelének olvasta. Ez korábban végig jelen volt. Most a vége felé külön sötét hullám fut át az összes szálon egyszerre, kizárólag látható jelzésként. Az időszakos streamek saját színsort kaptak a baracktól a korallon és málnavörösön át a bordóig. Az állandó útvonalakon a kedvelt arany megmarad, fehér helyett borostyán és réz társul hozzá. A hosszabb utazásért a végpontok távolsága másfélszeresre nőtt.
+
+> Az elytra durability-je ne fogyjon, amikor emelésben, vagy void stream-ben vagyok.
+
+Az aktív emelésben és a sodrással repülve szünetel a siklási kopás. Ezzel az ügyes útvonalválasztás tartósan kifizetődik. Szabad siklásnál megmarad a tartósság szerepe.
+
+**Wind Spire.** Az End anyagaiból hazavihető és újraépíthető állandó feláramlás összeköti a felfedezést az otthoni építkezéssel. A három méret különböző feladatokhoz jó. Üzemanyag helyett a gyűrű épsége és a szélszívre adott redstone-jel számít. A szabályos spirál és a dimenziónkénti szín segít azonosítani a forrást. Az Echo Lens nélkül a szalagok rejtve maradnak, így több torony sem takarja el az épületeket.
+
+Tamás a fokozatos fékezés után teljesen biztonságos érkezést választotta. Túl késői belépéskor még járhat sérülés. A nagyobb ugrás, az erősebb légi lépés és a zuhanásfékezés csak az épített oszlopok sajátja, hogy a természetes termikeknél maradjon tétje a szárnynyitásnak.
+
+### A sárkánysziget körüli szél · nyitott ötlet
+
+Tamás a harc alatt kizárná az időszakos áramlatokat a központi szigetről. Az oszlopokon kívül alacsony, végtelen körpályát képzel el, amelyről állandó ágak vezetnének át a külső szigetekig. Az üres sávban elsőre csak ezeket hagyná meg. Még nyitott az irányok elosztása, a magasság, az ágak száma és az, mikor jelenjen meg a kör. A 0.2.9-dev ezt nem tartalmazza. A repülési próba jelenleg éppen az üres sávban használ termikeket, ezért változtatáskor a próba útvonalát is át kell gondolni.

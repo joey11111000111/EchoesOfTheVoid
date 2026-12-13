@@ -2,6 +2,22 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
+**0.2.9-dev · Wind Spire és új áramlatszínek.** A [Play-Spires.bat](../Play-Spires.bat) külön tartós próbája a `run-spires/saves/WindSpire` alatt van. A [README](../README.md) tartalmazza a mintákat, a recepteket, a kezelést és a visszatérést. A [játékpróba jegyzete](PLAYTESTS.md) őrzi Tamás visszajelzéseit és a döntések indokait.
+
+A szélszív 4 játékütemenként ellenőrzi a legnagyobb teljes gyűrűt és a redstone-jelet. A csúcsmagasságot a tengely fölötti szabad tér korlátozza. A siklási rásegítés a játékos feje fölött is ellenőrzi az akadályt. A szerkezet újra felépíthető, a kristály és az aktiváláskor körbefutó fény lencse nélkül is látszik. A szalagokhoz minden dimenzióban lencse kell. Az ugrást és a légi lépést csak az épített oszlop erősíti. A teljes erejű oszlopban legalább 7 ütemnyi fékezés és eléggé lelassult esés után a szerver lenullázza a felhalmozott eséstávolságot. Gyenge jelenségnél a védelem lassabban épül fel.
+
+A siklási kopást a szerver a tényleges pozíció, a szél és a haladási irány alapján engedi vagy kihagyja. A külön mixin csak a `LivingEntity.updateFallFlying` tartóssági hívására vonatkozik. A sima ugrást a `getJumpPower()F` visszatérési értékénél módosítjuk. Minecraft-verzióváltáskor mindkettőt ellenőrizni kell. Az állandó streamek korábbi íve folytatódik, a végpontok távolsága 600–1800 blokkra nőtt. A központi arénát keresztező útvonalakat továbbra is kizárjuk.
+
+**Ellenőrzés.** A `-PclientTests -Pspires prepareSpires` valódi Fabric-klienssel mindhárom dimenzióban ellenőrizte az épített emelést. A 3,46 blokkos ugrás megszakított gyűrű, kikapcsolt forrás vagy lezárt tengely mellett ismét 1,25 blokk volt. A két recept, a 7-es jelerősség, a kar, a csizma légi lépése és az álló helyzetből elrugaszkodva indított siklás is működött. Bekapcsolt esési sérülés mellett 61 blokk esés után −1 blokk/ütem sebességnél 20 életerő maradt. A külön késői bekapcsolásnál 11 életerő maradt. A tartós próbamásolatban utána kikapcsoltuk az esési sérülést. Az elkészült világ újranyílt. A repülős és a kerti próba régebbi mentéseinek másolata is betöltődött. A repülős mentés másolásakor a használatban lévő session.lock kimaradt. A csomag nem tartalmaz tesztkódot, privát jegyzetet vagy mentést.
+
+**További ellenőrzés.** A külön Wind Spire-másolat a halál utáni visszatéréskor is a 8,5 / 116 / 15,5 pontra érkezett ép szárnnyal, lencsével és csizmával. A kerti klienspróba sikerült. A repülés alap Fabric-készlettel és a Vivecraft modjaival, headset nélkül is sikerült. A termikben, az épített oszlopban és a két streamben az elytra nem kopott, a szabad szakaszon igen. Az állandó streamben 1500 blokk után is Y=200,09, az időszakosban Y=204,83 maradt a mért magasság. A helyi szélvirág kopásvédelmét külön nem mértük.
+
+**Korlátok.** A nagy áramlatok továbbra is a helyi kliensen mozgatnak. A természetes szél nem kerüli ki az épületeket. Az épített spirál magasságát egy központi függőleges vizsgálat adja, szabálytalan barlangokban oldalt falba érhet. Aktív headsettel és többjátékos módban nem volt próba.
+
+**Következő lépés.** Tamás próbája után nézzük meg, kényelmes-e az elrugaszkodás és a fékezés, illetve az új színekből első pillantásra felismerhető-e a születés és az elhalás.
+
+## Előző változat · 0.2.8-dev
+
 **0.2.8-dev · élő termikek és Void Streamek.** A [játékpróba jegyzete](PLAYTESTS.md) őrzi a döntéseket és az indokokat. A [repülési próba](../README.md) a meglévő indítóval folytatható. A termikek helye megváltozik. Az állandó streameket arany és gyöngyházfehér, az időszakosakat a hozzájuk tartozó termik életciklusának színei jelzik.
 
 A rács térköze 224-ről 368 blokkra nőtt, egységnyi területen így kb. 63%-kal kevesebb a termik. A sugár 35–80 blokk, az emelés célsebessége a korábbi 65–155%-a, a dőlés legfeljebb kb. 25°. Az 5–20 perces ciklusok egymástól függetlenek, az eltelt játékidőt használják. A szalagok és a fizika közös képletet követnek, így az elhaló termik alja mindkettőben eltűnik. A lencse hatótávja 350-ről 530 blokkig nő a magassággal, hogy a plusz kör több útvonalat is megmutasson.

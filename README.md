@@ -1,7 +1,33 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.2.8-dev változatban a termikek idővel eltűnnek, és máshol alakulnak ki újak. A ritkább Void Streamekben vízszintesen gyorsulhatsz fel.
+A 0.2.9-dev változatban mindhárom dimenzióban építhetsz állandó feláramlást. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+
+## Wind Spire · saját feláramlás
+
+A [Play-Spires.bat](Play-Spires.bat) egy külön próbavilágot nyit meg. A nagy gyűrű készen áll, a szélszív mellett találod a kapcsolót. Nézz felfelé a lencsével. Ugrás után a csúcsponton nyomj újra Space-t a szárnynyitáshoz. A Shift + Space a széljáró csizmáé. A szalagok lencse nélkül láthatatlanok, a kristály és a gyűrű látható marad.
+
+**Építés.** A vízszintes négyzet négy oldalát rakd ki éterkőből (Aetherstone), a sarkok kihagyhatók. A szélszív (Gale Heart) pontosan középre kerüljön a gyűrűvel egy szintben. A padló többi részét rád bízza a játék. Az alábbi kis mintán az E az éterkő, az S a szélszív, a pont szabadon választható hely.
+
+```text
+.EEE.
+E...E
+E.S.E
+E...E
+.EEE.
+```
+
+| Külső méret | Éterkő | Sugár | Legnagyobb magasság |
+|---|---:|---:|---:|
+| 5×5 | 12 | 12 | 40 |
+| 7×7 | 20 | 28 | 100 |
+| 9×9 | 28 | 55 | 200 |
+
+A legnagyobb teljes gyűrű működik. A középpont fölötti szilárd mennyezet és az építési magasság korlátozza az oszlopot. A szélszívre érkező redstone-jel 0-nál teljes erőt ad, 1–14 között fokozatosan gyengíti az emelést, 15-nél kikapcsolja. A blokkok újra felhasználhatók.
+
+**Receptek.** Két gyöngyház és két End Stone egy 2×2-es sakktáblamintában négy éterkövet ad. A szélszívhez középre tegyél egy purpurblokkot, a sarkokba égselymet, a fennmaradó négy helyre árapálygyöngyöt.
+
+**Zuhanás.** Nyitott elytra nélkül a Wind Spire erősíti az ugrást és a légi lépést, zuhanáskor fokozatosan fékez. A biztonságos érkezéshez idő kell a légoszlopban. Késői belépéskor még érhet sebzés. A kipróbálható mentésben az esési sérülés alapból ki van kapcsolva. A platformra az `/execute in minecraft:overworld run tp @s 8.5 116 15.5 180 20` paranccsal térhetsz vissza.
 
 ## Void Currents · repülési próba Windows alatt
 
@@ -14,12 +40,12 @@ Dupla kattintás a [Play-Currents.bat](Play-Currents.bat) fájlon. A konzol mara
 
 | A szalagok színe | Mit látsz? |
 |---|---|
-| Világos levendula | Kialakuló termik vagy időszakos stream, még gyenge |
-| Egyre több türkiz, majd türkiz néhány lila szállal | Erősödő, majd kifejlett áramlat |
-| Egyre több mélyibolya | Gyengülő, hamarosan eltűnő áramlat |
-| Gyöngyházfehér és arany | Állandó stream, később is ugyanitt, ugyanilyen erővel találod |
+| Mentazöld és lime → türkiz és lila → mélyibolya | Természetes termik születéstől az elhalásig |
+| Barack és korall → rózsaszín és málnavörös → bordó | Időszakos stream, 400–1200 blokk |
+| Arany, borostyán és réz | Állandó stream, 600–1800 blokk |
+| Szabályos spirál | Wind Spire az Endben ametiszt–magenta, az Overworldben égkék–zafír, a Netherben vörös–narancs |
 
-A próbahelyről a világító sáv irányában, nagyjából Y=198-on keress arany-fehér szalagokat. Az oda vezető termik helye és ereje idővel változik. Ha már van mentésed, a korábbi helyeden folytatod a játékot. A frissítés áthelyezi a termikeket, ezért repülés közben érdemes még a régi változatban leszállni.
+Az elhaló termikeken és streameken sötét hullámok futnak végig. A próbahelyről a világító sáv irányában, nagyjából Y=198-on keress aranyszínű szalagokat. Az oda vezető termik helye és ereje idővel változik. Ha már van mentésed, a korábbi helyeden folytatod a játékot.
 
 A békés túlélőpróbában a zuhanási sebzés ki van kapcsolva, halálkor a tárgyak megmaradnak. A void továbbra is halálos. Az indulóhelyre az `/execute in minecraft:the_end run tp @s 576.5 106 493.5 180 0` paranccsal térhetsz vissza. A kert külön mentésben folytatható.
 
@@ -50,6 +76,7 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\dev.ps1 vivecraft` | Ugyanez a helyi Vivecraft-profil modjaival, headset nélkül |
 | `.\dev.ps1 play` | Külön fejlesztői kliens kézi játékpróbához a `run/` könyvtárban |
 | `.\Play-Gardens.bat` | Az elkülönített, tartós első játékpróba, alap Fabric API-val |
+| `.\Play-Spires.bat` | Külön építési próba a `run-spires/saves/WindSpire` alatt, előkészítés a `-PclientTests -Pspires prepareSpires` kapcsolókkal |
 | `.\Play-Currents.bat` | Külön repülési próba, hiányzó világ esetén automatikus előkészítés a `-PclientTests -Pcurrents prepareCurrents` kapcsolókkal |
 
 Más rendszeren Java 25-tel a fordítás `./gradlew build`, a grafikus próba `./gradlew -PclientTests runClientGameTest`.
@@ -61,4 +88,4 @@ Tartós tesztvilág a `run/saves/` alá kerülhet. A normál Minecraft-profilok 
 
 Ha a próba mentése még hiányzik, az indító előbb lefuttatja a `-PclientTests prepareGardens` feladatot. Ez új világot hoz létre, bejárja, újranyitja, ellenőrzi a felszerelést és a szabályokat, majd az első indításhoz lemásolja. Létező próbamappát nem ír felül. A mentést és a többi modot a Git nem tárolja.
 
-Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs` és a `node tools/wind-bloom.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.
+Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs` és a `node tools/spire.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.
