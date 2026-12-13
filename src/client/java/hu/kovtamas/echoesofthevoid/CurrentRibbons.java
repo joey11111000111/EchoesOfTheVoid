@@ -13,6 +13,18 @@ import net.minecraft.world.phys.Vec3;
 import static hu.kovtamas.echoesofthevoid.WindField.*;
 
 final class CurrentRibbons {
+    private static final int TURQUOISE = 0x60efec, LILAC = 0xb291ff, MINT = 0x69ff99, LIME = 0xbaff62;
+    private static final int PALE_GOLD = 0xf6d381, CHAMPAGNE = 0xf5d9ae, ROSE_GOLD = 0xe9a69b, AMBER = 0xe4ab58;
+
+    // One entry per strand. The moving highlights indicate direction on both branches.
+    private static final int[] RING_COLORS = {
+            TURQUOISE, LILAC, TURQUOISE, MINT, TURQUOISE, LILAC,
+            TURQUOISE, LIME, TURQUOISE, LILAC, TURQUOISE, TURQUOISE
+    };
+    private static final int[] BRANCH_COLORS = {
+            PALE_GOLD, ROSE_GOLD, CHAMPAGNE, AMBER, PALE_GOLD, ROSE_GOLD, CHAMPAGNE
+    };
+
     static void register() {
         SpireRenderer.register();
         LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register(CurrentRibbons::draw);
@@ -58,17 +70,19 @@ final class CurrentRibbons {
 
     private static void drawLane(VertexConsumer out, PoseStack.Pose pose, EternalCurrent.Lane lane,
                                  Vec3 camera, double range, long ticks, long age) {
-        int count = lane.loop() ? 12 : 7;
+        int[] colors = lane.loop() ? RING_COLORS : BRANCH_COLORS;
+        int count = colors.length;
+        double opacity = lane.loop() ? 0.80 : 0.70;
         double direction = lane.inbound() ? -1 : 1;
         var strips = new Strip[count];
-        for (int k = 0; k < count; k++) strips[k] = new Strip(out, pose, color(Life.FIXED, k, true));
+        for (int k = 0; k < count; k++) strips[k] = new Strip(out, pose, colors[k]);
         for (var point : lane.points()) {
             double cx = point.x()-camera.x, cz = point.z()-camera.z;
             if (cx*cx + cz*cz > (range+36)*(range+36)) continue;
             double tx = Math.cos(point.heading()), tz = Math.sin(point.heading());
             double f = point.distance()/lane.length();
-            double fade = lane.envelope(point.distance(), age);
-            if (!lane.loop()) fade *= smooth(point.distance()/38);
+            double fade = opacity * lane.envelope(point.distance(), age);
+            if (!lane.loop()) fade *= smooth(point.distance()/64);
             for (int k = 0; k < count; k++) {
                 double phase = k*2*Math.PI/count;
                 double twist = phase + 2*Math.PI*f*(lane.loop() ? 1 : 1.5) - ticks*0.008*direction;
@@ -103,8 +117,8 @@ final class CurrentRibbons {
             default -> 0xe87523;
         };
         double phase = ((k*5) % 9) / 8.0;
-        int young = stream ? 0xffba9c : (k % 2 == 0 ? 0xbaff62 : 0x69ff99);
-        int mature = stream ? (k % 2 == 0 ? 0xff469b : 0xfc2455) : (k % 3 == 0 ? 0xb291ff : 0x60efec);
+        int young = stream ? 0xffba9c : (k % 2 == 0 ? LIME : MINT);
+        int mature = stream ? (k % 2 == 0 ? 0xff469b : 0xfc2455) : (k % 3 == 0 ? LILAC : TURQUOISE);
         double birth = smooth((life.age() - 0.035 - phase*0.12) / 0.06);
         double fade = smooth((life.age() - 0.77 - phase*0.12) / 0.075);
         int rgb = stream && birth < 0.5 ? mix(young, 0xff7357, birth*2)

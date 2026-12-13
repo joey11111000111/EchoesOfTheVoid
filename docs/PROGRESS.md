@@ -2,6 +2,12 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
+**0.2.10-dev · Az Eternal Current új színei.** Tamás próbáján a repülés jól működött, de a csatlakozásoknál összefolytak az aranyszálak. A kör a fiatal termik türkiz, világoslila, menta és lime színeit kapta, állandó arányban. A választott B színváltozatban mindkét irány halvány aranyat, pezsgőszínt, rózsaaranyat és kevés borostyánt használ, hogy a külső szigetekről felismerhető legyen a központhoz tartozó útvonal. A kör szálainak átlátszatlansága az eddigi 80%-a, az ágaké 70%. Az ágak a körtől mérve 38 helyett 64 blokk alatt érik el a teljes fényüket.
+
+**Ellenőrzés és következő lépés.** A színváltás csak a kliens megjelenítését érinti. Tamás kérésére fordítás és játékpróba nélkül mentettük. A következő repülésnél a kör és a leágazások elkülönülését, illetve a központi útvonalak távoli felismerhetőségét érdemes megnézni.
+
+### A színváltás előtti állapot
+
 **0.2.10-dev · Eternal Current.** A [Play-Eternal.bat](../Play-Eternal.bat) külön próbamásolata a `run-eternal/saves/EternalCurrent` alatt van. A [kezelést és a rajthelyeket](../README.md), illetve [Tamás visszajelzéseit és a döntések indokait](PLAYTESTS.md) frissítettük. A régebbi világokban a platformok nem mozdulnak el. Az előző repülős rajt körül most szélcsend van, a platformról változatlanul elindulva szükség lehet rakétára.
 
 A sárkány első legyőzését a vanilla `hasPreviouslyKilledDragon` jelzi. A szerver a kialakulás kezdőidejét küldi át, a győzelmet nem tároljuk külön. A hálózat az újraidézés idején is megmarad. A 150 blokk sugarú, Y=96 magasságú körön felülről nézve az óramutató járásával egyező a sodrás. Öt útvonalpár csatlakozik hozzá érintőlegesen. A külső végpontok páronként 156 blokkra vannak egymástól. Az 1024 blokk sugarú belső téren kívül maradnak a többi stream teljes ívei és a dőlt termikek szélei is. A játékos építhet saját oszlopot a belső térben.

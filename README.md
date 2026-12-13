@@ -50,7 +50,9 @@ Dupla kattintás a [Play-Currents.bat](Play-Currents.bat) fájlon. A konzol mara
 |---|---|
 | Mentazöld és lime → türkiz és lila → mélyibolya | Természetes termik születéstől az elhalásig |
 | Barack és korall → rózsaszín és málnavörös → bordó | Időszakos stream, 400–1200 blokk |
-| Arany, borostyán és réz | Állandó stream, 600–1800 blokk |
+| Arany, borostyán és réz | A külső szigetek állandó streamje, 600–1800 blokk |
+| Türkiz és világoslila, néhány mentazöld és lime szállal | Az Eternal Current köre a sárkánysziget körül |
+| Halvány arany, pezsgőszín és rózsaarany, kevés borostyánnal | A körhöz csatlakozó ágak mindkét irányban. A fények mozgása mutatja az irányt. |
 | Szabályos spirál | Wind Spire az Endben ametiszt–magenta, az Overworldben égkék–zafír, a Netherben vörös–narancs |
 
 Az elhaló termikeken és streameken sötét hullámok futnak végig. Ha már van mentésed, a korábbi helyeden folytatod a játékot. A régi platform az új szélcsendes sávban áll. Innen az első győzelem előtt vigyél rakétát, vagy használd az Eternal Current külön próbáját.
