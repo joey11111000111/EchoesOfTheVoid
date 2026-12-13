@@ -1,6 +1,14 @@
 package hu.kovtamas.echoesofthevoid;
 
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
 public final class EternalGeometry {
+    public static boolean hasPortalLift(Level level) {
+        var departure = new Vec3(8.5, EternalCurrent.Y, 0.5);
+        return WindSpire.columns(level).stream().anyMatch(c -> !c.hasCore() && c.strength(departure) > 0.99);
+    }
+
     public static void verify() {
         var lanes = EternalCurrent.LANES;
         if (lanes.size() != 11 || !lanes.getFirst().loop()) throw new AssertionError("Missing lanes");

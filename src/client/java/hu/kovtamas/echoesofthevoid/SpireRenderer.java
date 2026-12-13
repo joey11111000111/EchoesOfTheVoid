@@ -59,7 +59,7 @@ final class SpireRenderer {
         if (distance > 360) return;
         int[] palette = level.dimension() == Level.END ? END : level.dimension() == Level.NETHER ? EMBER : SKY;
         // The crystal is part of the block. The lens reveals only the wind.
-        if ((wave.history & 1) != 0 && distance < 64 && Math.abs(cy) < 64) {
+        if (c.hasCore() && (wave.history & 1) != 0 && distance < 64 && Math.abs(cy) < 64) {
             crystal(out, pose, cx, cy, cz, ticks, palette);
             if (ticks - c.activated() < 45) flash(out, pose, cx, cy, cz, ticks - c.activated(), c.tier()+1, palette[0]);
         }

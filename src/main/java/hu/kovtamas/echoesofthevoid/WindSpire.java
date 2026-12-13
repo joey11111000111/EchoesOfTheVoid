@@ -12,11 +12,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class WindSpire {
-    // Core tickers register only loaded structures. Keep the integrated server and client independent.
+    // Built spires follow loaded cores, the exit fountain stays active for the life of the level.
     private static final ThreadLocal<Map<Level, Map<BlockPos, Column>>> ACTIVE =
             ThreadLocal.withInitial(WeakHashMap::new);
 
     record Column(BlockPos pos, int tier, int height, double radius, double power, long activated) {
+        boolean hasCore() { return tier > 0; }
+
         double strength(Vec3 p) {
             double remaining = pos.getY() + 1 + height - p.y;
             if (p.y < pos.getY() || remaining <= 0) return 0;
@@ -27,6 +29,13 @@ public final class WindSpire {
 
     static Collection<Column> columns(Level level) {
         return ACTIVE.get().getOrDefault(level, Map.of()).values();
+    }
+
+    static void activatePortal(Level level, BlockPos pos, long start) {
+        if (level.dimension() != Level.END) return;
+        // Tier zero has no heart. The fountain pillar and egg are inside the column.
+        var map = ACTIVE.get().computeIfAbsent(level, key -> new HashMap<>());
+        map.computeIfAbsent(pos, center -> new Column(center, 0, 100, 28, 1, start));
     }
 
     static void remove(Level level, BlockPos pos) {

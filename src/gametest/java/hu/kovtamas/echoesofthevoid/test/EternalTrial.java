@@ -40,11 +40,15 @@ final class EternalTrial {
                 if (server.computeOnServer(s -> !s.getLevel(Level.END).getDragons().isEmpty())) break;
                 context.waitTicks(10);
             }
-            if (context.computeOnClient(c -> VoidCurrents.age(c.level.getGameTime())) >= 0)
+            if (context.computeOnClient(c -> VoidCurrents.age(c.level.getGameTime()) >= 0
+                    || EternalGeometry.hasPortalLift(c.level)))
                 throw new AssertionError("Wind before first dragon victory");
             context.takeScreenshot("before");
             server.runCommand(END + "kill @e[type=minecraft:ender_dragon]");
-            context.waitFor(c -> VoidCurrents.age(c.level.getGameTime()) >= 0, 300);
+            context.waitFor(c -> VoidCurrents.age(c.level.getGameTime()) >= 0
+                    && EternalGeometry.hasPortalLift(c.level), 300);
+            if (!server.computeOnServer(s -> EternalGeometry.hasPortalLift(s.getLevel(Level.END))))
+                throw new AssertionError("Missing server-side portal lift");
             System.out.println("First dragon victory synchronized");
             server.runCommand("gamemode spectator @a");
             server.runCommand(END + "tp @a 0 176 0 -90 28");
@@ -105,7 +109,7 @@ final class EternalTrial {
         }
         try (var restored = save.open()) {
             context.waitFor(c -> c.level != null && c.level.dimension() == Level.END
-                    && VoidCurrents.age(c.level.getGameTime()) >= 300, 240);
+                    && VoidCurrents.age(c.level.getGameTime()) >= 300 && EternalGeometry.hasPortalLift(c.level), 240);
             restored.getServer().runOnServer(s -> {
                 var player = s.getPlayerList().getPlayers().getFirst();
                 if (player.distanceToSqr(150.5, 106, 0.5) > 2 || !player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)

@@ -8,14 +8,18 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class VoidCurrents {
-    private static long start = DragonWind.LOCKED;
+    private static DragonWind wind = DragonWind.LOCKED;
 
-    public static long age(long ticks) { return ticks - start; }
+    public static long age(long ticks) { return ticks - wind.start(); }
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(DragonWind.TYPE, (packet, context) -> start = packet.start());
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> start = DragonWind.LOCKED);
+        ClientPlayNetworking.registerGlobalReceiver(DragonWind.TYPE, (packet, context) -> wind = packet);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> wind = DragonWind.LOCKED);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // Returning from another dimension creates a new client level, even on the same connection.
+            if (client.level != null && wind.portal().isPresent()) {
+                WindSpire.activatePortal(client.level, wind.portal().get(), wind.start());
+            }
             var player = client.player;
             if (player == null || client.isPaused() || player.isPassenger()
                     || player.getAbilities().flying || player.isInLiquid()) return;

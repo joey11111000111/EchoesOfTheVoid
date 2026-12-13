@@ -1,6 +1,6 @@
 {
   "required": true,
   "package": "hu.kovtamas.echoesofthevoid.mixin",
-  "mixins": ["LivingEntityMixin"],
+  "mixins": ["DragonFightAccessor", "LivingEntityMixin"],
   "injectors": { "defaultRequire": 1 }
 }

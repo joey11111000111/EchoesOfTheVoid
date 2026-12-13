@@ -2,6 +2,12 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
+**0.2.10-dev · Emelés a hazatérő kapunál.** Tamásnak tetszett a keskenyebb kör, ezért maradt a 150 blokkos pályasugár. A kapunál az első sárkánygyőzelem után állandó emelés indul. A közepes Wind Spire méretét választottuk, hogy legyen hely körözni és elég magasság a gyűrű eléréséhez. Az oszlop sugara 28 blokk, magassága 100. Az End spirálját és az épített oszlop játékhatásait használja, kristály és építmény nélkül. A kapu oszlopa és a tojás nem zárja le a szelet. A játékos feletti akadály továbbra is leállítja a rásegítést.
+
+**Ellenőrzés és következő lépés.** A szerver az EnderDragonFight.exitPortalLocation mezőből olvassa a kapu helyét, így az emelés a tojás elvitele és az újraidézés után is megmarad. A dragon_wind üzenet a kapu helyét is átadja, a kliens és a szerver azonos változatot igényel. A mezőt a helyi Minecraft-verzióban ellenőriztük. Az EternalTrial új ellenőrzései a győzelem előtti és utáni állapotot, a szerveroldali emelést és a mentés újranyitását fedik le. Tamás kérésére fordítás és teszt nem futott. A következő próbán a kapu mellől indulást és a kör elérését érdemes kipróbálni.
+
+### A gyűrű méretezése
+
 **0.2.10-dev · Keskenyebb Eternal Current.** Tamásnak az új színek jobban tetszettek, de a kör sokat takart a látképből, és repülés közben is túl tágas volt. A 150 blokkos pályasugár egyelőre maradt, hogy ugyanazon az íven lehessen összehasonlítani a két szélességet. A sodrás átmérője 54-ről 36 blokkra csökkent, a kör fénycsíkjai is vékonyabbak. A középvonal Y=96-ról Y=100-ra került az ágakkal együtt, hogy szintben találkozzanak. Az ágak szélessége változatlanul 48 blokk.
 
 **Ellenőrzés és következő lépés.** A közös geometriát és a kliens rajzolását kódban átnéztük. Fordítás és teszt a kérésnek megfelelően nem futott. A következő játékosi próbán a szigetről látható kör méretét és a szűkebb sávban tartott fordulót érdemes megítélni. Ha még mindig sokat takar, a következő lépés lehet a pályasugár növelése.

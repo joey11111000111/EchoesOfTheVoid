@@ -9,6 +9,8 @@ A [Play-Eternal.bat](Play-Eternal.bat) külön próbájában már megvolt az els
 
 Normál játékban az első sárkánygyőzelem után alakul ki a hálózat. A későbbi újraidézéskor is megmarad. A kör sugara 150 blokk, a sodrás 36 blokk széles. A kör és az ágak középvonala Y=100 magasságban fut. Az öt útvonalpár külső végei nagyjából 1100 blokkra vannak a középponttól, egymástól páronként 156 blokkra. Nem minden végpont alatt van szárazföld. Az 1024 blokk sugarú belső térben nincsenek véletlenszerű termikek és streamek. Saját Wind Spire-t itt is építhetsz.
 
+Az első győzelem után a hazatérő kapu körül állandó emelés indul. A kapu mellett ugorj fel, a csúcsponton nyisd ki az elytrát, és körözz a spirálban, amíg elég magasra érsz a gyűrűhöz. A 28 blokk sugarú, 100 blokk magas emeléshez nem kell építkezni. A spirált az Echo Lens mutatja. A tojást nyugodtan elviheted.
+
 ## Wind Spire · saját feláramlás
 
 A [Play-Spires.bat](Play-Spires.bat) egy külön próbavilágot nyit meg. A nagy gyűrű készen áll, a szélszív mellett találod a kapcsolót. Nézz felfelé a lencsével. Ugrás után a csúcsponton nyomj újra Space-t a szárnynyitáshoz. A Shift + Space a széljáró csizmáé. A szalagok lencse nélkül láthatatlanok, a kristály és a gyűrű látható marad.
