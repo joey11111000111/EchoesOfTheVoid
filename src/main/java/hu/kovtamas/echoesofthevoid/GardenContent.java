@@ -22,6 +22,18 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
 final class GardenContent {
+    static final Block SHALE = stone("violet_shale", 0);
+    static final Block DEEP = stone("deep_shale", 0);
+    static final Block STRAND = stone("strandstone", 3);
+    static final Block OPAL = stone("frost_opal", 8);
+    static final Block GLASS = stone("tideglass", 14);
+
+    private static Block stone(String name, int light) {
+        return block(name, Block::new, BlockBehaviour.Properties.of().strength(1.7f, 6)
+                .sound(light >= 8 ? SoundType.AMETHYST : SoundType.DEEPSLATE)
+                .lightLevel(state -> light));
+    }
+
     static final SoundEvent UPDRAFT = Registry.register(BuiltInRegistries.SOUND_EVENT,
             id("wind_bloom.rise"), SoundEvent.createVariableRangeEvent(id("wind_bloom.rise")));
     static final Block MOSS = block("mist_moss", Block::new, BlockBehaviour.Properties.of()
@@ -80,16 +92,18 @@ final class GardenContent {
     }
 
     static void initialize() {
-        for (String path : new String[]{"garden.wind", "music.tidelight"}) {
+        for (String path : new String[]{"garden.wind", "music.tidelight", "peaks.wind", "music.soundings"}) {
             Registry.register(BuiltInRegistries.SOUND_EVENT, id(path), SoundEvent.createVariableRangeEvent(id(path)));
         }
         AirStep.register();
         WindSpire.register();
         DragonWind.register();
         GardenFeature.register();
+        PeakFeature.register();
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("natural_blocks"))).register(out -> {
-            for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL, AETHERSTONE, HEART}) out.accept(block);
+            for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL, AETHERSTONE, HEART,
+                    SHALE, DEEP, STRAND, OPAL, GLASS}) out.accept(block);
         });
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("tools_and_utilities"))).register(out -> {

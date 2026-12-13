@@ -1,4 +1,10 @@
 {
+  "peaks.wind": {
+    "sounds": [{"name": "echoes_of_the_void:hollow_tide", "stream": true}]
+  },
+  "music.soundings": {
+    "sounds": [{"name": "echoes_of_the_void:soundings", "stream": true}]
+  },
   "wind_bloom.rise": {
     "sounds": ["echoes_of_the_void:wind_bloom"]
   },

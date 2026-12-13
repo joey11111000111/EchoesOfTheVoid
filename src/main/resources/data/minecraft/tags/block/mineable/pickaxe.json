@@ -1,1 +1,15 @@
-{"replace": false, "values": ["echoes_of_the_void:nacre", "echoes_of_the_void:tide_pearl", "echoes_of_the_void:wind_bloom", "echoes_of_the_void:aetherstone", "echoes_of_the_void:gale_heart"]}
+{
+  "replace": false,
+  "values": [
+    "echoes_of_the_void:nacre",
+    "echoes_of_the_void:tide_pearl",
+    "echoes_of_the_void:wind_bloom",
+    "echoes_of_the_void:aetherstone",
+    "echoes_of_the_void:gale_heart",
+    "echoes_of_the_void:violet_shale",
+    "echoes_of_the_void:deep_shale",
+    "echoes_of_the_void:strandstone",
+    "echoes_of_the_void:frost_opal",
+    "echoes_of_the_void:tideglass"
+  ]
+}

@@ -11,5 +11,11 @@
   "block.echoes_of_the_void.veil": "Hanging Veil",
   "block.echoes_of_the_void.wind_bloom": "Wind Bloom",
   "item.echoes_of_the_void.drift_boots": "Drift Boots",
-  "item.echoes_of_the_void.sky_silk": "Sky Silk"
+  "item.echoes_of_the_void.sky_silk": "Sky Silk",
+  "biome.echoes_of_the_void.inverted_peaks": "Inverted Peaks",
+  "block.echoes_of_the_void.violet_shale": "Violet Shale",
+  "block.echoes_of_the_void.deep_shale": "Abyssal Shale",
+  "block.echoes_of_the_void.strandstone": "Strandstone",
+  "block.echoes_of_the_void.frost_opal": "Frost Opal",
+  "block.echoes_of_the_void.tideglass": "Tideglass"
 }
