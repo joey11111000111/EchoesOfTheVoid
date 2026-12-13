@@ -8,7 +8,9 @@ A ritkítás önmagában a becslés szerint még folyamatos emelkedést adott vo
 
 **Ellenőrzés.** A fordítás és a külön Fabric-próba sikeres. A rajthelyről egyenesen Y=106-ról három áramlaton át Y=95,83-ig jutott a karakter. A negyedikben kormányzással, rakéta nélkül kb. 20 másodperc alatt Y=88-ról Y=200 fölé emelkedett. A mentés újranyílt. A fordulást csak a teszt vezérli. A mérés egy útvonalra érvényes, az új beállításokat headsetben nem próbáltuk.
 
-**Következő lépés.** Tamás visszajelzése alapján ítéljük meg, elég-e néha egy széles ív az út folytatásához, illetve marad-e idő elvétett megközelítést korrigálni. A magasságért ne legyen kötelező minden oszlopban körözni.
+**Kertes próba helyreállítása.** A halál után hiányzott az újjáéledési pont, az elytra sérülése 431/432 volt. A kopás magyarázhatja a zuhanást, az időpontja nem ismert. Biztonsági másolat után a kertes próbában a karakter helyét és az újjáéledést a szabad Y=65 szintre állítottuk, az elytrát megjavítottuk. A felszerelés többi része és a hátizsák megmaradt. Másolaton a belépést és a tényleges halál utáni visszatérést is ellenőriztük. Egyszeri mentésjavítás történt, a vanilla kopás és a játék szabályai változatlanok.
+
+**Következő lépés.** Tamás visszajelzése alapján ítéljük meg, elég-e néha egy széles ív az út folytatásához, illetve marad-e idő elvétett megközelítést korrigálni. A magasságért ne legyen kötelező minden oszlopban körözni. Új próbavilág előkészítésénél érdemes külön ellenőrizni a halál utáni visszatérést, a kezdeti újjáéledési pont megléte önmagában kevés.
 
 ## Magasabb áramlatok · 0.2.6-dev
 
