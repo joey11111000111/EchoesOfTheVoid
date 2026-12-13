@@ -10,6 +10,7 @@ public final class EchoesOfTheVoid implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        GardenContent.initialize();
         LOGGER.info("Echoes of the Void initialized");
     }
 }

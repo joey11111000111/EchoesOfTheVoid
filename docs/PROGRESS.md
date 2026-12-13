@@ -19,3 +19,7 @@ Az első JAR (`0.1.0-dev`) a közös és kliensoldali belépési pontot tölti b
 - Korlátok: fejlesztői kliens, alapértelmezett konfigurációk, helyi egyjátékos mód. A tényleges headsetes vezérlés, aktív shadercsomag, hosszú játék és régi mentés frissítése még nincs tesztelve. Az eredeti asztali világ End-könyvtárában csak adatfájlokat találtunk, tereprégiót nem. A világot nem nyitottuk meg a játékban.
 
 **Következő lépés** a 2. szakasz megkezdésekor egy biztonságos, kis teszthelyszínen kipróbálni a feláramlást, annak látható jeleit és a játékos mozgását. A megbeszélt első játékpróbához már egy bejárható, hangulatos terület készüljön. A konkrét ötletek státuszát a [vízió](VISION.md) őrzi.
+
+## 2026. december 13. – 2. szakasz, mozgás
+
+A `0.2.0-dev` első ellenőrzőpontján működik a szélvirág feláramlása és a széljáró csizma egyszeri légi lépése. A meglévő ugrásgombot használja, használható elytra mellett a szárny kap elsőbbséget. A guggolás szabályozott süllyedést ad az áramlatban. A saját sprite-ok forrása a `tools/` alatt van. A `.\dev.ps1 test` sikeresen végigpróbálta a dupla ugrást, az emelkedést, a süllyedést és a dimenzióváltást ideiglenes platformon. A természetes lelőhely, a biom és a kézi próbahelyszín még hátravan.

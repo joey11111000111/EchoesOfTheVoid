@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "echoes_of_the_void:sky_silk",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "S S",
+    "L L"
+  ],
+  "result": {
+    "id": "echoes_of_the_void:drift_boots",
+    "count": 1
+  }
+}
