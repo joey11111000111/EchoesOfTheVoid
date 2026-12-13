@@ -1,7 +1,17 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.2.10-dev változatban az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+A 0.3.0-dev változatban megjelent az Inverted Peaks. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+
+## Inverted Peaks · első játékpróba
+
+Indítsd el a [Play-Peaks.bat](Play-Peaks.bat) fájlt. A saját mentésed a `run-peaks/saves/InvertedPeaks` mappában marad. Az indító csak hiányzó világot készít elő. Az első látképhez érdemes megvárni a távoli szigetek betöltését. Az induló látótávolság 16 chunk.
+
+Az elytra és a csizma már rajtad van. A lencse a gyorselérési sávban vár, hogy először szabadon láthasd a tájat. Sétálj le a peremről, majd nyomj egy Space-t. A szélhez vedd fel a lencsét a sisak helyére. A mély sodrásokból kilépve kevés magasságod marad, legyen kéznél rakéta. Békés túlélő mód, megtartott felszerelés, kikapcsolt esési sérülés. A void továbbra is halálos.
+
+A rajthelyre az `/execute in minecraft:the_end run tp @s -1661.5 116 6780.5 -20 1` paranccsal térhetsz vissza. A *Soundings* szünetekkel szól. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. Külön is meghallgatható a `/playsound echoes_of_the_void:music.soundings music @s` paranccsal.
+
+**Régebbi próbavilágok.** A hegység a külső End újonnan generált területein jöhet létre. A már elkészült terepet nem alakítjuk át. A régi és új területek találkozásánál éles határ maradhat. Egyes távoli streamek magassága a már bejárt helyeken is változik, ezért verzióváltás előtt érdemes leszállni. A próbaindító a többi világtól elkülönítve fut.
 
 ## Eternal Current · a sárkánysziget körül
 
@@ -92,6 +102,7 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\dev.ps1 vivecraft` | Ugyanez a helyi Vivecraft-profil modjaival, headset nélkül |
 | `.\dev.ps1 play` | Külön fejlesztői kliens kézi játékpróbához a `run/` könyvtárban |
 | `.\Play-Gardens.bat` | Az elkülönített, tartós első játékpróba, alap Fabric API-val |
+| `.\Play-Peaks.bat` | Külön hegyvidéki próba, előkészítés a `-PclientTests -Ppeaks preparePeaks` kapcsolókkal |
 | `.\Play-Spires.bat` | Külön építési próba a `run-spires/saves/WindSpire` alatt, előkészítés a `-PclientTests -Pspires prepareSpires` kapcsolókkal |
 | `.\Play-Eternal.bat` | Központi kör és ágak a `run-eternal/saves/EternalCurrent` alatt, előkészítés a `-PclientTests -Peternal prepareEternal` kapcsolókkal |
 | `.\Play-Currents.bat` | Külön repülési próba, hiányzó világ esetén automatikus előkészítés a `-PclientTests -Pcurrents prepareCurrents` kapcsolókkal |
@@ -105,4 +116,4 @@ Tartós tesztvilág a `run/saves/` alá kerülhet. A normál Minecraft-profilok 
 
 Ha a próba mentése még hiányzik, az indító előbb lefuttatja a `-PclientTests prepareGardens` feladatot. Ez új világot hoz létre, bejárja, újranyitja, ellenőrzi a felszerelést és a szabályokat, majd az első indításhoz lemásolja. Létező próbamappát nem ír felül. A mentést és a többi modot a Git nem tárolja.
 
-Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs` és a `node tools/spire.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.
+Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/peaks.mjs` és a `node tools/soundings.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.

@@ -5,8 +5,9 @@ plugins {
 def currents = providers.gradleProperty('currents').isPresent()
 def spires = providers.gradleProperty('spires').isPresent()
 def eternal = providers.gradleProperty('eternal').isPresent()
-def trial = eternal ? 'Eternal' : spires ? 'Spires' : currents ? 'Currents' : 'Gardens'
-def worldName = [Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
+def peaks = providers.gradleProperty('peaks').isPresent()
+def trial = peaks ? 'Peaks' : eternal ? 'Eternal' : spires ? 'Spires' : currents ? 'Currents' : 'Gardens'
+def worldName = [Peaks:'Inverted Peaks', Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
 def previewDir = 'run-' + trial.toLowerCase(Locale.ROOT)
 def previewName = worldName.replace(' ', '')
 version = project.mod_version
@@ -70,6 +71,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
         systemProperty 'echoes.currentTrial', currents.toString()
         systemProperty 'echoes.spireTrial', spires.toString()
         systemProperty 'echoes.eternalTrial', eternal.toString()
+        systemProperty 'echoes.peakTrial', peaks.toString()
     }
 
     // The test closes and reopens this world before it can become a playable save.
