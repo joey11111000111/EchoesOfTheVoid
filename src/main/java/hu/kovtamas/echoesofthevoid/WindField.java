@@ -68,8 +68,10 @@ public final class WindField {
                          double bend, double radius, double speed, Life life) {
         public double along(double px, double pz) { return (px - x)*dx + (pz - z)*dz; }
         public double across(double px, double pz) { return (pz - z)*dx - (px - x)*dz; }
-        public double offset(double s) { return bend * Math.sin(s * TAU / length); }
-        public double slope(double s) { return bend * TAU / length * Math.cos(s * TAU / length); }
+        // Extend the permanent routes without moving their previously flown bends.
+        private double frequency() { return TAU * (life.permanent() ? 1.5 : 1) / length; }
+        public double offset(double s) { return bend * Math.sin(s * frequency()); }
+        public double slope(double s) { return bend * frequency() * Math.cos(s * frequency()); }
         public double xAt(double s) { return x + dx*s - dz*offset(s); }
         public double zAt(double s) { return z + dz*s + dx*offset(s); }
         public double heading(double s) { return Math.atan2(dz, dx) + Math.atan(slope(s)); }
@@ -131,6 +133,7 @@ public final class WindField {
         double angle = random.nextDouble(TAU);
         double length = random.nextDouble(400, 1200);
         double bend = random.nextDouble(0.035, 0.065) * length;
+        if (fixed) length *= 1.5;
         double radius = random.nextDouble(20, 35);
         double y = random.nextInt(3) == 0 ? random.nextDouble(110, 180) : random.nextDouble(180, 211);
         if (parent != null) {

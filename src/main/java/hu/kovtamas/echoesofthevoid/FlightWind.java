@@ -1,0 +1,45 @@
+package hu.kovtamas.echoesofthevoid;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+public final class FlightWind {
+    record Nearby(int i, int j, long ticks, List<WindField.Thermal> thermals, List<WindField.Stream> streams) {}
+    private static final ThreadLocal<Nearby> CACHE = new ThreadLocal<>();
+
+    // Include distant sources: the end of a stream can be nearly five cells from its origin.
+    static Nearby nearby(Vec3 pos, long ticks) {
+        int i = WindField.cellX(pos.x), j = WindField.cellZ(pos.z);
+        var cached = CACHE.get();
+        if (cached != null && cached.ticks == ticks && cached.i == i && cached.j == j) return cached;
+        var thermals = new ArrayList<WindField.Thermal>();
+        var streams = new ArrayList<WindField.Stream>();
+        for (int a = i-7; a <= i+7; a++) for (int b = j-7; b <= j+7; b++) {
+            if (Math.abs(a-i) <= 2 && Math.abs(b-j) <= 2) {
+                var t = WindField.thermal(a, b, ticks);
+                if (t != null) thermals.add(t);
+            }
+            var s = WindField.stream(a, b, ticks);
+            if (s != null && s.near(pos.x, pos.z, 1100)) streams.add(s);
+        }
+        cached = new Nearby(i, j, ticks, thermals, streams);
+        CACHE.set(cached);
+        return cached;
+    }
+
+    public static boolean supports(ServerPlayer player) {
+        if (player.isShiftKeyDown() || player.isPassenger() || player.isInLiquid() || player.getAbilities().flying) return false;
+        if (player.level().dimension() != Level.END) return false;
+        var p = player.position();
+        var v = player.getKnownMovement();
+        var winds = nearby(p, player.level().getGameTime());
+        for (var t : winds.thermals) if (t.strength(p.x, p.y, p.z) > 0) return true;
+        for (var s : winds.streams) if (s.strength(p.x, p.y, p.z, v.x, v.z) > 0) return true;
+        return false;
+    }
+
+    private FlightWind() {}
+}

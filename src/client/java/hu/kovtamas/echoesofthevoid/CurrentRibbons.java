@@ -25,7 +25,7 @@ final class CurrentRibbons {
         var type = RenderTypes.debugQuads();
         var out = context.bufferSource().getBuffer(type);
         var pose = context.poseStack().last();
-        var winds = VoidCurrents.nearby(camera, player.level().getGameTime());
+        var winds = FlightWind.nearby(camera, player.level().getGameTime());
         double range = 350 + 180 * smooth((camera.y - 65) / 135);
         for (var t : winds.thermals()) {
             double d = Math.hypot(t.x() - camera.x, t.z() - camera.z);
@@ -49,12 +49,26 @@ final class CurrentRibbons {
         return result;
     }
 
-    private static int color(Life life, int k) {
-        if (life.permanent()) return k % 3 == 0 ? 0xffc362 : 0xfff8de;
+    private static int color(Life life, int k, boolean stream) {
+        if (life.permanent()) return switch (k % 3) {
+            case 0 -> 0xffe052;
+            case 1 -> 0xffad27;
+            default -> 0xe87523;
+        };
         double phase = ((k*5) % 9) / 8.0;
-        int mature = k % 3 == 0 ? 0xb291ff : 0x60efec;
-        int rgb = mix(0xdec0ff, mature, smooth((life.age() - 0.035 - phase*0.12) / 0.06));
-        return mix(rgb, 0x8c4bdd, smooth((life.age() - 0.77 - phase*0.12) / 0.075));
+        int young = stream ? 0xffba9c : (k % 2 == 0 ? 0xbaff62 : 0x69ff99);
+        int mature = stream ? (k % 2 == 0 ? 0xff469b : 0xfc2455) : (k % 3 == 0 ? 0xb291ff : 0x60efec);
+        double birth = smooth((life.age() - 0.035 - phase*0.12) / 0.06);
+        double fade = smooth((life.age() - 0.77 - phase*0.12) / 0.075);
+        int rgb = mix(young, mature, birth);
+        if (stream) rgb = mix(rgb, 0xeb1237, smooth((life.age() - 0.73) / 0.10));
+        return mix(rgb, stream ? 0xae1643 : 0x8c4bdd, fade);
+    }
+
+    private static double pulse(Life life, double distance) {
+        double fade = smooth((life.age() - 0.77) / 0.15);
+        double wave = Math.cos(distance * 0.075 - life.elapsed() * 0.063);
+        return 1 - fade * smooth((wave - 0.2) / 0.7);
     }
 
     private static void drawThermal(VertexConsumer out, PoseStack.Pose pose, Thermal t, Vec3 camera, double alpha) {
@@ -64,7 +78,7 @@ final class CurrentRibbons {
         for (int k = 0; k < 9; k++) {
             double phase = seed + k * 2.39996;
             double radius = t.radius() * (0.32 + (k % 4) * 0.165);
-            var strip = new Strip(out, pose, color(t.life(), k));
+            var strip = new Strip(out, pose, color(t.life(), k, false));
             for (int n = 0; n <= 36; n++) {
                 double h = n / 36.0;
                 double theta = phase + h * 2.5 + 0.19 * Math.sin(h * 7 - time * 0.65 + phase);
@@ -73,7 +87,7 @@ final class CurrentRibbons {
                 double z = t.zAt(y) - camera.z + Math.sin(theta) * radius;
                 double wave = Math.sin(h * 17 - time * 1.9 + phase);
                 double a = alpha * strength * Math.sin(h * Math.PI) * (0.52 + 0.48 * wave * wave * wave);
-                a *= t.life().envelope(h, 0.08, 0.08);
+                a *= t.life().envelope(h, 0.08, 0.08) * pulse(t.life(), y);
                 double width = (2.6 + 1.6 * Math.sin(phase + h * 6)) / Math.max(1, Math.hypot(x, z));
                 strip.point(x, y - camera.y, z, -z*width, 0, x*width, a);
             }
@@ -87,7 +101,7 @@ final class CurrentRibbons {
         int start = Math.max(0, (int)Math.floor((along - range) / 6));
         int end = Math.min((int)Math.ceil(s.length()/6), (int)Math.ceil((along + range) / 6));
         for (int k = 0; k < 9; k++) {
-            var strip = new Strip(out, pose, color(s.life(), k));
+            var strip = new Strip(out, pose, color(s.life(), k, true));
             double phase = k * 2.39996;
             double radius = s.radius() * (0.46 + 0.14*(k % 4));
             for (int n = start; n <= end; n++) {
@@ -100,7 +114,7 @@ final class CurrentRibbons {
                 double distance = Math.sqrt(x*x + y*y + z*z);
                 double fade = smooth((range - distance)/95) * smooth(distance/55);
                 double pulse = 0.5 + 0.5*Math.cos(d*0.082 - time*1.35 + phase);
-                double a = fade * s.life().envelope(d/s.length(), 55/s.length(), 75/s.length())
+                double a = fade * pulse(s.life(), d) * s.life().envelope(d/s.length(), 55/s.length(), 75/s.length())
                         * (0.25 + 0.75*s.life().power()) * (0.16 + 0.84*pulse*pulse*pulse);
                 // Face the viewer even from directly above the lane.
                 double tx = s.dx() - s.dz()*s.slope(d), tz = s.dz() + s.dx()*s.slope(d);

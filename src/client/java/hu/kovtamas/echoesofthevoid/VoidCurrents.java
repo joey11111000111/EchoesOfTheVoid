@@ -1,52 +1,29 @@
 package hu.kovtamas.echoesofthevoid;
 
-import java.util.ArrayList;
-import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class VoidCurrents {
-    record Nearby(int i, int j, long ticks, List<WindField.Thermal> thermals, List<WindField.Stream> streams) {}
-    private static Nearby cached;
-
-    // Include distant sources: the end of a stream can be over three cells from its origin.
-    static Nearby nearby(Vec3 pos, long ticks) {
-        int i = WindField.cellX(pos.x), j = WindField.cellZ(pos.z);
-        if (cached != null && cached.ticks == ticks && cached.i == i && cached.j == j) return cached;
-        var thermals = new ArrayList<WindField.Thermal>();
-        var streams = new ArrayList<WindField.Stream>();
-        for (int a = i-6; a <= i+6; a++) for (int b = j-6; b <= j+6; b++) {
-            if (Math.abs(a-i) <= 2 && Math.abs(b-j) <= 2) {
-                var t = WindField.thermal(a, b, ticks);
-                if (t != null) thermals.add(t);
-            }
-            var s = WindField.stream(a, b, ticks);
-            if (s != null && s.near(pos.x, pos.z, 1100)) streams.add(s);
-        }
-        cached = new Nearby(i, j, ticks, thermals, streams);
-        return cached;
-    }
-
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             var player = client.player;
             if (player == null || client.isPaused() || player.level().dimension() != Level.END
                     || !player.isFallFlying() || player.isShiftKeyDown() || player.isPassenger()
                     || player.getAbilities().flying || player.isInLiquid()) return;
-            fly(player, nearby(player.position(), player.level().getGameTime()));
+            fly(player, FlightWind.nearby(player.position(), player.level().getGameTime()));
         });
         CurrentRibbons.register();
     }
 
-    private static void fly(LocalPlayer player, Nearby winds) {
+    private static void fly(LocalPlayer player, FlightWind.Nearby winds) {
         var p = player.position();
         var v = player.getDeltaMovement();
         double speed = v.horizontalDistance();
         double angle = speed > 0.025 ? Math.atan2(v.z, v.x) : Math.toRadians(player.getYRot() + 90);
         double climb = 0, flow = 0;
-        for (var t : winds.thermals) {
+        for (var t : winds.thermals()) {
             double strength = t.strength(p.x, p.y, p.z);
             double rise = Math.clamp((0.46*t.lift() - v.y) * 0.15, 0, 0.15) * strength;
             climb = Math.max(climb, rise);
@@ -57,7 +34,7 @@ public final class VoidCurrents {
 
         double best = 0;
         WindField.Stream stream = null;
-        for (var s : winds.streams) {
+        for (var s : winds.streams()) {
             double force = s.strength(p.x, p.y, p.z, v.x, v.z);
             if (force > best) {
                 best = force;

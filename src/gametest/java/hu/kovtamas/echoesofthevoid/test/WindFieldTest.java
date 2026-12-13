@@ -28,10 +28,12 @@ final class WindFieldTest {
             var s = WindField.stream(i, j, 0);
             if (s == null) continue;
             if (s.life().permanent()) {
+                check(s.length() >= 600 && s.length() <= 1800, "extended length");
                 fixed++;
                 check(s.equals(WindField.stream(i, j, 9000000)), "permanent geometry");
             } else {
                 temporary++;
+                check(s.length() >= 400 && s.length() <= 1200, "temporary length");
                 check(t != null && t.life().equals(s.life()) && s.x() == t.xAt(s.y())
                         && s.z() == t.zAt(s.y()), "shared lifecycle and origin");
                 check(!s.equals(WindField.stream(i, j, s.life().period())), "expired stream");

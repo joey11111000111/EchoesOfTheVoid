@@ -7,6 +7,7 @@
   "license": "MIT",
   "environment": "*",
   "mixins": [
+    "echoes_of_the_void.mixins.json",
     { "config": "echoes_of_the_void.client.mixins.json", "environment": "client" }
   ],
   "entrypoints": {

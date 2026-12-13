@@ -44,6 +44,7 @@ final class CurrentTrial {
             context.takeScreenshot("cruise");
             context.waitFor(c -> c.player.getZ() < -170 || !c.player.isFallFlying(), 460);
             double straight = context.computeOnClient(c -> c.player.getY());
+            if (wear(server) == 0) throw new AssertionError("Free glide should consume durability");
             System.out.println("Straight glide at z=-170: " + straight);
             if (straight < 30 || straight >= 106 || !context.computeOnClient(c -> c.player.isFallFlying())) {
                 throw new AssertionError("Straight glide balance");
@@ -56,6 +57,7 @@ final class CurrentTrial {
             depart(context);
             context.waitFor(c -> c.player.getZ() < 280, 300);
             // Follow the core at our altitude using yaw alone, only in the test.
+            int entryWear = wear(server);
             context.waitFor(c -> {
                 var p = c.player;
                 var t = WindField.thermal(2, 1, c.level.getGameTime());
@@ -72,6 +74,7 @@ final class CurrentTrial {
                 System.out.println("Current trial high glide at " + c.player.position());
             });
             context.takeScreenshot("high_glide");
+            if (wear(server) != entryWear) throw new AssertionError("Wings wore out in a thermal");
             traverse(context, server, 1);
             traverse(context, server, -1);
             context.runOnClient(c -> c.options.hideGui = false);
@@ -115,6 +118,7 @@ final class CurrentTrial {
         context.waitFor(c -> !c.player.isSpectator() && c.player.getDeltaMovement().y < -0.15);
         context.getInput().holdKeyFor(o -> o.keyJump, 2);
         context.waitFor(c -> c.player.isFallFlying(), 30);
+        int entryWear = wear(server);
         double[] cruisingHeight = {Double.NaN};
         context.waitFor(c -> {
             var p = c.player;
@@ -130,13 +134,20 @@ final class CurrentTrial {
                 throw new AssertionError("Lost stream at " + d + " pos " + p.position() + " speed " + v);
             }
             return d >= s.length() - 95;
-        }, 800);
+        }, 1100);
+        if (wear(server) != entryWear) throw new AssertionError("Elytra wore in stream " + j
+                + " from " + entryWear + " to " + wear(server));
         context.takeScreenshot(j == 1 ? "permanent_exit" : "temporary_exit");
         double before = context.computeOnClient(c -> c.player.getY());
         context.getInput().holdKeyFor(o -> o.keyShift, 20);
         if (context.computeOnClient(c -> c.player.getY()) >= before - 1) {
             throw new AssertionError("Crouching did not release stream support");
         }
+    }
+
+    private static int wear(TestServerContext server) {
+        return server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst()
+                .getItemBySlot(EquipmentSlot.CHEST).getDamageValue());
     }
 
     private static void launch(TestServerContext server) {
