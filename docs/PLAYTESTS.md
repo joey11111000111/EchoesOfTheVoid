@@ -37,3 +37,21 @@ Az alábbiak alkotói javaslatok, még nincs róluk döntés.
 1. Mindkét felszereléssel a levegőben az ugrás nyisson szárnyat, a guggolás és ugrás együtt adjon légi lépést. A lépés elhasználása után ugyanaz a kombináció ne nyissa ki váratlanul a szárnyat. Próbáljuk ki építésnél, zuhanásnál, a szélben és Vivecrafttal is.
 2. Késői fejlesztésként a csizma képességét lehessen egy meglévő páncélcsizmába foglalni. Az eredeti enchantok, a tartósság és a védelem egyensúlya külön tervezendő.
 3. Próbáljunk ki egy rakéta nélkül körberepülhető szigetívet. Távolról is látható, szélesebb feláramlások kellenek a sikláshoz. A helyi Wind Bloom maradhat pontos felszállóhely. A kiemelkedést követő kímélő siklás egy későbbi szárnyhám tulajdonsága lehetne, amit a rakétázás megszakít.
+
+## 2026. december 13. · Második visszajelzés a 0.2.0-dev változatról
+
+> És még egy dolog. Most össze tudtam hozni azt, hogy repültem elytra-val, rámentem egy updraftra, és gyorsan forogtam benne (vr -ban ez nem működne amúgy, a gyors forgás szédítő és egérrel amúgy is könnyebb összehozni), és ott maradtam az updraftban vízszinten momentum nélkül.
+
+Guggolással ki tudott jutni a helyzetből. A szélvirág keskeny, a jelzése messziről nehezen látható, az emelése pedig hosszú repüléshez kevés. Tamás helyi tárgy- és játékosemelőként szívesen megtartaná. Felszállásra is bevált. A helyi geometria és a siklás közbeni megtorpanás a 0.2.1-dev változatban még változatlan.
+
+Tamás kipróbálná a Shift + Space vezérlést. Tetszik neki a halk, helyhez kötött hang és a természetes repülést jutalmazó kisebb kopás. A Windborne egyelőre terv. A helyi szélhangot a biom háttérhangja mellett külön kell megítélni.
+
+> Az is lehet, hogy a void fölé lenne érdemes sokkal szélesebb és sokkal magasabbra vivő updraftokat tenni, amik csak az elytra-val repüléskor emelnek.
+
+### Nagy légáramlatok · megbeszélés alatt
+
+Tamás a biomoktól független, kockázatos, rakéta nélküli utazást szeretné kipróbálni. A távoli áramlatot a sisakba foglalható Echo Lens vagy egy repülősisak mutathatná. A korábbi részecskés olvashatóság a helyi emelőknél marad. A nagy áramlatnál ne takarja el részecskefal a kilátást.
+
+Javasolt első próba egy szigetektől szigetekig vezető út, amely oda-vissza teljesíthető egyenes átrepülésekkel. A fizikai emeléshez elég legyen a nyitott szárny. A lencse távolról a feláramlás alakját és irányát tegye láthatóvá. A széleken gyenge, belül határozott, fokozatos emelés őrizze meg a vízszintes lendületet. A kamera és a látómező maradjon a játékos irányítása alatt. Gyors körözés nélkül is nyerjünk elég magasságot a következő áramlatig.
+
+Az első teszten mérjük meg, mennyi magasságot veszítünk két áramlat között, és mennyit nyerünk középen, illetve szélen átrepülve. Az elvétett megközelítés után legyen választás visszafordulás, alacsonyabb útvonal és tartalék rakéta között. A void maradjon veszélyes. A méretek és gyakoriság még nincsenek eldöntve.

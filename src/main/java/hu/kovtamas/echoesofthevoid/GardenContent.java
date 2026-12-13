@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
 final class GardenContent {
+    static final SoundEvent UPDRAFT = Registry.register(BuiltInRegistries.SOUND_EVENT,
+            id("wind_bloom.rise"), SoundEvent.createVariableRangeEvent(id("wind_bloom.rise")));
     static final Block MOSS = block("mist_moss", Block::new, BlockBehaviour.Properties.of()
             .strength(0.55f).sound(SoundType.MOSS));
     static final Block NACRE = block("nacre", Block::new, BlockBehaviour.Properties.of()

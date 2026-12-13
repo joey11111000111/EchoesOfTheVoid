@@ -11,6 +11,8 @@ Indítsd el a [Play-Gardens.bat](Play-Gardens.bat) fájlt dupla kattintással. A
 2. Keress felfelé szálló fényeket. Dobj közéjük egy blokkot, aztán lépj be te is. Guggolással ereszkedhetsz, oldalra mozdulva kiléphetsz.
 3. Vedd fel az elytrát a második helyről. A levegőben az ugrás nyitja a szárnyat. Ha ehelyett légi lépést szeretnél, tartsd lenyomva a guggolást, és úgy ugorj (alapból Shift + Space). Újabb lépésre csak földet érés után van lehetőség. A guggolást felengedve ugyanabban az ugrásban is szárnyat nyithatsz.
 
+A szélvirág halk, térbeli hangja a blokkok hangerejével állítható. A kert háttérszele ettől független. Az újonnan előkészített próba tartalmaz munkapadot és két bőrt is, a korábbi mentés felszerelését az indító érintetlenül hagyja.
+
 A próba túlélő módban, békés nehézséggel indul. Csak ebben a mentésben kapcsoltuk ki a zuhanási sebzést és be a tárgyak megtartását. A void továbbra is halálos. Az újjáéledési pont a kertben van. Ha eltévedsz, a próba világában használható az `/execute in minecraft:the_end run tp @s 1928.5 64 351.5 180 9` parancs.
 
 Ez fejlesztői világ. A saját mentésedhez még ne add hozzá a modot.
@@ -38,4 +40,4 @@ Tartós tesztvilág a `run/saves/` alá kerülhet. A normál Minecraft-profilok 
 
 Ha a próba mentése még hiányzik, az indító előbb lefuttatja a `-PclientTests prepareGardens` feladatot. Ez új világot hoz létre, bejárja, újranyitja, ellenőrzi a felszerelést és a szabályokat, majd az első indításhoz lemásolja. Létező próbamappát nem ír felül. A mentést és a többi modot a Git nem tárolja.
 
-Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs` és a `node tools/tides.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.
+Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs` és a `node tools/wind-bloom.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.

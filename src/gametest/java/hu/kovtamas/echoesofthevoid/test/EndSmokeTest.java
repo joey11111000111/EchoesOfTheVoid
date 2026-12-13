@@ -1,8 +1,11 @@
 package hu.kovtamas.echoesofthevoid.test;
 
+import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -67,10 +70,30 @@ public final class EndSmokeTest implements FabricClientGameTest {
             }
             input.releaseKey(o -> o.keyShift);
             context.waitFor(c -> c.player.onGround(), 60);
+            // The player can release crouch and open the wings during that same jump.
+            context.waitTicks(5);
+            input.holdKeyFor(o -> o.keyJump, 2);
+            input.holdKey(o -> o.keyShift);
+            context.waitTicks(3);
+            input.holdKeyFor(o -> o.keyJump, 2);
+            context.waitFor(c -> c.player.getY() > 106 && !c.player.isFallFlying(), 20);
+            input.releaseKey(o -> o.keyShift);
+            context.waitFor(c -> c.player.getDeltaMovement().y < -0.05, 20);
+            input.holdKeyFor(o -> o.keyJump, 2);
+            context.waitFor(c -> c.player.isFallFlying(), 12);
+            server.runCommand("execute in minecraft:the_end run tp @a 8.5 104 8.5");
+            context.waitFor(c -> c.player.onGround() && !c.player.isFallFlying());
             server.runCommand("execute in minecraft:the_end run setblock 8 104 8 echoes_of_the_void:star_reed");
             context.waitFor(c -> c.level.getBlockState(new BlockPos(8, 104, 8))
                     .getValueOrElse(BlockStateProperties.LIT, false), 60);
             server.runCommand("execute in minecraft:the_end run setblock 8 104 8 minecraft:air");
+            var sound = new AtomicReference<SoundInstance>();
+            SoundEventListener listener = (instance, event, range) -> {
+                if (instance.getIdentifier().equals(Identifier.parse("echoes_of_the_void:wind_bloom.rise"))) {
+                    sound.set(instance);
+                }
+            };
+            context.runOnClient(c -> c.getSoundManager().addListener(listener));
             server.runCommand("execute in minecraft:the_end run setblock 8 103 8 echoes_of_the_void:wind_bloom");
             var sample = server.computeOnServer(s -> {
                 var end = s.getLevel(Level.END);
@@ -80,6 +103,14 @@ public final class EndSmokeTest implements FabricClientGameTest {
                 return drop;
             });
             context.waitFor(c -> c.player.getY() > 116, 100);
+            context.runOnClient(c -> {
+                c.getSoundManager().removeListener(listener);
+                if (!c.getSoundManager().getAvailableSoundDevices().isEmpty()
+                        && (sound.get() == null || sound.get().getY() < 113
+                        || sound.get().getAttenuation() != SoundInstance.Attenuation.LINEAR)) {
+                    throw new AssertionError("Missing or misplaced positional wind sound");
+                }
+            });
             server.runOnServer(s -> {
                 if (sample.getY() < 107) throw new AssertionError("Dropped item did not rise");
                 sample.discard();
@@ -89,6 +120,7 @@ public final class EndSmokeTest implements FabricClientGameTest {
             input.releaseKey(o -> o.keyShift);
             server.runCommand("gamemode spectator @a");
             server.runCommand("execute in minecraft:the_end run fill 6 103 6 10 103 10 minecraft:air");
+            context.waitFor(c -> sound.get() == null || !c.getSoundManager().isActive(sound.get()), 40);
             // Even with the boots equipped, the ordinary jump button must still open an elytra.
             server.runCommand("execute in minecraft:the_end run tp @a 8.5 130 8.5 0 0");
             server.runCommand("gamemode survival @a");

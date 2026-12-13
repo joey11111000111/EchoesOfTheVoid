@@ -1,4 +1,7 @@
 {
+  "wind_bloom.rise": {
+    "sounds": ["echoes_of_the_void:wind_bloom"]
+  },
   "garden.wind": {
     "sounds": [{"name": "echoes_of_the_void:drift", "stream": true}]
   },

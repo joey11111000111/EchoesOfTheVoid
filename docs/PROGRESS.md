@@ -4,7 +4,11 @@
 
 A [játékpróba](PLAYTESTS.md) alapján a 0.2.1-dev változatban a használható elytra mellett a guggolás és ugrás együtt a csizmáé. A sima ugrás a szárnyat nyitja, így nem kell időzítéssel vagy felszereléscserével választani. A kliens a szárnynyitás hívásánál foglalja le a kombinációt, a légi lépést a szerver engedélyezi. A kliensoldali mixin célpontját verzióváltáskor ellenőrizni kell.
 
-Az elkülönített Fabric-próba sikeres a két felszereléssel, az elhasznált lépés ismétlésével és szárnynyitással. Új próbamásolatban munkapad és két bőr is jár. A meglévő mentés változatlan. Következő lépés a közeli szélhang, a két modkészlet ellenőrzése és a nagy légáramlatok tervezése.
+A szélvirág térbeli, monó szélhangja a nyitott légoszlophoz kötődik, a blokkok hangerőszabályzója kezeli. Egyszerre egy oszlop szólhat, hogy a közeliek ne erősítsék fel egymást. A biom háttere változatlan. Új próbamásolatban munkapad és két bőr is jár. A meglévő mentés változatlan, ugyanazzal az indítóval folytatható.
+
+Az elkülönített Fabric-próba, az asztali és a Vivecraft-modkészlet tesztje is sikeres a két felszereléssel, az elhasznált lépés ismétlésével, ugyanazon ugrásból szárnynyitással és a helyi hang ellenőrzésével. A hangerő érzete és a headsetes vezérlés még nincs kipróbálva.
+
+**Következő lépés** a kombinált vezérlés és a helyi hang játékosi visszajelzése, majd a [hosszú repülés koncepciójának](PLAYTESTS.md) egyeztetése. A void fölötti áramlat, az Echo Lens és a Windborne továbbra is vitaindító. A helyi emelőben körözve tapasztalt megtorpanás megmaradt. Vizsgáljuk meg a biztonságos kilépést a játékos irányításának átvétele nélkül.
 
 ## Ütemezés
 

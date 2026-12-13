@@ -46,6 +46,11 @@ final class WindBloom extends BaseEntityBlock {
             source = Vec3.atBottomCenterOf(pos.above());
         }
 
+        Vec3 nearestPoint(Vec3 listener) {
+            if (height < 2) return null;
+            return new Vec3(source.x, Math.clamp(listener.y, source.y, source.y + height), source.z);
+        }
+
         static void tick(Level level, BlockPos pos, BlockState state, Current wind) {
             // Stagger obstruction checks. A solid lid switches off the whole current.
             if (wind.height < 0 || (level.getGameTime() + pos.asLong()) % 10 == 0) {
