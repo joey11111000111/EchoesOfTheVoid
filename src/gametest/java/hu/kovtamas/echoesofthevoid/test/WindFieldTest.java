@@ -1,0 +1,55 @@
+package hu.kovtamas.echoesofthevoid.test;
+
+import hu.kovtamas.echoesofthevoid.WindField;
+import hu.kovtamas.echoesofthevoid.WindField.Life;
+
+final class WindFieldTest {
+    public static void main(String[] args) {
+        var young = new Life(450, 10000);
+        var mature = new Life(5000, 10000);
+        var old = new Life(9450, 10000);
+        check(young.power() < mature.power() && old.power() < mature.power(), "age and power");
+        check(young.envelope(0.8, 0.1, 0.1) == 0 && old.envelope(0.2, 0.1, 0.1) == 0, "age and extent");
+        int count = 0, fixed = 0, temporary = 0, tilted = 0;
+        for (int i = -40; i < 40; i++) for (int j = -40; j < 40; j++) {
+            var t = WindField.thermal(i, j, 0);
+            if (t != null) {
+                count++;
+                if (t.slopeX() != 0 || t.slopeZ() != 0) tilted++;
+                long change = t.life().period() - t.life().elapsed();
+                var last = WindField.thermal(i, j, change - 1);
+                var next = WindField.thermal(i, j, change);
+                check(t.x() == last.x() && t.z() == last.z() && last.life().power() < 0.001, "fade");
+                check(next == null || (next.life().power() == 0 && next.x() != t.x()), "rebirth");
+                var peak = WindField.thermal(i, j, change - t.life().period()/2);
+                check(peak.strength(t.xAt(200), 200, t.zAt(200)) == 1, "tilted core");
+                check(peak.strength(t.xAt(200) + t.radius() + 1, 200, t.zAt(200)) == 0, "outside");
+            }
+            var s = WindField.stream(i, j, 0);
+            if (s == null) continue;
+            if (s.life().permanent()) {
+                fixed++;
+                check(s.equals(WindField.stream(i, j, 9000000)), "permanent geometry");
+            } else {
+                temporary++;
+                check(t != null && t.life().equals(s.life()) && s.x() == t.xAt(s.y())
+                        && s.z() == t.zAt(s.y()), "shared lifecycle and origin");
+                check(!s.equals(WindField.stream(i, j, s.life().period())), "expired stream");
+            }
+            for (double d = 75; d < s.length() - 70; d += 40) {
+                double x = s.xAt(d), z = s.zAt(d);
+                double vx = Math.cos(s.heading(d)), vz = Math.sin(s.heading(d));
+                check(Math.hypot(x, z) > 300 + s.radius(), "central island");
+                check(s.strength(x, s.y(), z, -vx, -vz) == 0 && s.strength(x, s.y(), z, vz, -vx) == 0, "one way");
+                if (s.life().power() == 1) check(s.strength(x, s.y(), z, vx, vz) == 1, "curved core");
+            }
+        }
+        check(fixed > 0 && temporary > 0 && (fixed + temporary)*5 < count && tilted > 0 && tilted < count, "distribution");
+        System.out.printf("Wind checks passed: %d thermals (%d tilted), %d fixed and %d temporary streams%n",
+                count, tilted, fixed, temporary);
+    }
+
+    private static void check(boolean ok, String label) {
+        if (!ok) throw new AssertionError(label);
+    }
+}
