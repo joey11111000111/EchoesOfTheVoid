@@ -75,3 +75,13 @@ Körözve kb. Y=155-ig jutott, legalább Y=200-ig szeretne emelkedni. A 0.2.6-de
 > Így nincs meg az sárkányrepüléses kihívás, hogy fel kelljen tekernem magasra ahhoz, hogy elérjem a következőt.
 
 Tamás mérsékelt ritkítást javasolt. A korábbi egyenes próba 1469 blokkon 94 blokk nettó emelkedést adott. A magasabb határ így különösebb útvonalválasztás nélkül is elérhető volt. A cél, hogy rövidebb szakaszokon megmaradjon a kényelmes átsiklás, hosszabb útra pedig megérje magasságot gyűjteni. A kényelmes ív és a gyors helyben forgás között VR-ban különösen nagy a különbség.
+
+### Változó termikek és égi útvonalak · 2026. december 13.
+
+> Eszméletlen jól néz ki, és működik is. A játékélményt már adja.
+
+> Nem is cél hogy nehéz legyen, de legalább egy kicsit el kelljen gondolkodni azon, hogy "Menjek-e még fentebb, ha esetleg nincs új Void current elég közel?"
+
+Tamás továbbra is sűrűnek érzi az áramlatokat. Szeretne eltérő szélességű, erejű és dőlésű termikeket, amelyek idővel elhalnak, és máshol születnek újak. A következő próbán érdemes figyelni, hogy a szalagokról még az elindulás előtt megítélhető-e, melyik emelésre lehet számítani.
+
+Vitaindító a jóval ritkább, akár ezer blokk hosszú, enyhén kanyargó vízszintes sodrás. Aki az irányába repül, magasságvesztés nélkül gyorsabban haladhat. Nyitott kérdés, hogy csak a termikek tetején vagy más magasságokban is elkapható legyen, és visszafelé mennyire lehessen ugyanarra az útvonalra számítani.

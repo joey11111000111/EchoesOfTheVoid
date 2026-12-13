@@ -2,6 +2,12 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
+**Új [játékosi visszajelzés](PLAYTESTS.md) és ellenőrzés.** A további ritkítás célja, hogy időnként megérje még egy ívet tenni indulás előtt. A 0.2.7-dev elhelyezési képletével az i és j tengelyen egyaránt 10–109 közötti 10 000 oszlop közepéből 8393 esetben hét vagy nyolc másik középpont esett az Echo Lens 340 blokkos határán belül. Ez geometriai számítás. A halványodást, a látómezőt és a ténylegesen elérhető távolságot nem vizsgálta. A játékkód változatlan.
+
+**Következő lépés.** Egyeztessük, milyen magasságban és mennyire tartósan jelenjenek meg a ritka vízszintes sodrások. A változó termikek próbáján hasonlítsuk össze ugyanazt a hosszabb átkelést egyenes átrepüléssel és egy plusz széles ívvel. Az elhaló termik megközelítésekor is legyen idő másik útvonalat választani.
+
+## Ritkább áramlatok · 0.2.7-dev
+
 A **0.2.7-dev** változat a [sárkányrepülés élményét](PLAYTESTS.md) célozza. Az oszlopok átlagos távolsága a rács tengelyei mentén 192-ről 224 blokkra nőtt, így azonos területen kb. 27%-kal kevesebb van. Nagyobb az oldalirányú eltérés. A rács eltolása a meglévő próbahelyről megőrzi az első megközelítést. Az áramlatok máshová kerültek, érdemes még a régi változatban leszállni újraindítás előtt. A mentés változatlanul használható.
 
 A ritkítás önmagában a becslés szerint még folyamatos emelkedést adott volna. Az emelés célsebességét ezért 0,64-ről 0,46-ra csökkentettük. A szélesség, a vízszintes rásegítés és a felső határ változatlan. Az oszlop közepén marad idő a magassággyűjtésre, míg a rövid áthaladás kevesebbet ad.
