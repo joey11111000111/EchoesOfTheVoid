@@ -36,6 +36,13 @@ final class GardenContent {
     static final Block VEIL = block("veil", GardenPlant::new, plant().sound(SoundType.HANGING_ROOTS));
     static final Block WELL = block("wind_bloom", WindBloom::new, BlockBehaviour.Properties.of()
             .strength(1.4f).sound(SoundType.AMETHYST).lightLevel(state -> 14));
+    static final Block AETHERSTONE = block("aetherstone", Block::new, BlockBehaviour.Properties.of()
+            .strength(1.6f).sound(SoundType.AMETHYST));
+    static final Block HEART = block("gale_heart", GaleHeart::new, BlockBehaviour.Properties.of()
+            .strength(2.0f).sound(SoundType.AMETHYST).lightLevel(state -> state.getValue(GaleHeart.POWER)));
+    static final BlockEntityType<GaleHeart.Core> SPIRE = Registry.register(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE, id("gale_heart"),
+            FabricBlockEntityTypeBuilder.create(GaleHeart.Core::new, HEART).build());
     static final BlockEntityType<WindBloom.Current> CURRENT = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE, id("wind_bloom"),
             FabricBlockEntityTypeBuilder.create(WindBloom.Current::new, WELL).build());
@@ -77,10 +84,11 @@ final class GardenContent {
             Registry.register(BuiltInRegistries.SOUND_EVENT, id(path), SoundEvent.createVariableRangeEvent(id(path)));
         }
         AirStep.register();
+        WindSpire.register();
         GardenFeature.register();
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("natural_blocks"))).register(out -> {
-            for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL}) out.accept(block);
+            for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL, AETHERSTONE, HEART}) out.accept(block);
         });
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("tools_and_utilities"))).register(out -> {

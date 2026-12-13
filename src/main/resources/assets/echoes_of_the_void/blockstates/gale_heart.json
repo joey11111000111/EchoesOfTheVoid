@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "tier=0": {
+      "model": "echoes_of_the_void:block/gale_heart"
+    },
+    "tier=1": {
+      "model": "echoes_of_the_void:block/gale_heart_lit"
+    },
+    "tier=2": {
+      "model": "echoes_of_the_void:block/gale_heart_lit"
+    },
+    "tier=3": {
+      "model": "echoes_of_the_void:block/gale_heart_lit"
+    }
+  }
+}

@@ -1,0 +1,267 @@
+package hu.kovtamas.echoesofthevoid.test;
+
+import java.util.Arrays;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+final class SpireTrial {
+    private static final String HEART = "echoes_of_the_void:gale_heart";
+    private static final String STONE = "echoes_of_the_void:aetherstone";
+    private final ClientGameTestContext context;
+    private final TestServerContext server;
+    private final int y;
+    private final String prefix;
+    private final BlockPos center;
+
+    private SpireTrial(ClientGameTestContext context, TestServerContext server, ResourceKey<Level> dimension, int y) {
+        this.context = context;
+        this.server = server;
+        this.y = y;
+        center = new BlockPos(8, y, 8);
+        prefix = "execute in minecraft:" + (dimension == Level.END ? "the_end"
+                : dimension == Level.NETHER ? "the_nether" : "overworld") + " run ";
+        server.runCommand("gamemode spectator @a");
+        tp(8, y+5, 14, 30);
+        context.waitFor(c -> c.level != null && c.level.dimension() == dimension && c.player != null
+                && c.player.isSpectator() && Math.abs(c.player.getY()-y-5)<1, 1200);
+        context.waitTicks(15);
+        if (dimension == Level.NETHER) run("fill 0 59 0 16 108 16 air");
+        run("fill -2 " + y + " -2 18 " + y + " 18 echoes_of_the_void:nacre");
+        run("fill 3 " + (y-1) + " 3 13 " + (y-1) + " 13 minecraft:end_stone");
+        set(8, 8, HEART);
+    }
+
+    private void run(String command) { server.runCommand(prefix + command); }
+    private void set(int x, int z, String id) { run("setblock " + x + " " + y + " " + z + " " + id); }
+    private void tp(int x, int height, int z, int pitch) {
+        run("tp @a " + (x+0.5) + " " + height + " " + (z+0.5) + " 180 " + pitch);
+    }
+
+    private void ring(int r) {
+        for (int i = 1-r; i < r; i++) {
+            set(8+i, 8-r, STONE);
+            set(8+i, 8+r, STONE);
+            set(8-r, 8+i, STONE);
+            set(8+r, 8+i, STONE);
+        }
+        power(15);
+    }
+
+    private void power(int value) {
+        context.waitFor(c -> c.level.getBlockState(center).getValueOrElse(BlockStateProperties.POWER, -1) == value, 100);
+        context.waitTicks(5);
+    }
+
+    private void view(String name) {
+        tp(8, y+6, 14, 43);
+        context.waitTicks(12);
+        context.takeScreenshot(name + "_core");
+        tp(8, y+9, 8, -54);
+        context.waitTicks(8);
+        context.takeScreenshot(name + "_wind");
+    }
+
+    private void walk(int height) {
+        server.runCommand("gamemode spectator @a");
+        tp(9, height, 10, 0);
+        context.waitFor(c -> c.player.isSpectator() && Math.abs(c.player.getY() - height) < 0.1);
+        server.runCommand("gamemode survival @a");
+        context.waitFor(c -> !c.player.isSpectator());
+    }
+
+    private void jump(boolean boosted) {
+        walk(y+1);
+        context.waitFor(c -> c.player.onGround());
+        context.waitTicks(8);
+        context.getInput().holdKeyFor(o -> o.keyJump, 2);
+        context.waitFor(c -> c.player.getDeltaMovement().y < 0, 30);
+        double h = context.computeOnClient(c -> c.player.getY()) - y - 1;
+        System.out.println("Spire jump " + boosted + " height " + h);
+        if (boosted ? h < 3 || h > 4.1 : h > 1.5) throw new AssertionError("Unexpected jump " + h);
+        context.waitFor(c -> c.player.onGround(), 60);
+    }
+
+    private void land() {
+        walk(y+62);
+        context.waitFor(c -> c.player.getY() < y+10, 160);
+        double v = context.computeOnClient(c -> c.player.getDeltaMovement().y);
+        context.waitFor(c -> c.player.onGround() || !c.player.isAlive(), 60);
+        context.waitTicks(3);
+        float hp = context.computeOnClient(c -> c.player.getHealth());
+        System.out.println("Spire fall speed " + v + ", hp " + hp);
+        if (v < -1.1 || v > -0.85 || hp < 20) throw new AssertionError("Unsafe spire landing");
+    }
+
+    private void fly() {
+        server.runCommand("item replace entity @a armor.chest with minecraft:elytra");
+        walk(y+1);
+        context.waitFor(c -> c.player.onGround());
+        context.waitTicks(10);
+        context.getInput().holdKeyFor(o -> o.keyJump, 2);
+        context.waitFor(c -> c.player.getY() > y+4 && c.player.getDeltaMovement().y < 0);
+        context.getInput().holdKeyFor(o -> o.keyJump, 2);
+        context.waitFor(c -> c.player.isFallFlying(), 15);
+        context.waitTicks(31);
+        context.runOnClient(c -> {
+            System.out.println("Spire glide at " + c.player.position());
+            if (!c.player.isFallFlying() || c.player.getY() < y+9) throw new AssertionError("No glide lift");
+        });
+        server.runOnServer(s -> {
+            if (s.getPlayerList().getPlayers().getFirst().getItemBySlot(EquipmentSlot.CHEST).getDamageValue() != 0)
+                throw new AssertionError("Damaged wings inside Wind Spire");
+        });
+    }
+
+    private void lateEntry() {
+        set(7, 8, "minecraft:redstone_block");
+        power(0);
+        walk(y+14);
+        context.waitFor(c -> c.player.getY() < y+7, 40);
+        set(7, 8, "echoes_of_the_void:nacre");
+        context.waitFor(c -> c.player.onGround(), 30);
+        context.waitTicks(3);
+        float hp = context.computeOnClient(c -> c.player.getHealth());
+        System.out.println("Late entry hp " + hp);
+        if (hp >= 20 || hp <= 0) throw new AssertionError("Late-entry damage");
+        server.runCommand("effect give @a minecraft:instant_health 1 4 true");
+        context.waitFor(c -> c.player.getHealth() == 20);
+    }
+
+    private void step() {
+        server.runCommand("item replace entity @a armor.feet with echoes_of_the_void:drift_boots");
+        context.waitTicks(10);
+        var input = context.getInput();
+        input.holdKeyFor(o -> o.keyJump, 2);
+        context.waitFor(c -> c.player.getY() > y+4 && c.player.getDeltaMovement().y < 0, 30);
+        input.holdKeyFor(o -> o.keyJump, 2);
+        context.waitFor(c -> c.player.getY() > y+8, 25);
+        context.waitFor(c -> c.player.onGround(), 60);
+    }
+
+    private static void recipe(TestServerContext server, String product, int amount, int size, String... ids) {
+        server.runOnServer(s -> {
+            var input = CraftingInput.of(size, size, Arrays.stream(ids)
+                    .map(id -> new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)))).toList());
+            var result = s.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, s.overworld())
+                    .orElseThrow().value().assemble(input);
+            if (!result.is(BuiltInRegistries.ITEM.getValue(Identifier.parse(product))) || result.getCount() != amount)
+                throw new AssertionError("Recipe " + product);
+        });
+    }
+
+    static void run(ClientGameTestContext context) {
+        TestWorldSave save;
+        try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+            s.setName("Wind Spire");
+            s.setSeed("2612");
+            s.setAllowCommands(true);
+        }).create()) {
+            save = world.getWorldSave();
+            var server = world.getServer();
+            String n = "echoes_of_the_void:nacre", e = "minecraft:end_stone";
+            String silk = "echoes_of_the_void:sky_silk", pearl = "echoes_of_the_void:tide_pearl";
+            recipe(server, STONE, 4, 2, n, e, e, n);
+            recipe(server, HEART, 1, 3, silk, pearl, silk, pearl, "minecraft:purpur_block", pearl, silk, pearl, silk);
+            server.runCommand("difficulty peaceful");
+            server.runCommand("gamerule minecraft:keep_inventory true");
+            server.runCommand("gamerule minecraft:fall_damage true");
+            context.runOnClient(c -> c.options.hideGui = true);
+            server.runCommand("item replace entity @a armor.head with echoes_of_the_void:echo_lens");
+            var end = new SpireTrial(context, server, Level.END, 100);
+            end.ring(3);
+            end.view("end");
+            end.jump(true);
+            var nether = new SpireTrial(context, server, Level.NETHER, 60);
+            nether.ring(2);
+            nether.view("nether");
+            nether.jump(true);
+            var sky = new SpireTrial(context, server, Level.OVERWORLD, 115);
+            sky.ring(2);
+            sky.view("sky");
+            sky.set(8, 6, "air");
+            sky.power(0);
+            sky.jump(false);
+            sky.set(8, 6, STONE);
+            sky.power(15);
+            sky.set(7, 8, "minecraft:light_weighted_pressure_plate[power=7]");
+            sky.power(8);
+            sky.set(7, 8, "minecraft:redstone_block");
+            sky.power(0);
+            sky.jump(false);
+            sky.set(7, 8, "echoes_of_the_void:nacre");
+            sky.power(15);
+            server.runCommand("item replace entity @a armor.head with air");
+            sky.jump(true);
+            sky.land();
+            sky.lateEntry();
+            sky.step();
+            sky.ring(4);
+            sky.run("setblock 8 117 8 minecraft:glass");
+            context.waitTicks(10);
+            sky.jump(false);
+            sky.run("setblock 8 117 8 air");
+            context.waitTicks(10);
+            sky.fly();
+            server.runCommand("gamemode spectator @a");
+            sky.tp(8, sky.y+9, 8, -54);
+            context.waitTicks(10);
+            context.takeScreenshot("no_lens");
+            for (int i = -1; i <= 1; i++) {
+                sky.set(8+i, 6, "echoes_of_the_void:nacre");
+                sky.set(8+i, 10, "echoes_of_the_void:nacre");
+                sky.set(6, 8+i, "echoes_of_the_void:nacre");
+                sky.set(10, 8+i, "echoes_of_the_void:nacre");
+            }
+            sky.run("setblock 7 116 8 minecraft:lever[face=floor,facing=north,powered=true]");
+            sky.power(0);
+            sky.run("setblock 7 116 8 minecraft:lever[face=floor,facing=north,powered=false]");
+            sky.power(15);
+            sky.run("time set 12500");
+            for (int i = -10; i <= 10; i++) {
+                var trim = i%5 == 0 ? pearl : "minecraft:purpur_block";
+                sky.set(8+i, -2, trim);
+                sky.set(8+i, 18, trim);
+                if (Math.abs(i) < 10) {
+                    sky.set(-2, 8+i, trim);
+                    sky.set(18, 8+i, trim);
+                }
+            }
+            server.runCommand("item replace entity @a armor.head with echoes_of_the_void:echo_lens");
+            server.runCommand("item replace entity @a armor.feet with echoes_of_the_void:drift_boots");
+            server.runCommand("give @a " + HEART + " 3");
+            server.runCommand("give @a " + STONE + " 64");
+            server.runCommand("give @a minecraft:iron_pickaxe");
+            server.runCommand("give @a minecraft:lever 4");
+            server.runCommand("give @a minecraft:firework_rocket 16");
+            server.runCommand("gamerule minecraft:fall_damage false");
+            sky.run("spawnpoint @a 8 116 15 180 20");
+            sky.tp(8, 116, 15, 20);
+            server.runCommand("gamemode survival @a");
+            context.waitFor(c -> c.player.onGround() && !c.player.isSpectator() && c.player.getY() == 116);
+            context.waitTicks(12);
+            context.takeScreenshot("spire_arrival");
+            context.runOnClient(c -> c.options.hideGui = false);
+        }
+        try (var restored = save.open()) {
+            context.waitFor(c -> c.level.getBlockState(new BlockPos(8, 115, 8))
+                    .getValueOrElse(BlockStateProperties.POWER, 0) == 15, 300);
+            restored.getServer().runOnServer(s -> {
+                var player = s.getPlayerList().getPlayers().getFirst();
+                if (player.getRespawnConfig() == null || !player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)
+                        || player.distanceToSqr(8.5, 116, 15.5) > 2) throw new AssertionError("Spire reload");
+            });
+        }
+    }
+}

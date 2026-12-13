@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "echoes_of_the_void:sky_silk",
+    "T": "echoes_of_the_void:tide_pearl",
+    "P": "minecraft:purpur_block"
+  },
+  "pattern": [
+    "STS",
+    "TPT",
+    "STS"
+  ],
+  "result": {
+    "id": "echoes_of_the_void:gale_heart",
+    "count": 1
+  }
+}

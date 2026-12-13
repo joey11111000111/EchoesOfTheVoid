@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "N": "echoes_of_the_void:nacre",
+    "E": "minecraft:end_stone"
+  },
+  "pattern": [
+    "NE",
+    "EN"
+  ],
+  "result": {
+    "id": "echoes_of_the_void:aetherstone",
+    "count": 4
+  }
+}

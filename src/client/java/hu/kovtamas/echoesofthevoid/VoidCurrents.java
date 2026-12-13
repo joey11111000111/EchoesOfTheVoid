@@ -9,10 +9,20 @@ public final class VoidCurrents {
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             var player = client.player;
-            if (player == null || client.isPaused() || player.level().dimension() != Level.END
-                    || !player.isFallFlying() || player.isShiftKeyDown() || player.isPassenger()
+            if (player == null || client.isPaused() || player.isPassenger()
                     || player.getAbilities().flying || player.isInLiquid()) return;
-            fly(player, FlightWind.nearby(player.position(), player.level().getGameTime()));
+            if (!player.isFallFlying()) {
+                var v = player.getDeltaMovement();
+                if (v.y < -1.0) {
+                    double brake = Math.min(-1.0 - v.y, 0.34 * WindSpire.strength(player));
+                    if (brake > 0) player.setDeltaMovement(v.x, v.y + brake, v.z);
+                }
+                return;
+            }
+            if (player.isShiftKeyDown()) return;
+            var winds = player.level().dimension() == Level.END
+                    ? FlightWind.nearby(player.position(), player.level().getGameTime()) : null;
+            fly(player, winds);
         });
         CurrentRibbons.register();
     }
@@ -22,8 +32,9 @@ public final class VoidCurrents {
         var v = player.getDeltaMovement();
         double speed = v.horizontalDistance();
         double angle = speed > 0.025 ? Math.atan2(v.z, v.x) : Math.toRadians(player.getYRot() + 90);
-        double climb = 0, flow = 0;
-        for (var t : winds.thermals()) {
+        double flow = WindSpire.lift(player);
+        double climb = Math.clamp((0.58 - v.y) * 0.15, 0, 0.15) * flow;
+        if (winds != null) for (var t : winds.thermals()) {
             double strength = t.strength(p.x, p.y, p.z);
             double rise = Math.clamp((0.46*t.lift() - v.y) * 0.15, 0, 0.15) * strength;
             climb = Math.max(climb, rise);
@@ -34,7 +45,7 @@ public final class VoidCurrents {
 
         double best = 0;
         WindField.Stream stream = null;
-        for (var s : winds.streams()) {
+        if (winds != null) for (var s : winds.streams()) {
             double force = s.strength(p.x, p.y, p.z, v.x, v.z);
             if (force > best) {
                 best = force;

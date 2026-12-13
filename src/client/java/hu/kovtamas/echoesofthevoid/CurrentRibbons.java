@@ -19,13 +19,25 @@ final class CurrentRibbons {
 
     private static void draw(LevelRenderContext context) {
         var player = Minecraft.getInstance().player;
-        if (player == null || player.level().dimension() != Level.END
-                || !player.getItemBySlot(EquipmentSlot.HEAD).is(GardenContent.LENS)) return;
+        if (player == null) return;
+        boolean lens = player.getItemBySlot(EquipmentSlot.HEAD).is(GardenContent.LENS);
+        boolean natural = lens && player.level().dimension() == Level.END;
+        var columns = WindSpire.columns(player.level());
+        if (!natural && columns.isEmpty()) return;
         var camera = context.levelState().cameraRenderState.pos;
         var type = RenderTypes.debugQuads();
         var out = context.bufferSource().getBuffer(type);
         var pose = context.poseStack().last();
-        var winds = FlightWind.nearby(camera, player.level().getGameTime());
+        long ticks = player.level().getGameTime();
+        for (var column : columns) {
+            SpireRenderer.draw(out, pose, column, camera, ticks, player.level(), lens);
+        }
+        if (natural) drawNatural(out, pose, camera, ticks);
+        context.bufferSource().endBatch(type);
+    }
+
+    private static void drawNatural(VertexConsumer out, PoseStack.Pose pose, Vec3 camera, long ticks) {
+        var winds = FlightWind.nearby(camera, ticks);
         double range = 350 + 180 * smooth((camera.y - 65) / 135);
         for (var t : winds.thermals()) {
             double d = Math.hypot(t.x() - camera.x, t.z() - camera.z);
@@ -37,7 +49,6 @@ final class CurrentRibbons {
                 drawStream(out, pose, s, camera, range, winds.ticks()/20.0);
             }
         }
-        context.bufferSource().endBatch(type);
     }
 
     private static int mix(int a, int b, double t) {
@@ -60,7 +71,8 @@ final class CurrentRibbons {
         int mature = stream ? (k % 2 == 0 ? 0xff469b : 0xfc2455) : (k % 3 == 0 ? 0xb291ff : 0x60efec);
         double birth = smooth((life.age() - 0.035 - phase*0.12) / 0.06);
         double fade = smooth((life.age() - 0.77 - phase*0.12) / 0.075);
-        int rgb = mix(young, mature, birth);
+        int rgb = stream && birth < 0.5 ? mix(young, 0xff7357, birth*2)
+                : stream ? mix(0xff7357, mature, birth*2 - 1) : mix(young, mature, birth);
         if (stream) rgb = mix(rgb, 0xeb1237, smooth((life.age() - 0.73) / 0.10));
         return mix(rgb, stream ? 0xae1643 : 0x8c4bdd, fade);
     }
@@ -126,7 +138,7 @@ final class CurrentRibbons {
     }
 
     /** Two translucent quads per step, fading from a bright spine to both edges. */
-    private static final class Strip {
+    static final class Strip {
         final VertexConsumer out;
         final PoseStack.Pose pose;
         final int rgb;

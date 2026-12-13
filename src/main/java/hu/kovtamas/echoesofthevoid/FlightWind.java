@@ -32,6 +32,7 @@ public final class FlightWind {
 
     public static boolean supports(ServerPlayer player) {
         if (player.isShiftKeyDown() || player.isPassenger() || player.isInLiquid() || player.getAbilities().flying) return false;
+        if (WindSpire.lift(player) > 0 || WindBloom.Current.supports(player)) return true;
         if (player.level().dimension() != Level.END) return false;
         var p = player.position();
         var v = player.getKnownMovement();

@@ -1,6 +1,8 @@
 package hu.kovtamas.echoesofthevoid;
 
 import com.mojang.serialization.MapCodec;
+import java.util.WeakHashMap;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.Entity;
@@ -36,6 +38,7 @@ final class WindBloom extends BaseEntityBlock {
     }
 
     static final class Current extends BlockEntity {
+        private static final WeakHashMap<ServerPlayer, BlockPos> LAST_BLOOM = new WeakHashMap<>();
         private static final int HEIGHT = 17;
         private static final double RADIUS = 2.15;
         private final Vec3 source;
@@ -49,6 +52,13 @@ final class WindBloom extends BaseEntityBlock {
         Vec3 nearestPoint(Vec3 listener) {
             if (height < 2) return null;
             return new Vec3(source.x, Math.clamp(listener.y, source.y, source.y + height), source.z);
+        }
+
+        static boolean supports(ServerPlayer player) {
+            var pos = LAST_BLOOM.get(player);
+            return pos != null && player.getY() >= pos.getY()+1 && player.getY() < pos.getY()+1+HEIGHT
+                    && player.level().isLoaded(pos) && player.level().getBlockEntity(pos) instanceof Current wind
+                    && wind.height >= 2 && player.getY() < wind.source.y + wind.height && wind.inside(player);
         }
 
         static void tick(Level level, BlockPos pos, BlockState state, Current wind) {
@@ -78,6 +88,7 @@ final class WindBloom extends BaseEntityBlock {
                         || !bounds.contains(player.position()) || !wind.inside(player)) continue;
                 // The local client owns movement. The integrated/dedicated server tracks falling.
                 player.resetFallDistance();
+                if (player instanceof ServerPlayer serverPlayer) LAST_BLOOM.put(serverPlayer, pos);
                 if (player.isLocalPlayer()) {
                     if (player.isShiftKeyDown()) {
                         var v = player.getDeltaMovement();

@@ -51,7 +51,7 @@ public final class AirStep {
             available = false;
             // Walking and sprinting are client-driven. The server's own delta may be zero.
             var v = player.getKnownMovement();
-            player.setDeltaMovement(v.x, Math.max(v.y, 0.52), v.z);
+            player.setDeltaMovement(v.x, Math.max(v.y, 0.52 + WindSpire.jumpBonus(player)), v.z);
             player.hurtMarked = true;
             player.resetFallDistance();
             player.level().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY(), player.getZ(),

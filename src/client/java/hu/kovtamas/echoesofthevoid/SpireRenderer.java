@@ -1,0 +1,83 @@
+package hu.kovtamas.echoesofthevoid;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+final class SpireRenderer {
+    private static final int[] END = {0xbc76ff, 0xff4ccf};
+    private static final int[] SKY = {0x68ecff, 0x426bff};
+    private static final int[] EMBER = {0xff4326, 0xffa42c};
+
+    static void draw(VertexConsumer out, PoseStack.Pose pose, WindSpire.Column c, Vec3 camera, long ticks,
+                     Level level, boolean lens) {
+        double cx = c.pos().getX() + 0.5 - camera.x, cz = c.pos().getZ() + 0.5 - camera.z;
+        double cy = c.pos().getY() + 1 - camera.y;
+        double distance = Math.hypot(cx, cz);
+        if (distance > 360) return;
+        int[] palette = level.dimension() == Level.END ? END : level.dimension() == Level.NETHER ? EMBER : SKY;
+        // The crystal is part of the block. The lens reveals only the wind.
+        if (distance < 64 && Math.abs(cy) < 64) {
+            crystal(out, pose, cx, cy, cz, ticks, palette);
+            if (ticks - c.activated() < 45) flash(out, pose, cx, cy, cz, ticks - c.activated(), c.tier()+1, palette[0]);
+        }
+        if (!lens) return;
+        double alpha = WindField.smooth((360-distance)/90) * (0.28 + 0.72*c.power());
+        double time = ticks * (0.022 + 0.067*c.power());
+        int steps = Math.max(32, c.height()/3);
+        for (int k = 0; k < 8; k++) {
+            var strip = new CurrentRibbons.Strip(out, pose, palette[k%2]);
+            double radius = c.radius() * (k%2 == 0 ? 0.82 : 0.54);
+            for (int n = 0; n <= steps; n++) {
+                double h = n / (double)steps;
+                double theta = Math.PI * (k/4.0 + h*2.35) - time*0.15;
+                double x = cx + radius*Math.cos(theta), z = cz + radius*Math.sin(theta);
+                double y = cy + h*c.height();
+                double pulse = 0.63 + 0.37*Math.cos(17*h - time);
+                double d = Math.hypot(x, z);
+                double w = (0.6 + c.radius()*0.039) * (0.75 + 0.25*pulse) / Math.max(1, d);
+                double a = alpha * pulse * WindField.smooth(h/0.11) * WindField.smooth((1-h)/0.16);
+                a *= WindField.smooth(Math.sqrt(d*d+y*y)/9);
+                strip.point(x, y, z, -z*w, 0, x*w, a);
+            }
+        }
+    }
+
+    private static void crystal(VertexConsumer out, PoseStack.Pose pose, double x, double y, double z,
+                                long ticks, int[] palette) {
+        y += 0.56 + 0.067*Math.sin(ticks*0.081);
+        for (int k = 0; k < 6; k++) {
+            double a = ticks*0.033 + k*Math.PI/3, b = a + Math.PI/3;
+            double ax = x + 0.23*Math.cos(a), az = z + 0.23*Math.sin(a);
+            double bx = x + 0.23*Math.cos(b), bz = z + 0.23*Math.sin(b);
+            int color = palette[k%2] | 0xbc000000;
+            point(out, pose, ax, y, az, color);
+            point(out, pose, x, y+0.38, z, 0xffebffff);
+            point(out, pose, bx, y, bz, color);
+            point(out, pose, x, y-0.38, z, 0x99142a64);
+        }
+    }
+
+    private static void flash(VertexConsumer out, PoseStack.Pose pose, double x, double y, double z,
+                              long age, int r, int color) {
+        for (int i = 1-r; i < r; i++) {
+            double intensity = WindField.smooth(1 - Math.abs(age - 22 - i*15.0/r)/8);
+            int rgb = color | ((int)(200*intensity) << 24);
+            for (int j = 0; j < 4; j++) {
+                double dx = x + switch (j) { case 0 -> i; case 1 -> r; case 2 -> -i; default -> -r; };
+                double dz = z + switch (j) { case 0 -> -r; case 1 -> i; case 2 -> r; default -> -i; };
+                point(out, pose, dx-0.46, y+0.008, dz-0.46, rgb);
+                point(out, pose, dx-0.46, y+0.008, dz+0.46, rgb);
+                point(out, pose, dx+0.46, y+0.008, dz+0.46, rgb);
+                point(out, pose, dx+0.46, y+0.008, dz-0.46, rgb);
+            }
+        }
+    }
+
+    private static void point(VertexConsumer out, PoseStack.Pose pose, double x, double y, double z, int argb) {
+        out.addVertex(pose, (float)x, (float)y, (float)z).setColor(argb);
+    }
+
+    private SpireRenderer() {}
+}
