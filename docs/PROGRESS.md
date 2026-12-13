@@ -1,6 +1,14 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 13.
+## Legfrissebb állapot · 2026. december 14.
+
+**Világépítés · [Inverted Peaks](INVERTED-PEAKS.md).** Tamás a repülést egyelőre elég jónak tartja. Elsőként a messziről felismerhető, repülve felfedezhető és otthonnak is vonzó tájat kéri. A régi partvonal és a hozzá készült hangulatkép alkotói javaslat. A Gravitite, a farmolás és a Gravity Well későbbi lehetőségek, hogy a tájat önmagáért is meg lehessen ítélni.
+
+**Utolsó ellenőrzés és korlátok.** A GardenFeature a meglévő felszínt díszíti, a WindField a terep ismerete nélkül számol. A két rendszer kódját és a korábbi repülési próbák eredményeit néztük át. A mod változatlan, új fordítás vagy játékpróba nem volt. A képen szereplő terep még nincs a játékban.
+
+**Következő lépés.** A koncepció megbeszélése után egy szigetcsoport tömegét és átrepülhető tereit próbáljuk ki külön világban. A legfontosabb ellenőrzés a távoli megközelítés, az aláfordulás és a visszaút eltérő szélviszonyok között.
+
+## Előző állapot · 2026. december 13.
 
 **0.2.10-dev · Három útvonalpár.** Tamás a szigetre visszanézve túl sűrűnek találta az öt párt. A három pár tengelye 0°, 120° és 240°. Az első pár a helyén maradt. Mindegyikhez külön kiút és visszaút tartozik, a korábbi ívekkel és színekkel.
 
