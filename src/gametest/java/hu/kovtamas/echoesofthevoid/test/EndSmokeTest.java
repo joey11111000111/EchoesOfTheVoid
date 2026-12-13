@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -43,6 +44,9 @@ public final class EndSmokeTest implements FabricClientGameTest {
             var input = context.getInput();
             input.holdKeyFor(o -> o.keyJump, 2);
             context.waitTicks(3);
+            if (context.computeOnClient(c -> c.player.getY()) > 105.5) {
+                throw new AssertionError("An ordinary jump consumed the air step");
+            }
             input.holdKeyFor(o -> o.keyJump, 2);
             context.waitFor(c -> c.player.getY() > 106, 20);
             context.waitFor(c -> c.player.onGround(), 60);
@@ -68,6 +72,15 @@ public final class EndSmokeTest implements FabricClientGameTest {
             input.releaseKey(o -> o.keyShift);
             server.runCommand("gamemode spectator @a");
             server.runCommand("execute in minecraft:the_end run fill 6 103 6 10 103 10 minecraft:air");
+            // Even with the boots equipped, the ordinary jump button must still open an elytra.
+            server.runCommand("item replace entity @a armor.chest with minecraft:elytra");
+            server.runCommand("execute in minecraft:the_end run tp @a 8.5 130 8.5 0 0");
+            server.runCommand("gamemode survival @a");
+            context.waitFor(c -> c.player.getY() > 120 && c.player.getDeltaMovement().y < -0.15);
+            input.holdKeyFor(o -> o.keyJump, 2);
+            context.waitFor(c -> c.player.isFallFlying(), 35);
+            server.runCommand("gamemode spectator @a");
+            server.runCommand("item replace entity @a armor.chest with minecraft:air");
             server.runCommand("execute in minecraft:overworld run tp @a 0 120 0");
             context.waitFor(c -> c.level != null && c.level.dimension() == Level.OVERWORLD, 1200);
 
@@ -107,6 +120,8 @@ public final class EndSmokeTest implements FabricClientGameTest {
                 var point = player.getRespawnConfig();
                 var rules = player.level().getGameRules();
                 if (player.level().dimension() != Level.END || player.isSpectator()
+                        || !player.getItemBySlot(EquipmentSlot.FEET).is(BuiltInRegistries.ITEM.getValue(
+                                Identifier.parse("echoes_of_the_void:drift_boots")))
                         || point == null || !point.forced() || point.respawnData().dimension() != Level.END
                         || player.distanceToSqr(1928.5, 64, 351.5) > 4
                         || !rules.get(GameRules.KEEP_INVENTORY) || rules.get(GameRules.FALL_DAMAGE)

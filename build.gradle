@@ -7,6 +7,13 @@ group = 'hu.kovtamas.echoesofthevoid'
 
 loom {
     splitEnvironmentSourceSets()
+    if (providers.gradleProperty('gardenPreview').isPresent()) {
+        runs.client {
+            runDir 'run-gardens'
+            programArgs '--quickPlaySingleplayer', 'WhisperingGardens', '--username', 'Player0',
+                    '--width', '1280', '--height', '720'
+        }
+    }
     mods {
         echoes_of_the_void {
             sourceSet sourceSets.main
@@ -49,6 +56,23 @@ if (providers.gradleProperty('clientTests').isPresent()) {
             modId = 'echoes_of_the_void_test'
             enableGameTests = false
             enableClientGameTests = true
+        }
+    }
+
+    // The test closes and reopens this world before it can become a playable save.
+    // The persistent copy lives outside build/ and is never synchronized back.
+    tasks.register('prepareGardens', Copy) {
+        dependsOn 'runClientGameTest'
+        def destination = file('run-gardens/saves/WhisperingGardens')
+        onlyIf { !destination.exists() }
+        from(layout.buildDirectory.dir('run/clientGameTest/saves/Whispering Gardens'))
+        exclude 'session.lock'
+        into destination
+        doLast {
+            def options = file('run-gardens/options.txt')
+            if (!options.exists()) {
+                options.text = 'version:4790\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:16\nsoundCategory_music:0.38\n'
+            }
         }
     }
 

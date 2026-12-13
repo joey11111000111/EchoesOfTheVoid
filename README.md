@@ -1,7 +1,19 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-Az első fejlesztői változat a betöltést és a tesztelést készíti elő. A játékmenet még változatlan.
+A 0.2.0-dev az első játszható részlet. A Suttogó kertek a külső Endben generálódnak.
+
+## Első játékpróba Windows alatt
+
+Indítsd el a [Play-Gardens.bat](Play-Gardens.bat) fájlt dupla kattintással. A konzolablakot játék közben hagyd nyitva. A külön kliens közvetlenül az előkészített világba visz. A mentés a `run-gardens/saves/WhisperingGardens/` könyvtárban marad. A játékban a szokásos mentés és kilépés után ugyanitt folytathatod.
+
+1. A széljáró csizma már rajtad van. Ugorj, engedd fel az ugrásgombot, majd a levegőben nyomd meg még egyszer. Földet érés után újra működik.
+2. Keress felfelé szálló fényeket. Dobj közéjük egy blokkot, aztán lépj be te is. Guggolással ereszkedhetsz, oldalra mozdulva kiléphetsz.
+3. Vedd fel az elytrát a második helyről. Az ugrásgomb így a szárnyat nyitja. A légi lépéshez vedd le az elytrát.
+
+A próba túlélő módban, békés nehézséggel indul. Csak ebben a mentésben kapcsoltuk ki a zuhanási sebzést és be a tárgyak megtartását. A void továbbra is halálos. Az újjáéledési pont a kertben van. Ha eltévedsz, a próba világában használható az `/execute in minecraft:the_end run tp @s 1928.5 64 351.5 180 9` parancs.
+
+Ez fejlesztői világ. A saját mentésedhez még ne add hozzá a modot.
 
 ## Fejlesztői környezet
 
@@ -15,6 +27,7 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\dev.ps1 desktop` | Ugyanez a helyi asztali profil modjaival |
 | `.\dev.ps1 vivecraft` | Ugyanez a helyi Vivecraft-profil modjaival, headset nélkül |
 | `.\dev.ps1 play` | Külön fejlesztői kliens kézi játékpróbához a `run/` könyvtárban |
+| `.\Play-Gardens.bat` | Az elkülönített, tartós első játékpróba, alap Fabric API-val |
 
 Más rendszeren Java 25-tel a fordítás `./gradlew build`, a grafikus próba `./gradlew -PclientTests runClientGameTest`.
 A profilpróbához a `-PprofileMods=/útvonal/mods` kapcsolóval adható meg egy megbízható modkészlet.
@@ -22,3 +35,7 @@ A Fabric API-t a projekt biztosítja, a többi modból csak a JAR-fájlokat más
 
 **Az automatikus próba minden futáskor újra létrehozza a `build/run/clientGameTest/` könyvtárat.**
 Tartós tesztvilág a `run/saves/` alá kerülhet. A normál Minecraft-profilok és mentések a projekten kívül maradnak.
+
+Ha a próba mentése még hiányzik, az indító előbb lefuttatja a `-PclientTests prepareGardens` feladatot. Ez új világot hoz létre, bejárja, újranyitja, ellenőrzi a felszerelést és a szabályokat, majd az első indításhoz lemásolja. Létező próbamappát nem ír felül. A mentést és a többi modot a Git nem tárolja.
+
+Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs` és a `node tools/tides.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.
