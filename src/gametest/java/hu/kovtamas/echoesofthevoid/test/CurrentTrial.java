@@ -41,17 +41,28 @@ final class CurrentTrial {
             input.releaseKey(o -> o.keyUp);
             input.holdKeyFor(o -> o.keyJump, 2);
             context.waitFor(c -> c.player.isFallFlying(), 20);
-            for (int z : new int[]{446, 330, 250, 140, 55, -55}) {
+            for (int z : new int[]{446, 315, 195, 75, -70, -180}) {
                 context.waitFor(c -> c.player.getZ() < z || !c.player.isFallFlying(), 240);
                 context.runOnClient(c -> {
                     var p = c.player;
                     System.out.println("Current trial " + z + " at " + p.position() + " speed " + p.getDeltaMovement());
                     if (!p.isFallFlying() || p.getY() < 70) throw new AssertionError("Lost flight at " + z);
                 });
-                if (z == 330) context.takeScreenshot("cruise");
+                if (z == 315) context.takeScreenshot("cruise");
             }
-            if (context.computeOnClient(c -> c.player.getY()) < 112) throw new AssertionError("No net lift");
-            context.waitFor(c -> c.player.getY() >= 200 || !c.player.isFallFlying(), 1200);
+            if (context.computeOnClient(c -> c.player.getY()) > 108) throw new AssertionError("Excessive straight flight lift");
+            context.waitFor(c -> c.player.getZ() < -332, 200);
+            // Bank around the fourth column using only yaw. The camera in normal play is never steered.
+            context.waitFor(c -> {
+                var p = c.player;
+                var v = p.getDeltaMovement();
+                double angle = Math.atan2(p.getZ() + 332 + 9*v.z, p.getX() - 596 + 9*v.x) + 0.7;
+                double dx = 596 + 22*Math.cos(angle) - p.getX() - 9*v.x;
+                double dz = -332 + 22*Math.sin(angle) - p.getZ() - 9*v.z;
+                p.setYRot((float)Math.toDegrees(Math.atan2(-dx, dz)));
+                if (p.tickCount % 100 == 0) System.out.println("Current trial turn at " + p.position());
+                return p.getY() >= 200 || !p.isFallFlying();
+            }, 900);
             context.runOnClient(c -> {
                 if (!c.player.isFallFlying() || c.player.getY() < 200) throw new AssertionError("Lost flight before Y=200");
                 System.out.println("Current trial high glide at " + c.player.position());

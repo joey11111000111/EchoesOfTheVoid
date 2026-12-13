@@ -1,14 +1,14 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.2.6-dev változatban az End nagy légáramlataival rakéta nélkül is elérheted az Y=200 magasságot.
+A 0.2.7-dev változatban az End nagy légáramlataiban körözve rakéta nélkül is elérheted az Y=200 magasságot.
 
 ## Void Currents · repülési próba Windows alatt
 
 Dupla kattintás a [Play-Currents.bat](Play-Currents.bat) fájlon. A konzol maradjon nyitva. A külön világod a `run-currents/saves/VoidCurrents/` könyvtárban marad. Első alkalommal a felszerelés már rajtad van.
 
 1. Nézz vízszintesen a világító sáv mentén, sétálj le a peremről, majd zuhanás közben nyomj egy Space-t. A Shift + Space a csizmáé maradt.
-2. Siklás közben célozd meg a türkiz és lila szalagok közös tengelyét. Mindkét szín ugyanazt a feláramlást jelzi. Az oszlop széle felé gyengül az emelés, Y=12 alatt pedig teljesen megszűnik. A Shiftet nyomva tartva kikapcsolhatod az emelést.
+2. Siklás közben célozd meg a türkiz és lila szalagok közös tengelyét. Mindkét szín ugyanazt a feláramlást jelzi. Ha messze a következő oszlop, gyűjts magasságot egy-két széles ívvel a közepe körül. A szélek felé gyengül az emelés, Y=12 alatt teljesen megszűnik. A Shiftet nyomva tartva kikapcsolhatod az emelést.
 3. Az Echo Lens csak láthatóvá teszi a szelet. A sisak helyére kerül. A recept felső sora három Sky Silk, az alatta lévő üveg, endergyöngy, üveg.
 
 A békés túlélőpróbában a zuhanási sebzés ki van kapcsolva, halálkor a tárgyak megmaradnak. A void továbbra is halálos. Az indulóhelyre az `/execute in minecraft:the_end run tp @s 576.5 106 493.5 180 0` paranccsal térhetsz vissza. A kert külön mentésben folytatható.

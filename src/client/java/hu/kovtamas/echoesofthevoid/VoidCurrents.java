@@ -7,7 +7,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** Continuous air columns, independent of chunks, structures and biome generation. */
 public final class VoidCurrents {
-    static final int SPACING = 192;
+    static final int SPACING = 224;
+    // Keep the existing trial platform aligned with the first column.
+    private static final int OFFSET = -96;
     static final int FLOOR = 12;
     static final int CEILING = 235;
 
@@ -26,16 +28,17 @@ public final class VoidCurrents {
     }
 
     static int cell(double coordinate) {
-        return (int)Math.round(coordinate / SPACING);
+        return (int)Math.round((coordinate - OFFSET) / SPACING);
     }
 
     // Stable positions on both sides of the launch ring. Keep clear of the dragon fight.
     static Column column(int i, int j) {
-        if (Math.abs(i) < 2 && Math.abs(j) < 2) return null;
+        int x = i * SPACING + OFFSET, z = j * SPACING + OFFSET;
+        if (Math.abs(x) < 300 && Math.abs(z) < 300) return null;
         long key = i * 0x9E3779B97F4A7C15L + j * 0xC2B2AE3D27D4EB4FL;
         key = (key ^ (key >>> 30)) * 0xBF58476D1CE4E5B9L;
         key ^= key >>> 27;
-        return new Column(i * SPACING + (key & 31) - 15, j * SPACING + ((key >>> 8) & 31) - 15,
+        return new Column(x + 2 * ((key & 31) - 15), z + 2 * (((key >>> 8) & 31) - 15),
                 50 + ((key >>> 16) & 7));
     }
 
@@ -58,7 +61,7 @@ public final class VoidCurrents {
         double speed = v.horizontalDistance();
         double gain = Math.clamp((1.7 - speed) * 0.045 + 0.015, 0, 0.036) * flow;
         double angle = speed > 0.025 ? Math.atan2(v.z, v.x) : Math.toRadians(player.getYRot() + 90);
-        double rise = Math.clamp((0.64 - v.y) * 0.15, 0, 0.15) * flow;
+        double rise = Math.clamp((0.46 - v.y) * 0.15, 0, 0.15) * flow;
         player.setDeltaMovement(v.x + gain * Math.cos(angle), v.y + rise, v.z + gain * Math.sin(angle));
     }
 

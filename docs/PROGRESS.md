@@ -2,6 +2,16 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
+A **0.2.7-dev** változat a [sárkányrepülés élményét](PLAYTESTS.md) célozza. Az oszlopok átlagos távolsága a rács tengelyei mentén 192-ről 224 blokkra nőtt, így azonos területen kb. 27%-kal kevesebb van. Nagyobb az oldalirányú eltérés. A rács eltolása a meglévő próbahelyről megőrzi az első megközelítést. Az áramlatok máshová kerültek, érdemes még a régi változatban leszállni újraindítás előtt. A mentés változatlanul használható.
+
+A ritkítás önmagában a becslés szerint még folyamatos emelkedést adott volna. Az emelés célsebességét ezért 0,64-ről 0,46-ra csökkentettük. A szélesség, a vízszintes rásegítés és a felső határ változatlan. Az oszlop közepén marad idő a magassággyűjtésre, míg a rövid áthaladás kevesebbet ad.
+
+**Ellenőrzés.** A fordítás és a külön Fabric-próba sikeres. A rajthelyről egyenesen Y=106-ról három áramlaton át Y=95,83-ig jutott a karakter. A negyedikben kormányzással, rakéta nélkül kb. 20 másodperc alatt Y=88-ról Y=200 fölé emelkedett. A mentés újranyílt. A fordulást csak a teszt vezérli. A mérés egy útvonalra érvényes, az új beállításokat headsetben nem próbáltuk.
+
+**Következő lépés.** Tamás visszajelzése alapján ítéljük meg, elég-e néha egy széles ív az út folytatásához, illetve marad-e idő elvétett megközelítést korrigálni. A magasságért ne legyen kötelező minden oszlopban körözni.
+
+## Magasabb áramlatok · 0.2.6-dev
+
 A **0.2.6-dev** változatban a [játékpróba](PLAYTESTS.md) alapján Y=200-ig megmarad a teljes függőleges rásegítés az oszlop közepén, Y=235-ig fokozatosan elfogy. A korábbi felső sávban körözve kb. Y=155 volt elérhető. A lila és a türkiz ugyanazt a feláramlást jelzi, leáramlás nincs. Az indítók és a meglévő mentések használhatók újraindítás után.
 
 **Ellenőrzés.** A fordítás és az elkülönített Fabric-klienspróba sikeres. A korábbi három áramlat mérései változatlanok. A meghosszabbított, egyenes útvonalon Y=106-ról indulva kb. 1469 blokk után Y=200,34-ig jutott a karakter rakéta nélkül. A szalagok ekkor is látszanak, a tesztmentés újranyílt. A körözést és a headsetes élményt nem mértük.

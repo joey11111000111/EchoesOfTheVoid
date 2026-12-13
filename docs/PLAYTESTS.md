@@ -69,3 +69,9 @@ A külön rajthely a belső és a külső szigetek közötti üres térben van. 
 Tamás hosszú távot is repült. A türkiz és a lila együtt különösen tetszett neki. Először az egyes szalagokat próbálta eltalálni, majd ráérzett a köztük lévő széles feláramlásra. A voidba zuhanáskor a lilát leáramlásként értelmezte. Mindkét szín ugyanazt az oszlopot rajzolja ki, a zuhanás pontos oka ismeretlen. Ha később valódi leáramlás kerül be, célszerű az alakjával és mozgásával is megkülönböztetni.
 
 Körözve kb. Y=155-ig jutott, legalább Y=200-ig szeretne emelkedni. A 0.2.6-dev változatban Y=200 fölött kezd el gyengülni az emelés. Az alsó határt, az erősséget és a sűrűséget meghagytuk, így külön megítélhető a magasságtartalék hatása.
+
+### A sárkányrepülés kihívása
+
+> Így nincs meg az sárkányrepüléses kihívás, hogy fel kelljen tekernem magasra ahhoz, hogy elérjem a következőt.
+
+Tamás mérsékelt ritkítást javasolt. A korábbi egyenes próba 1469 blokkon 94 blokk nettó emelkedést adott. A magasabb határ így különösebb útvonalválasztás nélkül is elérhető volt. A cél, hogy rövidebb szakaszokon megmaradjon a kényelmes átsiklás, hosszabb útra pedig megérje magasságot gyűjteni. A kényelmes ív és a gyors helyben forgás között VR-ban különösen nagy a különbség.
