@@ -1,6 +1,7 @@
 package hu.kovtamas.echoesofthevoid.test;
 
 import java.util.Arrays;
+import hu.kovtamas.echoesofthevoid.WindSpire;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
@@ -65,12 +66,47 @@ final class SpireTrial {
     }
 
     private void view(String name) {
+        context.waitTicks(64);
         tp(8, y+6, 14, 43);
         context.waitTicks(12);
         context.takeScreenshot(name + "_core");
         tp(8, y+9, 8, -54);
         context.waitTicks(8);
         context.takeScreenshot(name + "_wind");
+    }
+
+    private void checkNetherLift(int height) {
+        walk(height);
+        context.waitFor(c -> c.player.getDeltaMovement().y < -0.14);
+        if (context.computeOnClient(c -> WindSpire.jumpBonus(c.player)) < 0.25f) {
+            throw new AssertionError("Missing lift at Y=" + height);
+        }
+        server.runCommand("item replace entity @a armor.chest with minecraft:elytra");
+        context.waitFor(c -> c.player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA));
+        context.getInput().holdKeyFor(o -> o.keyJump, 2);
+        context.waitFor(c -> c.player.isFallFlying(), 12);
+        context.waitFor(c -> c.player.getY() > height + 1, 25);
+        context.runOnClient(c -> System.out.println("Nether lift at " + c.player.position()));
+        server.runCommand("gamemode spectator @a");
+        server.runCommand("item replace entity @a armor.chest with air");
+    }
+
+    private void netherCeiling() {
+        run("fill 1 109 1 15 123 15 air");
+        run("fill 1 124 1 15 124 15 bedrock");
+        context.waitTicks(12);
+        checkNetherLift(118);
+        run("setblock 8 60 8 air");
+        run("fill 1 125 1 15 128 15 air");
+        run("setblock 8 128 8 " + HEART);
+        for (int i = 7; i <= 9; i++) {
+            for (int side : new int[]{6, 10}) {
+                run("setblock " + i + " 128 " + side + " " + STONE);
+                run("setblock " + side + " 128 " + i + " " + STONE);
+            }
+        }
+        context.waitTicks(12);
+        checkNetherLift(279);
     }
 
     private void walk(int height) {
@@ -187,9 +223,18 @@ final class SpireTrial {
             nether.ring(2);
             nether.view("nether");
             nether.jump(true);
+            nether.netherCeiling();
             var sky = new SpireTrial(context, server, Level.OVERWORLD, 115);
             sky.ring(2);
             sky.view("sky");
+            sky.set(7, 8, "minecraft:redstone_block");
+            sky.power(0);
+            context.waitTicks(23);
+            context.takeScreenshot("falling_edge");
+            sky.set(7, 8, "echoes_of_the_void:nacre");
+            sky.power(15);
+            context.waitTicks(20);
+            context.takeScreenshot("rising_edge");
             sky.set(8, 6, "air");
             sky.power(0);
             sky.jump(false);

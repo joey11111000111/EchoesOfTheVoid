@@ -36,10 +36,18 @@ public final class WindSpire {
 
     static void update(Level level, BlockPos pos, int tier, int power, long activated) {
         int max = switch (tier) { case 1 -> 40; case 2 -> 100; default -> 200; };
+        // Even a small Nether spire reaches the roof. Above it the building limit
+        // restricts block placement, but there is still air to glide through.
+        boolean nether = level.dimension() == Level.NETHER;
+        if (nether) max = 140 + 20*tier;
         int radius = switch (tier) { case 1 -> 12; case 2 -> 28; default -> 55; };
         int height = 0;
         var check = pos.mutable();
-        while (height < max && check.getY() < level.getMaxY()) {
+        while (height < max) {
+            if (check.getY() >= level.getMaxY()) {
+                if (nether) height = max;
+                break;
+            }
             check.move(0, 1, 0);
             if (!level.getBlockState(check).getCollisionShape(level, check).isEmpty()) break;
             height++;

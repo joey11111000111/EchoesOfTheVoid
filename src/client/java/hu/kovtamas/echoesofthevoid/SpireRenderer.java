@@ -2,23 +2,64 @@ package hu.kovtamas.echoesofthevoid;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 final class SpireRenderer {
+    private static final Map<BlockPos, Wave> WAVES = new HashMap<>();
+    private static Level current;
+
+    // One bit per tick. The last three seconds propagate up the column, so even
+    // rapidly toggling a lever sends independent waves without restoring lift.
+    static final class Wave {
+        WindSpire.Column column;
+        long history;
+
+        double opacity(double h) {
+            int delay = (int)Math.round(56*h);
+            return WindField.smooth(Long.bitCount((history >>> delay) & 255L) / 8.0);
+        }
+    }
+
+    static void register() {
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.level != current) {
+                WAVES.clear();
+                current = client.level;
+            }
+            if (current == null || client.isPaused()) return;
+            for (var wave : WAVES.values()) wave.history <<= 1;
+            for (var column : WindSpire.columns(current)) {
+                var wave = WAVES.computeIfAbsent(column.pos(), ignored -> new Wave());
+                wave.column = column;
+                wave.history |= 1;
+            }
+            WAVES.values().removeIf(w -> w.history == 0);
+        });
+    }
+
+    static Collection<Wave> waves(Level level) {
+        return current == level ? WAVES.values() : java.util.List.of();
+    }
     private static final int[] END = {0xbc76ff, 0xff4ccf};
     private static final int[] SKY = {0x68ecff, 0x426bff};
     private static final int[] EMBER = {0xff4326, 0xffa42c};
 
-    static void draw(VertexConsumer out, PoseStack.Pose pose, WindSpire.Column c, Vec3 camera, long ticks,
+    static void draw(VertexConsumer out, PoseStack.Pose pose, Wave wave, Vec3 camera, long ticks,
                      Level level, boolean lens) {
+        var c = wave.column;
         double cx = c.pos().getX() + 0.5 - camera.x, cz = c.pos().getZ() + 0.5 - camera.z;
         double cy = c.pos().getY() + 1 - camera.y;
         double distance = Math.hypot(cx, cz);
         if (distance > 360) return;
         int[] palette = level.dimension() == Level.END ? END : level.dimension() == Level.NETHER ? EMBER : SKY;
         // The crystal is part of the block. The lens reveals only the wind.
-        if (distance < 64 && Math.abs(cy) < 64) {
+        if ((wave.history & 1) != 0 && distance < 64 && Math.abs(cy) < 64) {
             crystal(out, pose, cx, cy, cz, ticks, palette);
             if (ticks - c.activated() < 45) flash(out, pose, cx, cy, cz, ticks - c.activated(), c.tier()+1, palette[0]);
         }
@@ -38,7 +79,7 @@ final class SpireRenderer {
                 double d = Math.hypot(x, z);
                 double w = (0.6 + c.radius()*0.039) * (0.75 + 0.25*pulse) / Math.max(1, d);
                 double a = alpha * pulse * WindField.smooth(h/0.11) * WindField.smooth((1-h)/0.16);
-                a *= WindField.smooth(Math.sqrt(d*d+y*y)/9);
+                a *= WindField.smooth(Math.sqrt(d*d+y*y)/9) * wave.opacity(h);
                 strip.point(x, y, z, -z*w, 0, x*w, a);
             }
         }

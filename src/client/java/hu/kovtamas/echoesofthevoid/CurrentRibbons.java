@@ -14,6 +14,7 @@ import static hu.kovtamas.echoesofthevoid.WindField.*;
 
 final class CurrentRibbons {
     static void register() {
+        SpireRenderer.register();
         LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register(CurrentRibbons::draw);
     }
 
@@ -22,7 +23,7 @@ final class CurrentRibbons {
         if (player == null) return;
         boolean lens = player.getItemBySlot(EquipmentSlot.HEAD).is(GardenContent.LENS);
         boolean natural = lens && player.level().dimension() == Level.END;
-        var columns = WindSpire.columns(player.level());
+        var columns = SpireRenderer.waves(player.level());
         if (!natural && columns.isEmpty()) return;
         var camera = context.levelState().cameraRenderState.pos;
         var type = RenderTypes.debugQuads();
