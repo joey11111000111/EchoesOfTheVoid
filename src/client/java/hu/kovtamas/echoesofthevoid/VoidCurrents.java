@@ -1,45 +1,32 @@
 package hu.kovtamas.echoesofthevoid;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Continuous air columns, independent of chunks, structures and biome generation. */
 public final class VoidCurrents {
-    static final int SPACING = 224;
-    // Keep the existing trial platform aligned with the first column.
-    private static final int OFFSET = -96;
-    static final int FLOOR = 12;
-    static final int CEILING = 235;
+    record Nearby(int i, int j, long ticks, List<WindField.Thermal> thermals, List<WindField.Stream> streams) {}
+    private static Nearby cached;
 
-    record Column(double x, double z, double radius) {
-        double strength(Vec3 pos) {
-            double dx = pos.x - x, dz = pos.z - z;
-            double distance = Math.sqrt(dx * dx + dz * dz) / radius;
-            return smooth((1 - distance) * 1.65) * smooth((pos.y - FLOOR) / 20)
-                    * smooth((CEILING - pos.y) / 35);
+    // Include distant sources: the end of a stream can be over three cells from its origin.
+    static Nearby nearby(Vec3 pos, long ticks) {
+        int i = WindField.cellX(pos.x), j = WindField.cellZ(pos.z);
+        if (cached != null && cached.ticks == ticks && cached.i == i && cached.j == j) return cached;
+        var thermals = new ArrayList<WindField.Thermal>();
+        var streams = new ArrayList<WindField.Stream>();
+        for (int a = i-6; a <= i+6; a++) for (int b = j-6; b <= j+6; b++) {
+            if (Math.abs(a-i) <= 2 && Math.abs(b-j) <= 2) {
+                var t = WindField.thermal(a, b, ticks);
+                if (t != null) thermals.add(t);
+            }
+            var s = WindField.stream(a, b, ticks);
+            if (s != null && s.near(pos.x, pos.z, 1100)) streams.add(s);
         }
-    }
-
-    private static double smooth(double amount) {
-        double t = Math.clamp(amount, 0, 1);
-        return t * t * (3 - 2 * t);
-    }
-
-    static int cell(double coordinate) {
-        return (int)Math.round((coordinate - OFFSET) / SPACING);
-    }
-
-    // Stable positions on both sides of the launch ring. Keep clear of the dragon fight.
-    static Column column(int i, int j) {
-        int x = i * SPACING + OFFSET, z = j * SPACING + OFFSET;
-        if (Math.abs(x) < 300 && Math.abs(z) < 300) return null;
-        long key = i * 0x9E3779B97F4A7C15L + j * 0xC2B2AE3D27D4EB4FL;
-        key = (key ^ (key >>> 30)) * 0xBF58476D1CE4E5B9L;
-        key ^= key >>> 27;
-        return new Column(x + 2 * ((key & 31) - 15), z + 2 * (((key >>> 8) & 31) - 15),
-                50 + ((key >>> 16) & 7));
+        cached = new Nearby(i, j, ticks, thermals, streams);
+        return cached;
     }
 
     public static void register() {
@@ -48,21 +35,47 @@ public final class VoidCurrents {
             if (player == null || client.isPaused() || player.level().dimension() != Level.END
                     || !player.isFallFlying() || player.isShiftKeyDown() || player.isPassenger()
                     || player.getAbilities().flying || player.isInLiquid()) return;
-            var current = column(cell(player.getX()), cell(player.getZ()));
-            if (current != null) lift(player, current.strength(player.position()));
+            fly(player, nearby(player.position(), player.level().getGameTime()));
         });
         CurrentRibbons.register();
     }
 
-    private static void lift(LocalPlayer player, double flow) {
-        if (flow <= 0) return;
+    private static void fly(LocalPlayer player, Nearby winds) {
+        var p = player.position();
         var v = player.getDeltaMovement();
-        // Vanilla trades horizontal speed for height. Offset drag without redirecting the camera.
         double speed = v.horizontalDistance();
-        double gain = Math.clamp((1.7 - speed) * 0.045 + 0.015, 0, 0.036) * flow;
         double angle = speed > 0.025 ? Math.atan2(v.z, v.x) : Math.toRadians(player.getYRot() + 90);
-        double rise = Math.clamp((0.46 - v.y) * 0.15, 0, 0.15) * flow;
-        player.setDeltaMovement(v.x + gain * Math.cos(angle), v.y + rise, v.z + gain * Math.sin(angle));
+        double climb = 0, flow = 0;
+        for (var t : winds.thermals) {
+            double strength = t.strength(p.x, p.y, p.z);
+            double rise = Math.clamp((0.46*t.lift() - v.y) * 0.15, 0, 0.15) * strength;
+            climb = Math.max(climb, rise);
+            flow = Math.max(flow, strength);
+        }
+        double gain = Math.clamp((1.7 - speed) * 0.045 + 0.015, 0, 0.036) * flow;
+        Vec3 lift = v.add(gain*Math.cos(angle), climb, gain*Math.sin(angle));
+
+        double best = 0;
+        WindField.Stream stream = null;
+        for (var s : winds.streams) {
+            double force = s.strength(p.x, p.y, p.z, v.x, v.z);
+            if (force > best) {
+                best = force;
+                stream = s;
+            }
+        }
+        if (stream == null) {
+            if (flow > 0) player.setDeltaMovement(lift);
+            return;
+        }
+
+        // Blend between currents rather than stacking boosts at a crossing.
+        double heading = stream.heading(stream.along(p.x, p.z));
+        double push = Math.clamp(0.01*speed + (stream.speed() - speed)*0.065, 0, 0.075);
+        // Level vanilla gliding subtracts 0.02 next tick. Ease into support and preserve intentional climbs.
+        double vy = v.y + Math.clamp(0.02 - v.y, 0, 0.07);
+        var drift = new Vec3(v.x + push*Math.cos(heading), vy, v.z + push*Math.sin(heading));
+        player.setDeltaMovement(lift.lerp(drift, best));
     }
 
     private VoidCurrents() {}

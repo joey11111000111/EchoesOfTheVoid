@@ -10,6 +10,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import static hu.kovtamas.echoesofthevoid.WindField.*;
+
 final class CurrentRibbons {
     static void register() {
         LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register(CurrentRibbons::draw);
@@ -23,59 +25,122 @@ final class CurrentRibbons {
         var type = RenderTypes.debugQuads();
         var out = context.bufferSource().getBuffer(type);
         var pose = context.poseStack().last();
-        double time = context.levelState().gameTime / 20.0;
-        int x = VoidCurrents.cell(camera.x), z = VoidCurrents.cell(camera.z);
-        for (int i = x-2; i <= x+2; i++) for (int j = z-2; j <= z+2; j++) {
-            var column = VoidCurrents.column(i, j);
-            if (column == null) continue;
-            double d = Math.hypot(column.x() - camera.x, column.z() - camera.z);
-            double alpha = Math.clamp((340 - d) / 100, 0, 1) * Math.clamp(d / 70, 0.25, 1);
-            if (alpha > 0) drawColumn(out, pose, column, camera, time, alpha);
+        var winds = VoidCurrents.nearby(camera, player.level().getGameTime());
+        double range = 350 + 180 * smooth((camera.y - 65) / 135);
+        for (var t : winds.thermals()) {
+            double d = Math.hypot(t.x() - camera.x, t.z() - camera.z);
+            double alpha = smooth((range - d) / 100) * Math.clamp(d / 70, 0.25, 1);
+            if (alpha > 0) drawThermal(out, pose, t, camera, alpha);
+        }
+        for (var s : winds.streams()) {
+            if (s.near(camera.x, camera.z, range + 40)) {
+                drawStream(out, pose, s, camera, range, winds.ticks()/20.0);
+            }
         }
         context.bufferSource().endBatch(type);
     }
 
-    private static void drawColumn(VertexConsumer out, PoseStack.Pose pose, VoidCurrents.Column column,
-                                   Vec3 camera, double time, double alpha) {
-        double cx = column.x() - camera.x, cz = column.z() - camera.z;
-        double seed = column.x() * 0.027 + column.z() * 0.044;
+    private static int mix(int a, int b, double t) {
+        int result = 0;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int from = (a >> shift) & 255, to = (b >> shift) & 255;
+            result |= (int)Math.round(from + (to - from)*t) << shift;
+        }
+        return result;
+    }
+
+    private static int color(Life life, int k) {
+        if (life.permanent()) return k % 3 == 0 ? 0xffc362 : 0xfff8de;
+        double phase = ((k*5) % 9) / 8.0;
+        int mature = k % 3 == 0 ? 0xb291ff : 0x60efec;
+        int rgb = mix(0xdec0ff, mature, smooth((life.age() - 0.035 - phase*0.12) / 0.06));
+        return mix(rgb, 0x8c4bdd, smooth((life.age() - 0.77 - phase*0.12) / 0.075));
+    }
+
+    private static void drawThermal(VertexConsumer out, PoseStack.Pose pose, Thermal t, Vec3 camera, double alpha) {
+        double seed = t.x() * 0.027 + t.z() * 0.044;
+        double time = t.life().motion(0) * t.lift();
+        double strength = 0.35 + 0.65*t.life().power();
         for (int k = 0; k < 9; k++) {
             double phase = seed + k * 2.39996;
-            double radius = column.radius() * (0.32 + (k % 4) * 0.165);
-            double prevX = 0, prevZ = 0, prevY = 0, prevA = 0, prevWX = 0, prevWZ = 0;
+            double radius = t.radius() * (0.32 + (k % 4) * 0.165);
+            var strip = new Strip(out, pose, color(t.life(), k));
             for (int n = 0; n <= 36; n++) {
                 double h = n / 36.0;
                 double theta = phase + h * 2.5 + 0.19 * Math.sin(h * 7 - time * 0.65 + phase);
-                double x = cx + Math.cos(theta) * radius;
-                double y = VoidCurrents.FLOOR + (VoidCurrents.CEILING - VoidCurrents.FLOOR) * h - camera.y;
-                double z = cz + Math.sin(theta) * radius;
+                double y = FLOOR + (CEILING - FLOOR)*h;
+                double x = t.xAt(y) - camera.x + Math.cos(theta) * radius;
+                double z = t.zAt(y) - camera.z + Math.sin(theta) * radius;
                 double wave = Math.sin(h * 17 - time * 1.9 + phase);
-                double a = alpha * Math.sin(h * Math.PI) * (0.52 + 0.48 * wave * wave * wave);
+                double a = alpha * strength * Math.sin(h * Math.PI) * (0.52 + 0.48 * wave * wave * wave);
+                a *= t.life().envelope(h, 0.08, 0.08);
                 double width = (2.6 + 1.6 * Math.sin(phase + h * 6)) / Math.max(1, Math.hypot(x, z));
-                double wx = -z * width, wz = x * width;
-                if (n != 0) {
-                    int rgb = k % 3 == 0 ? 0xb291ff : 0x60efec;
-                    vertex(out, pose, prevX - prevWX, prevY, prevZ - prevWZ, rgb, 0);
-                    vertex(out, pose, prevX, prevY, prevZ, rgb, prevA);
-                    vertex(out, pose, x, y, z, rgb, a);
-                    vertex(out, pose, x - wx, y, z - wz, rgb, 0);
-                    vertex(out, pose, prevX, prevY, prevZ, rgb, prevA);
-                    vertex(out, pose, prevX + prevWX, prevY, prevZ + prevWZ, rgb, 0);
-                    vertex(out, pose, x + wx, y, z + wz, rgb, 0);
-                    vertex(out, pose, x, y, z, rgb, a);
-                }
-                prevWX = wx;
-                prevWZ = wz;
-                prevX = x;
-                prevY = y;
-                prevZ = z;
-                prevA = a;
+                strip.point(x, y - camera.y, z, -z*width, 0, x*width, a);
             }
         }
     }
 
-    private static void vertex(VertexConsumer out, PoseStack.Pose pose, double x, double y, double z,
-                               int rgb, double alpha) {
-        out.addVertex(pose, (float)x, (float)y, (float)z).setColor(((int)(alpha * 148) << 24) | rgb);
+    private static void drawStream(VertexConsumer out, PoseStack.Pose pose, Stream s, Vec3 camera,
+                                   double range, double seconds) {
+        double time = s.life().motion(seconds) * s.speed();
+        double along = s.along(camera.x, camera.z);
+        int start = Math.max(0, (int)Math.floor((along - range) / 6));
+        int end = Math.min((int)Math.ceil(s.length()/6), (int)Math.ceil((along + range) / 6));
+        for (int k = 0; k < 9; k++) {
+            var strip = new Strip(out, pose, color(s.life(), k));
+            double phase = k * 2.39996;
+            double radius = s.radius() * (0.46 + 0.14*(k % 4));
+            for (int n = start; n <= end; n++) {
+                double d = Math.min(n*6, s.length());
+                double twist = phase + 0.009*d + 0.10*Math.sin(0.041*d - time*0.45 + phase);
+                double side = radius*Math.cos(twist);
+                double x = s.xAt(d) - camera.x - s.dz()*side;
+                double y = s.y() - camera.y + radius*Math.sin(twist);
+                double z = s.zAt(d) - camera.z + s.dx()*side;
+                double distance = Math.sqrt(x*x + y*y + z*z);
+                double fade = smooth((range - distance)/95) * smooth(distance/55);
+                double pulse = 0.5 + 0.5*Math.cos(d*0.082 - time*1.35 + phase);
+                double a = fade * s.life().envelope(d/s.length(), 55/s.length(), 75/s.length())
+                        * (0.25 + 0.75*s.life().power()) * (0.16 + 0.84*pulse*pulse*pulse);
+                // Face the viewer even from directly above the lane.
+                double tx = s.dx() - s.dz()*s.slope(d), tz = s.dz() + s.dx()*s.slope(d);
+                double wx = -tz*y, wy = tz*x - tx*z, wz = tx*y;
+                double w = (1.3 + 1.3*pulse) / Math.max(1, Math.sqrt(wx*wx + wy*wy + wz*wz));
+                strip.point(x, y, z, wx*w, wy*w, wz*w, a);
+            }
+        }
+    }
+
+    /** Two translucent quads per step, fading from a bright spine to both edges. */
+    private static final class Strip {
+        final VertexConsumer out;
+        final PoseStack.Pose pose;
+        final int rgb;
+        double px, py, pz, pwx, pwy, pwz, pa = -1;
+
+        Strip(VertexConsumer out, PoseStack.Pose pose, int rgb) {
+            this.out = out;
+            this.pose = pose;
+            this.rgb = rgb;
+        }
+
+        void point(double x, double y, double z, double wx, double wy, double wz, double a) {
+            if (pa >= 0 && (pa > 0 || a > 0)) {
+                vertex(px - pwx, py - pwy, pz - pwz, 0);
+                vertex(px, py, pz, pa);
+                vertex(x, y, z, a);
+                vertex(x - wx, y - wy, z - wz, 0);
+                vertex(px, py, pz, pa);
+                vertex(px + pwx, py + pwy, pz + pwz, 0);
+                vertex(x + wx, y + wy, z + wz, 0);
+                vertex(x, y, z, a);
+            }
+            px = x; py = y; pz = z; pa = a;
+            pwx = wx; pwy = wy; pwz = wz;
+        }
+
+        void vertex(double x, double y, double z, double alpha) {
+            out.addVertex(pose, (float)x, (float)y, (float)z).setColor(((int)(alpha * 148) << 24) | rgb);
+        }
     }
 }

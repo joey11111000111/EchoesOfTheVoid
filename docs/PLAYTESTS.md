@@ -85,3 +85,15 @@ Tamás mérsékelt ritkítást javasolt. A korábbi egyenes próba 1469 blokkon 
 Tamás továbbra is sűrűnek érzi az áramlatokat. Szeretne eltérő szélességű, erejű és dőlésű termikeket, amelyek idővel elhalnak, és máshol születnek újak. A következő próbán érdemes figyelni, hogy a szalagokról még az elindulás előtt megítélhető-e, melyik emelésre lehet számítani.
 
 Vitaindító a jóval ritkább, akár ezer blokk hosszú, enyhén kanyargó vízszintes sodrás. Aki az irányába repül, magasságvesztés nélkül gyorsabban haladhat. Nyitott kérdés, hogy csak a termikek tetején vagy más magasságokban is elkapható legyen, és visszafelé mennyire lehessen ugyanarra az útvonalra számítani.
+
+### Döntés a Void Streamekről és az életciklusról · 0.2.8-dev
+
+> Idővel a mostani türkizes színre váltana egyre több fény csík.
+
+> Az állandóaknak én a szélességét/helyzetét/erősségét... szintén állandóra hagynám.
+
+Az állandó streameket visszatérő utazásokhoz is meg lehet tanulni. A helyük, ívük, magasságuk, szélességük, irányuk és erejük időben változatlan. Az első próbán gyöngyházfehér és arany fényt kaptak, így már messziről elkülönülnek az átmeneti áramlatok összes fázisától.
+
+Az időszakos stream egy termikből ágazik ki, annak életkorát és színeit követi. Így ugyanazt a jelzést elég egyszer megtanulni. A levendulaszínű szálak fokozatosan türkizre váltanak, néhány lila megmarad. A mélyibolya az elhalást jelzi. A szalagok mozgása a pillanatnyi erővel változik. Az alak mutatja, hogy fölfelé vagy oldalra visz a szél.
+
+A kanyarokat a játékos követi. A sodrás a haladási irányhoz igazodva segít, a kamerát szabadon hagyja. A próba kérdése, hogy kényelmesen tartható-e az ív, és elég korán felismerhető-e az irány és az elhalás. Alacsonyan gyakrabban kelljen mérlegelni még egy kört, magasról pedig legyen idő választani a távolabbi lehetőségek közül.

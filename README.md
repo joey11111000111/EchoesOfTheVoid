@@ -1,15 +1,25 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.2.7-dev változatban az End nagy légáramlataiban körözve rakéta nélkül is elérheted az Y=200 magasságot.
+A 0.2.8-dev változatban a termikek idővel eltűnnek, és máshol alakulnak ki újak. A ritkább Void Streamekben vízszintesen gyorsulhatsz fel.
 
 ## Void Currents · repülési próba Windows alatt
 
 Dupla kattintás a [Play-Currents.bat](Play-Currents.bat) fájlon. A konzol maradjon nyitva. A külön világod a `run-currents/saves/VoidCurrents/` könyvtárban marad. Első alkalommal a felszerelés már rajtad van.
 
 1. Nézz vízszintesen a világító sáv mentén, sétálj le a peremről, majd zuhanás közben nyomj egy Space-t. A Shift + Space a csizmáé maradt.
-2. Siklás közben célozd meg a türkiz és lila szalagok közös tengelyét. Mindkét szín ugyanazt a feláramlást jelzi. Ha messze a következő oszlop, gyűjts magasságot egy-két széles ívvel a közepe körül. A szélek felé gyengül az emelés, Y=12 alatt teljesen megszűnik. A Shiftet nyomva tartva kikapcsolhatod az emelést.
-3. Az Echo Lens csak láthatóvá teszi a szelet. A sisak helyére kerül. A recept felső sora három Sky Silk, az alatta lévő üveg, endergyöngy, üveg.
+2. Célozd meg a fölfelé futó szalagok közös tengelyét. A ferde termik közepét emelkedés közben is kövesd. A széleken gyengül az emelés, Y=12 alatt megszűnik, Y=200 fölött fokozatosan elfogy. Ha messze a következő termik, gyűjts magasságot egy széles ívvel. Fentről messzebbre látszanak a szalagok is.
+3. A vízszintes szalagok közé bárhol berepülhetsz. Fordulj a fények mozgásának irányába, nézz vízszintesen és kövesd a kanyarokat. A teljes erejű sodrás közepén megtartod a magasságod. Oldalt bármikor kisorolhatsz. A Shiftet nyomva tartva mindkét fajta rásegítést elengedheted.
+4. Az Echo Lens csak láthatóvá teszi a szelet. A sisak helyére kerül. A recept felső sora három Sky Silk, az alatta lévő üveg, endergyöngy, üveg.
+
+| A szalagok színe | Mit látsz? |
+|---|---|
+| Világos levendula | Kialakuló termik vagy időszakos stream, még gyenge |
+| Egyre több türkiz, majd türkiz néhány lila szállal | Erősödő, majd kifejlett áramlat |
+| Egyre több mélyibolya | Gyengülő, hamarosan eltűnő áramlat |
+| Gyöngyházfehér és arany | Állandó stream, később is ugyanitt, ugyanilyen erővel találod |
+
+A próbahelyről a világító sáv irányában, nagyjából Y=198-on keress arany-fehér szalagokat. Az oda vezető termik helye és ereje idővel változik. Ha már van mentésed, a korábbi helyeden folytatod a játékot. A frissítés áthelyezi a termikeket, ezért repülés közben érdemes még a régi változatban leszállni.
 
 A békés túlélőpróbában a zuhanási sebzés ki van kapcsolva, halálkor a tárgyak megmaradnak. A void továbbra is halálos. Az indulóhelyre az `/execute in minecraft:the_end run tp @s 576.5 106 493.5 180 0` paranccsal térhetsz vissza. A kert külön mentésben folytatható.
 

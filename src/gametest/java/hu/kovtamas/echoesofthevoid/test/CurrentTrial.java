@@ -1,5 +1,7 @@
 package hu.kovtamas.echoesofthevoid.test;
 
+import hu.kovtamas.echoesofthevoid.WindField;
+import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
@@ -11,6 +13,7 @@ final class CurrentTrial {
     private static final String END = "execute in minecraft:the_end run ";
 
     static void run(ClientGameTestContext context) {
+        WindFieldTest.main(new String[0]);
         TestWorldSave save;
         try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
             s.setName("Void Currents");
@@ -35,32 +38,33 @@ final class CurrentTrial {
             context.waitTicks(15);
             context.runOnClient(c -> c.options.hideGui = true);
             context.takeScreenshot("departure");
-            var input = context.getInput();
-            input.holdKey(o -> o.keyUp);
-            context.waitFor(c -> c.player.getY() < 105, 80);
-            input.releaseKey(o -> o.keyUp);
-            input.holdKeyFor(o -> o.keyJump, 2);
-            context.waitFor(c -> c.player.isFallFlying(), 20);
-            for (int z : new int[]{446, 315, 195, 75, -70, -180}) {
-                context.waitFor(c -> c.player.getZ() < z || !c.player.isFallFlying(), 240);
-                context.runOnClient(c -> {
-                    var p = c.player;
-                    System.out.println("Current trial " + z + " at " + p.position() + " speed " + p.getDeltaMovement());
-                    if (!p.isFallFlying() || p.getY() < 70) throw new AssertionError("Lost flight at " + z);
-                });
-                if (z == 315) context.takeScreenshot("cruise");
+
+            depart(context);
+            context.waitFor(c -> c.player.getZ() < 280, 300);
+            context.takeScreenshot("cruise");
+            context.waitFor(c -> c.player.getZ() < -170 || !c.player.isFallFlying(), 460);
+            double straight = context.computeOnClient(c -> c.player.getY());
+            System.out.println("Straight glide at z=-170: " + straight);
+            if (straight < 30 || straight >= 106 || !context.computeOnClient(c -> c.player.isFallFlying())) {
+                throw new AssertionError("Straight glide balance");
             }
-            if (context.computeOnClient(c -> c.player.getY()) > 108) throw new AssertionError("Excessive straight flight lift");
-            context.waitFor(c -> c.player.getZ() < -332, 200);
-            // Bank around the fourth column using only yaw. The camera in normal play is never steered.
+
+            server.runCommand("gamemode spectator @a");
+            launch(server);
+            context.waitFor(c -> c.player.onGround() && c.player.getZ() > 490 && !c.player.isFallFlying(), 200);
+            context.waitTicks(10);
+            depart(context);
+            context.waitFor(c -> c.player.getZ() < 280, 300);
+            // Follow the core at our altitude using yaw alone, only in the test.
             context.waitFor(c -> {
                 var p = c.player;
+                var t = WindField.thermal(2, 1, c.level.getGameTime());
                 var v = p.getDeltaMovement();
-                double angle = Math.atan2(p.getZ() + 332 + 9*v.z, p.getX() - 596 + 9*v.x) + 0.7;
-                double dx = 596 + 22*Math.cos(angle) - p.getX() - 9*v.x;
-                double dz = -332 + 22*Math.sin(angle) - p.getZ() - 9*v.z;
+                double x = p.getX() + 9*v.x - t.xAt(p.getY());
+                double z = p.getZ() + 9*v.z - t.zAt(p.getY());
+                double angle = Math.atan2(z, x) + 0.7;
+                double dx = 24*Math.cos(angle) - x, dz = 24*Math.sin(angle) - z;
                 p.setYRot((float)Math.toDegrees(Math.atan2(-dx, dz)));
-                if (p.tickCount % 100 == 0) System.out.println("Current trial turn at " + p.position());
                 return p.getY() >= 200 || !p.isFallFlying();
             }, 900);
             context.runOnClient(c -> {
@@ -68,6 +72,8 @@ final class CurrentTrial {
                 System.out.println("Current trial high glide at " + c.player.position());
             });
             context.takeScreenshot("high_glide");
+            traverse(context, server, 1);
+            traverse(context, server, -1);
             context.runOnClient(c -> c.options.hideGui = false);
             server.runCommand("gamemode spectator @a");
             launch(server);
@@ -84,6 +90,52 @@ final class CurrentTrial {
                         || player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
                         || player.getRespawnConfig() == null) throw new AssertionError("Trial save failed");
             });
+        }
+    }
+
+    private static void depart(ClientGameTestContext context) {
+        var input = context.getInput();
+        input.holdKey(o -> o.keyUp);
+        context.waitFor(c -> c.player.getY() < 105, 80);
+        input.releaseKey(o -> o.keyUp);
+        input.holdKeyFor(o -> o.keyJump, 2);
+        context.waitFor(c -> c.player.isFallFlying(), 20);
+    }
+
+    private static void traverse(ClientGameTestContext context, TestServerContext server, int j) {
+        var s = context.computeOnClient(c -> WindField.stream(2, j, c.level.getGameTime()));
+        if (s == null || s.life().permanent() != (j == 1)) throw new AssertionError("Missing test stream");
+        server.runCommand("gamemode spectator @a");
+        server.runCommand(END + String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f %.3f 0",
+                s.xAt(50), s.y()+2, s.zAt(50), Math.toDegrees(s.heading(50))-90));
+        context.waitFor(c -> c.player.isSpectator() && c.player.distanceToSqr(s.xAt(50), s.y()+2, s.zAt(50)) < 1);
+        context.waitTicks(15);
+        context.takeScreenshot(j == 1 ? "permanent" : "temporary");
+        server.runCommand("gamemode survival @a");
+        context.waitFor(c -> !c.player.isSpectator() && c.player.getDeltaMovement().y < -0.15);
+        context.getInput().holdKeyFor(o -> o.keyJump, 2);
+        context.waitFor(c -> c.player.isFallFlying(), 30);
+        double[] cruisingHeight = {Double.NaN};
+        context.waitFor(c -> {
+            var p = c.player;
+            var v = p.getDeltaMovement();
+            double d = s.along(p.getX(), p.getZ());
+            double dx = s.xAt(d+38) - p.getX() - 9*v.x, dz = s.zAt(d+38) - p.getZ() - 9*v.z;
+            p.setYRot((float)Math.toDegrees(Math.atan2(-dx, dz)));
+            if (p.tickCount % 60 == 0) System.out.println("Stream " + j + " along " + d + " y=" + p.getY()
+                    + " speed=" + v.horizontalDistance());
+            if (d > 180 && Double.isNaN(cruisingHeight[0])) cruisingHeight[0] = p.getY();
+            if (Math.abs(cruisingHeight[0] - p.getY()) > 0.05) throw new AssertionError("Stream lost altitude");
+            if (!p.isFallFlying() || (d > 180 && (Math.abs(p.getY() - s.y()) > 6 || v.horizontalDistance() < 2.05))) {
+                throw new AssertionError("Lost stream at " + d + " pos " + p.position() + " speed " + v);
+            }
+            return d >= s.length() - 95;
+        }, 800);
+        context.takeScreenshot(j == 1 ? "permanent_exit" : "temporary_exit");
+        double before = context.computeOnClient(c -> c.player.getY());
+        context.getInput().holdKeyFor(o -> o.keyShift, 20);
+        if (context.computeOnClient(c -> c.player.getY()) >= before - 1) {
+            throw new AssertionError("Crouching did not release stream support");
         }
     }
 

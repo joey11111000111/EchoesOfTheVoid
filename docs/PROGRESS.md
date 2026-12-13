@@ -2,6 +2,22 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
+**0.2.8-dev · élő termikek és Void Streamek.** A [játékpróba jegyzete](PLAYTESTS.md) őrzi a döntéseket és az indokokat. A [repülési próba](../README.md) a meglévő indítóval folytatható. A termikek helye megváltozik. Az állandó streameket arany és gyöngyházfehér, az időszakosakat a hozzájuk tartozó termik életciklusának színei jelzik.
+
+A rács térköze 224-ről 368 blokkra nőtt, egységnyi területen így kb. 63%-kal kevesebb a termik. A sugár 35–80 blokk, az emelés célsebessége a korábbi 65–155%-a, a dőlés legfeljebb kb. 25°. Az 5–20 perces ciklusok egymástól függetlenek, az eltelt játékidőt használják. A szalagok és a fizika közös képletet követnek, így az elhaló termik alja mindkettőben eltűnik. A lencse hatótávja 350-ről 530 blokkig nő a magassággal, hogy a plusz kör több útvonalat is megmutasson.
+
+A vízszintes útvonalak hossza a végpontok között 400–1200 blokk, szélességük 40–70 blokk. A középvonal Y=110–211 között fut, gyakrabban a felső sávban. Elsőre a szigetek közvetlen közelét kerültem, mert a számítás nem kér le távoli terepet. A széleken és a végeken fokozatosan gyengül a hatás. Kereszteződésben a rásegítések nem adódnak össze. A szél csak elytrás siklás közben hat, a Shift mindkét hatást elengedi.
+
+**Eloszlás.** A 6400 cellás ellenőrzésben induláskor 6397 termikből 5085 dőlt, 410 állandó és 528 időszakos stream keletkezett. A próba ellenőrzi a termikek cseréjét, az állandó útvonalak változatlanságát, az időszakosak kapcsolatát a termikkel és a haladási irányt. A 10–109 indexű 10 000 külső termik tengelyéről, nulla játékidőnél átlagosan 1,49 másik termik esett a lencse geometriai határán belül Y=65-ön, 2,47 Y=106-on és 6,03 Y=200-on. A szalagok halványodása és a látómező tovább csökkenti a ténylegesen látható számot.
+
+**Utolsó ellenőrzés.** Sikeres fordítás és elkülönített Fabric-repülés (`-PclientTests -Pcurrents runClientGameTest`). A rajtról egyenesen Z=−170-ig Y=106-ról Y=75,30-ra jutottunk. A második induláskor az első termikben körözve Y=200,23-ig emelkedtünk rakéta nélkül. Külön belépéssel, vízszintes kamerával és a kanyarokban csak a teszt által vezérelt fordulással az 1156 blokkos állandó útvonalon Y=200,09, a 853 blokkos időszakoson Y=204,83 maradt a mért utazómagasság. Sebességük kb. 56 és 46 blokk/másodperc volt. Mindkét esetben működött a Shift és a próbamentés újranyílt. A kerti klienspróba is sikerült. A két tartós próbavilágot külön másolatokon betöltöttük. Az eredeti mentések érintetlenek. A JAR-ban nincs próbakód vagy privát jegyzet.
+
+**Korlátok.** A szél térképe azonos játékidőnél minden világban azonos. A terepet és az építményeket nem kerüli ki. Az élettartamot számítással, a szalagokat képen ellenőriztük. A két streambe a teszt külön helyezte be a karaktert, a termikből átfordulás kényelme játékosi próbára vár. A mozgás továbbra is helyi kliensoldali. Ez a verzió headsetben és többjátékos módban még nincs kipróbálva.
+
+**Következő lépés.** Tamás próbája alapján döntsünk arról, megéri-e néha még egy kört tenni, és kényelmesen követhetők-e a streamek kanyarjai. Érdemes megnézni, hogy az elhaló és a születő szalagok rossz látószögből is megkülönböztethetők-e.
+
+## Előző visszajelzés · 0.2.7-dev
+
 **Új [játékosi visszajelzés](PLAYTESTS.md) és ellenőrzés.** A további ritkítás célja, hogy időnként megérje még egy ívet tenni indulás előtt. A 0.2.7-dev elhelyezési képletével az i és j tengelyen egyaránt 10–109 közötti 10 000 oszlop közepéből 8393 esetben hét vagy nyolc másik középpont esett az Echo Lens 340 blokkos határán belül. Ez geometriai számítás. A halványodást, a látómezőt és a ténylegesen elérhető távolságot nem vizsgálta. A játékkód változatlan.
 
 **Következő lépés.** Egyeztessük, milyen magasságban és mennyire tartósan jelenjenek meg a ritka vízszintes sodrások. A változó termikek próbáján hasonlítsuk össze ugyanazt a hosszabb átkelést egyenes átrepüléssel és egy plusz széles ívvel. Az elhaló termik megközelítésekor is legyen idő másik útvonalat választani.
