@@ -95,7 +95,7 @@ final class CurrentRibbons {
                 double alpha = fade * smooth((range-distance)/85) * smooth(distance/32)
                         * (0.18 + 0.82*wave*wave*wave);
                 double wx = -tz*y, wy = tz*x-tx*z, wz = tx*y;
-                double w = (lane.loop() ? 1.5 : 2.1)*(0.65+0.65*wave)/Math.max(1, Math.sqrt(wx*wx+wy*wy+wz*wz));
+                double w = (lane.loop() ? 1.1 : 2.1)*(0.65+0.65*wave)/Math.max(1, Math.sqrt(wx*wx+wy*wy+wz*wz));
                 strips[k].point(x,y,z,wx*w,wy*w,wz*w,alpha);
             }
         }

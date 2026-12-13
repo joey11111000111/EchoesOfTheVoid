@@ -2,6 +2,12 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
+**0.2.10-dev · Keskenyebb Eternal Current.** Tamásnak az új színek jobban tetszettek, de a kör sokat takart a látképből, és repülés közben is túl tágas volt. A 150 blokkos pályasugár egyelőre maradt, hogy ugyanazon az íven lehessen összehasonlítani a két szélességet. A sodrás átmérője 54-ről 36 blokkra csökkent, a kör fénycsíkjai is vékonyabbak. A középvonal Y=96-ról Y=100-ra került az ágakkal együtt, hogy szintben találkozzanak. Az ágak szélessége változatlanul 48 blokk.
+
+**Ellenőrzés és következő lépés.** A közös geometriát és a kliens rajzolását kódban átnéztük. Fordítás és teszt a kérésnek megfelelően nem futott. A következő játékosi próbán a szigetről látható kör méretét és a szűkebb sávban tartott fordulót érdemes megítélni. Ha még mindig sokat takar, a következő lépés lehet a pályasugár növelése.
+
+### Előző színpróba
+
 **0.2.10-dev · Az Eternal Current új színei.** Tamás próbáján a repülés jól működött, de a csatlakozásoknál összefolytak az aranyszálak. A kör a fiatal termik türkiz, világoslila, menta és lime színeit kapta, állandó arányban. A választott B színváltozatban mindkét irány halvány aranyat, pezsgőszínt, rózsaaranyat és kevés borostyánt használ, hogy a külső szigetekről felismerhető legyen a központhoz tartozó útvonal. A kör szálainak átlátszatlansága az eddigi 80%-a, az ágaké 70%. Az ágak a körtől mérve 38 helyett 64 blokk alatt érik el a teljes fényüket.
 
 **Ellenőrzés és következő lépés.** A színváltás csak a kliens megjelenítését érinti. Tamás kérésére fordítás és játékpróba nélkül mentettük. A következő repülésnél a kör és a leágazások elkülönülését, illetve a központi útvonalak távoli felismerhetőségét érdemes megnézni.

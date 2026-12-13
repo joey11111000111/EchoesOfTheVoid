@@ -5,7 +5,8 @@ import java.util.List;
 
 /** Shared paths, measured from the ring towards the outer islands, even on the way home. */
 public final class EternalCurrent {
-    public static final double Y = 96, RADIUS = 150;
+    public static final double Y = 100, RADIUS = 150;
+    private static final double RING_HALF_WIDTH = 18, BRANCH_HALF_WIDTH = 24;
     private static final double TURN = 60, ANGLE = Math.toRadians(28), OUTER = 1100;
     private static final double TAU = 2 * Math.PI;
     public static final List<Lane> LANES = routes();
@@ -17,7 +18,7 @@ public final class EternalCurrent {
 
     public record Lane(boolean loop, boolean inbound, List<Point> points) {
         public double length() { return points.getLast().distance; }
-        double radius() { return loop ? 27 : 24; }
+        double radius() { return loop ? RING_HALF_WIDTH : BRANCH_HALF_WIDTH; }
 
         double envelope(double d, long age) {
             if (age < 0) return 0;
@@ -55,7 +56,8 @@ public final class EternalCurrent {
     }
 
     static Push sample(double x, double y, double z, double vx, double vz, long age) {
-        if (age < 0 || Math.abs(y-Y) >= 27 || Math.hypot(x, z) > OUTER+40) return Push.NONE;
+        if (age < 0 || Math.abs(y-Y) >= Math.max(RING_HALF_WIDTH, BRANCH_HALF_WIDTH)
+                || Math.hypot(x, z) > OUTER+40) return Push.NONE;
         var best = Push.NONE;
         for (var lane : LANES) best = lane.sample(x, y, z, vx, vz, age, best);
         return best;

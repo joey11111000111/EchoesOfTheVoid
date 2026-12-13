@@ -7,7 +7,7 @@ A 0.2.10-dev változatban az Eternal Current köti össze a sárkányszigetet a 
 
 A [Play-Eternal.bat](Play-Eternal.bat) külön próbájában már megvolt az első győzelem. A fénycsík mentén sétálj le a peremről, nyiss szárnyat és nézz vízszintesen. Ha a körön maradnál, folyamatosan kanyarodj jobbra. Kifelé a balra leváló aranyszálak ívét kövesd. A visszaúthoz a szomszédos, ellenkező irányú ágat keresd. A platformra az `/execute in minecraft:the_end run tp @s 150.5 106 0.5 0 0` paranccsal térhetsz vissza.
 
-Normál játékban az első sárkánygyőzelem után alakul ki a hálózat. A későbbi újraidézéskor is megmarad. A kör sugara 150 blokk, középvonala Y=96. Az öt útvonalpár külső végei nagyjából 1100 blokkra vannak a középponttól, egymástól páronként 156 blokkra. Nem minden végpont alatt van szárazföld. Az 1024 blokk sugarú belső térben nincsenek véletlenszerű termikek és streamek. Saját Wind Spire-t itt is építhetsz.
+Normál játékban az első sárkánygyőzelem után alakul ki a hálózat. A későbbi újraidézéskor is megmarad. A kör sugara 150 blokk, a sodrás 36 blokk széles. A kör és az ágak középvonala Y=100 magasságban fut. Az öt útvonalpár külső végei nagyjából 1100 blokkra vannak a középponttól, egymástól páronként 156 blokkra. Nem minden végpont alatt van szárazföld. Az 1024 blokk sugarú belső térben nincsenek véletlenszerű termikek és streamek. Saját Wind Spire-t itt is építhetsz.
 
 ## Wind Spire · saját feláramlás
 

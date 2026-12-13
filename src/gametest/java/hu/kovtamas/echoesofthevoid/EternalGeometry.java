@@ -13,12 +13,12 @@ public final class EternalGeometry {
             for (var p : lane.points()) {
                 double vx = Math.cos(p.heading()), vz = Math.sin(p.heading());
                 if (lane.inbound()) { vx = -vx; vz = -vz; }
-                if (EternalCurrent.sample(p.x(), 96, p.z(), vx, vz, -1).force() != 0)
+                if (EternalCurrent.sample(p.x(), EternalCurrent.Y, p.z(), vx, vz, -1).force() != 0)
                     throw new AssertionError("Early wind");
                 if (!lane.loop() && lane.length() - p.distance() < 60) continue;
-                if (EternalCurrent.sample(p.x(), 96, p.z(), vx, vz, 400).force() < 0.999)
+                if (EternalCurrent.sample(p.x(), EternalCurrent.Y, p.z(), vx, vz, 400).force() < 0.999)
                     throw new AssertionError("Gap at " + p);
-                if (lane.sample(p.x(), 96, p.z(), -vx, -vz, 400, EternalCurrent.Push.NONE).force() > 0)
+                if (lane.sample(p.x(), EternalCurrent.Y, p.z(), -vx, -vz, 400, EternalCurrent.Push.NONE).force() > 0)
                     throw new AssertionError("Upstream boost");
             }
         }
