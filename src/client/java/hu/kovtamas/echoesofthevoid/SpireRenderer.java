@@ -48,7 +48,7 @@ final class SpireRenderer {
     }
     private static final int[] END = {0xbc76ff, 0xff4ccf};
     private static final int[] HEART = {
-            0x8446d3, 0xc3a3f6, 0x995dea, 0x7941bf, 0xc078bd, 0xa977ed, 0x8c50db
+            0x692ab2, 0x9050d7, 0x763bbf, 0x57208f, 0x8841ce, 0x7842bf, 0x6631b3
     };
     private static final int[] SKY = {0x68ecff, 0x426bff};
     private static final int[] EMBER = {0xff4326, 0xffa42c};
@@ -104,6 +104,8 @@ final class SpireRenderer {
             double time = ticks * (0.054 + 0.009 * Math.cos(phase));
             double turn = phase - ticks * 0.010 + 0.24 * Math.sin(time * 0.37 + phase);
             double spread = 0.68 + 0.11 * Math.cos(phase * 3);
+            int middle = k % 2 == 0 ? 0xb291ff : 0xc3a3f6;
+            int top = k == 3 ? 0xb291ff : 0x60efec;
             for (int n = 0; n <= 64; n++) {
                 double h = n / 64.0;
                 double beat = WindField.smooth(1 - Math.abs(h - crest) / 0.15);
@@ -118,7 +120,10 @@ final class SpireRenderer {
                 double a = alpha * (0.48 + 0.17*ripple + 0.35*beat) * wave.opacity(h);
                 a *= WindField.smooth(h/0.07) * WindField.smooth((1-h)/0.24);
                 a *= WindField.smooth(Math.sqrt(d*d+y*y)/9);
-                strip.point(x, y, z, -z*w, 0, x*w, a);
+                int rgb = CurrentRibbons.mix(HEART[k], middle, WindField.smooth(h/0.49));
+                double transition = 0.44 + 0.09*Math.sin(phase);
+                rgb = CurrentRibbons.mix(rgb, top, WindField.smooth((h-transition)/0.38));
+                strip.point(x, y, z, -z*w, 0, x*w, a, rgb);
             }
         }
     }

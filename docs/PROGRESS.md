@@ -2,6 +2,12 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
+**0.2.10-dev · A központi áramlatok új színei.** Tamás a Heart of the Void B változatát választotta. A mélylila szálak levendulán át a kör türkizébe futnak, így a kapu és a gyűrű színben összekapcsolódik. A kör maradt a fiatal termik színeiben. A hozzá csatlakozó ágakon az idősebb termik ibolyás árnyalatai dominálnak, néhány türkiz szállal. A színek állandók, az elmúlást jelző sötét hullám nélkül.
+
+**Ellenőrzés és következő lépés.** Csak a kliens színezése változott. A módosításokat kódban néztük át, fordítás és játékpróba nélkül. A következő repülésnél a kaputól felfelé haladó színátmenetet és az ágak elkülönülését érdemes megnézni.
+
+### A Heart of the Void első színpróbája
+
 **0.2.10-dev · Heart of the Void.** Tamásnak bevált a 100 blokkos magasság. A túl széles, szabályos spirál helyén 20 blokk sugarú ősi emelés van, amelyet az épített Wind Spire utánoz. Az A paletta hét szála mély ametiszt, ibolya, levendula és visszafogott magenta. A kapunál összefutnak, feljebb eltérő íveken nyílnak szét. A tíz másodpercenként felfutó fényimpulzus és a lassú tágulás csak a látványt módosítja.
 
 **Működés.** Az első győzelem továbbra is végleg megnyitja az Eternal Current körét és ágait. A Heart külön követi a sárkány halálát, az újraidézést és a kapu aktív blokkjait. A szerver a kapu betöltése nélkül az utolsó ismert állapotot őrzi. Újraidézéskor azonnal leáll az emelés és eltűnik a spirál. Nyitott kapuval a sárkány halála után újra megjelenik. A tojás és az épített oszlopok ettől függetlenek.

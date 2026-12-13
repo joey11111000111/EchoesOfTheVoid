@@ -14,7 +14,7 @@ import static hu.kovtamas.echoesofthevoid.WindField.*;
 
 final class CurrentRibbons {
     private static final int TURQUOISE = 0x60efec, LILAC = 0xb291ff, MINT = 0x69ff99, LIME = 0xbaff62;
-    private static final int PALE_GOLD = 0xf6d381, CHAMPAGNE = 0xf5d9ae, ROSE_GOLD = 0xe9a69b, AMBER = 0xe4ab58;
+    private static final int VIOLET = 0x8c4bdd;
 
     // One entry per strand. The moving highlights indicate direction on both branches.
     private static final int[] RING_COLORS = {
@@ -22,7 +22,8 @@ final class CurrentRibbons {
             TURQUOISE, LIME, TURQUOISE, LILAC, TURQUOISE, TURQUOISE
     };
     private static final int[] BRANCH_COLORS = {
-            PALE_GOLD, ROSE_GOLD, CHAMPAGNE, AMBER, PALE_GOLD, ROSE_GOLD, CHAMPAGNE
+            mix(LILAC, VIOLET, 0.58), mix(TURQUOISE, VIOLET, 0.28), mix(TURQUOISE, VIOLET, 0.78),
+            LILAC, mix(TURQUOISE, VIOLET, 0.66), TURQUOISE, mix(LILAC, VIOLET, 0.74)
     };
 
     static void register() {
@@ -101,7 +102,7 @@ final class CurrentRibbons {
         }
     }
 
-    private static int mix(int a, int b, double t) {
+    static int mix(int a, int b, double t) {
         int result = 0;
         for (int shift = 0; shift <= 16; shift += 8) {
             int from = (a >> shift) & 255, to = (b >> shift) & 255;
@@ -124,7 +125,7 @@ final class CurrentRibbons {
         int rgb = stream && birth < 0.5 ? mix(young, 0xff7357, birth*2)
                 : stream ? mix(0xff7357, mature, birth*2 - 1) : mix(young, mature, birth);
         if (stream) rgb = mix(rgb, 0xeb1237, smooth((life.age() - 0.73) / 0.10));
-        return mix(rgb, stream ? 0xae1643 : 0x8c4bdd, fade);
+        return mix(rgb, stream ? 0xae1643 : VIOLET, fade);
     }
 
     private static double pulse(Life life, double distance) {
@@ -193,6 +194,7 @@ final class CurrentRibbons {
         final PoseStack.Pose pose;
         final int rgb;
         double px, py, pz, pwx, pwy, pwz, pa = -1;
+        int previousColor;
 
         Strip(VertexConsumer out, PoseStack.Pose pose, int rgb) {
             this.out = out;
@@ -201,21 +203,26 @@ final class CurrentRibbons {
         }
 
         void point(double x, double y, double z, double wx, double wy, double wz, double a) {
+            point(x, y, z, wx, wy, wz, a, rgb);
+        }
+
+        void point(double x, double y, double z, double wx, double wy, double wz, double a, int color) {
             if (pa >= 0 && (pa > 0 || a > 0)) {
-                vertex(px - pwx, py - pwy, pz - pwz, 0);
-                vertex(px, py, pz, pa);
-                vertex(x, y, z, a);
-                vertex(x - wx, y - wy, z - wz, 0);
-                vertex(px, py, pz, pa);
-                vertex(px + pwx, py + pwy, pz + pwz, 0);
-                vertex(x + wx, y + wy, z + wz, 0);
-                vertex(x, y, z, a);
+                vertex(px - pwx, py - pwy, pz - pwz, 0, previousColor);
+                vertex(px, py, pz, pa, previousColor);
+                vertex(x, y, z, a, color);
+                vertex(x - wx, y - wy, z - wz, 0, color);
+                vertex(px, py, pz, pa, previousColor);
+                vertex(px + pwx, py + pwy, pz + pwz, 0, previousColor);
+                vertex(x + wx, y + wy, z + wz, 0, color);
+                vertex(x, y, z, a, color);
             }
+            previousColor = color;
             px = x; py = y; pz = z; pa = a;
             pwx = wx; pwy = wy; pwz = wz;
         }
 
-        void vertex(double x, double y, double z, double alpha) {
+        void vertex(double x, double y, double z, double alpha, int rgb) {
             out.addVertex(pose, (float)x, (float)y, (float)z).setColor(((int)(alpha * 148) << 24) | rgb);
         }
     }

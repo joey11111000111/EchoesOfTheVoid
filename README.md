@@ -5,7 +5,7 @@ A 0.2.10-dev változatban az Eternal Current köti össze a sárkányszigetet a 
 
 ## Eternal Current · a sárkánysziget körül
 
-A [Play-Eternal.bat](Play-Eternal.bat) külön próbájában már megvolt az első győzelem. A fénycsík mentén sétálj le a peremről, nyiss szárnyat és nézz vízszintesen. Ha a körön maradnál, folyamatosan kanyarodj jobbra. Kifelé a balra leváló aranyszálak ívét kövesd. A visszaúthoz a szomszédos, ellenkező irányú ágat keresd. A platformra az `/execute in minecraft:the_end run tp @s 150.5 106 0.5 0 0` paranccsal térhetsz vissza.
+A [Play-Eternal.bat](Play-Eternal.bat) külön próbájában már megvolt az első győzelem. A fénycsík mentén sétálj le a peremről, nyiss szárnyat és nézz vízszintesen. Ha a körön maradnál, folyamatosan kanyarodj jobbra. Kifelé a balra leváló ibolyás szálak ívét kövesd. A visszaúthoz a szomszédos, ellenkező irányú ágat keresd. A platformra az `/execute in minecraft:the_end run tp @s 150.5 106 0.5 0 0` paranccsal térhetsz vissza.
 
 Normál játékban az első sárkánygyőzelem után alakul ki a hálózat. A későbbi újraidézéskor is megmarad. A kör sugara 150 blokk, a sodrás 36 blokk széles. A kör és az ágak középvonala Y=100 magasságban fut. Az öt útvonalpár külső végei nagyjából 1100 blokkra vannak a középponttól, egymástól páronként 156 blokkra. Nem minden végpont alatt van szárazföld. Az 1024 blokk sugarú belső térben nincsenek véletlenszerű termikek és streamek. Saját Wind Spire-t itt is építhetsz.
 
@@ -13,7 +13,7 @@ Normál játékban az első sárkánygyőzelem után alakul ki a hálózat. A k�
 
 A Wind Spire ennek az ősi emelésnek a működését utánozza. A Heart of the Void csak nyitott hazatérő kapunál működik, amíg a sárkány halott. Az újraidézés kezdetén elcsendesedik, a kör és az ágak megmaradnak. A tojást nyugodtan elviheted.
 
-A kapu mellett ugorj fel, a csúcsponton nyisd ki az elytrát, és körözz a 20 blokk sugarú, 100 blokk magas emelésben. Az Echo Lens láthatóvá teszi az ibolyaszínű spirált. A felfelé futó fényhullám közben is egyenletesen emelkedhetsz.
+A kapu mellett ugorj fel, a csúcsponton nyisd ki az elytrát, és körözz a 20 blokk sugarú, 100 blokk magas emelésben. Az Echo Lens láthatóvá teszi a mélylilából levendulán át türkizbe váltó spirált. A felfelé futó fényhullám közben is egyenletesen emelkedhetsz.
 
 ## Wind Spire · saját feláramlás
 
@@ -58,7 +58,7 @@ Dupla kattintás a [Play-Currents.bat](Play-Currents.bat) fájlon. A konzol mara
 | Barack és korall → rózsaszín és málnavörös → bordó | Időszakos stream, 400–1200 blokk |
 | Arany, borostyán és réz | A külső szigetek állandó streamje, 600–1800 blokk |
 | Türkiz és világoslila, néhány mentazöld és lime szállal | Az Eternal Current köre a sárkánysziget körül |
-| Halvány arany, pezsgőszín és rózsaarany, kevés borostyánnal | A körhöz csatlakozó ágak mindkét irányban. A fények mozgása mutatja az irányt. |
+| Ibolya és levendula, néhány kékes és türkiz szállal | A körhöz csatlakozó ágak mindkét irányban. A fények mozgása mutatja az irányt. |
 | Szabályos spirál | Wind Spire az Endben ametiszt–magenta, az Overworldben égkék–zafír, a Netherben vörös–narancs |
 
 Az elhaló termikeken és streameken sötét hullámok futnak végig. Ha már van mentésed, a korábbi helyeden folytatod a játékot. A régi platform az új szélcsendes sávban áll. Innen az első győzelem előtt vigyél rakétát, vagy használd az Eternal Current külön próbáját.
