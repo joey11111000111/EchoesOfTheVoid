@@ -1,7 +1,17 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.2.1-dev változatban együtt használható a széljáró csizma és az elytra. A Suttogó kertek a külső Endben generálódnak.
+A 0.2.5-dev változatban az End nagy légáramlataival rakéta nélkül is repülhetsz.
+
+## Void Currents · repülési próba Windows alatt
+
+Dupla kattintás a [Play-Currents.bat](Play-Currents.bat) fájlon. A konzol maradjon nyitva. A külön világod a `run-currents/saves/VoidCurrents/` könyvtárban marad. Első alkalommal a felszerelés már rajtad van.
+
+1. Nézz vízszintesen a világító sáv mentén, sétálj le a peremről, majd zuhanás közben nyomj egy Space-t. A Shift + Space a csizmáé maradt.
+2. Siklás közben célozd meg a türkiz és lila szalagok közepét. Egyenesen átrepülve eléred a következő áramlatot. A Shiftet nyomva tartva kikapcsolhatod az emelést.
+3. Az Echo Lens csak láthatóvá teszi a szelet. A sisak helyére kerül. A recept felső sora három Sky Silk, az alatta lévő üveg, endergyöngy, üveg.
+
+A békés túlélőpróbában a zuhanási sebzés ki van kapcsolva, halálkor a tárgyak megmaradnak. A void továbbra is halálos. Az indulóhelyre az `/execute in minecraft:the_end run tp @s 576.5 106 493.5 180 0` paranccsal térhetsz vissza. A kert külön mentésben folytatható.
 
 ## Első játékpróba Windows alatt
 
@@ -30,6 +40,7 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\dev.ps1 vivecraft` | Ugyanez a helyi Vivecraft-profil modjaival, headset nélkül |
 | `.\dev.ps1 play` | Külön fejlesztői kliens kézi játékpróbához a `run/` könyvtárban |
 | `.\Play-Gardens.bat` | Az elkülönített, tartós első játékpróba, alap Fabric API-val |
+| `.\Play-Currents.bat` | Külön repülési próba, hiányzó világ esetén automatikus előkészítés a `-PclientTests -Pcurrents prepareCurrents` kapcsolókkal |
 
 Más rendszeren Java 25-tel a fordítás `./gradlew build`, a grafikus próba `./gradlew -PclientTests runClientGameTest`.
 A profilpróbához a `-PprofileMods=/útvonal/mods` kapcsolóval adható meg egy megbízható modkészlet.

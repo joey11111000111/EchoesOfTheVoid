@@ -50,7 +50,7 @@ export function block(name, style='cube_all', drop=name) {
 }
 export function recipe(name,key,pattern,material,count=1) {
     const id='echoes_of_the_void:'+name
-    json(data+'recipe/'+name,{type:'minecraft:crafting_shaped',category:name==='drift_boots'?'equipment':'building',
+    json(data+'recipe/'+name,{type:'minecraft:crafting_shaped',category:['drift_boots','echo_lens'].includes(name)?'equipment':'building',
         key,pattern,result:{id,count}})
     json(data+'advancement/recipes/'+name,{parent:'minecraft:recipes/root',
         criteria:{gather:{trigger:'minecraft:inventory_changed',conditions:{items:[{items:material}]}},

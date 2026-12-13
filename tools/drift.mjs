@@ -5,6 +5,34 @@ function icon(name,rows) {
     sprite('item/'+name, (_,fill)=>fill((x,y)=>ink[rows[y]?.[x]]))
     item(name)
 }
+icon('echo_lens',[
+'                ',
+'                ',
+'                ',
+'   0000000000   ',
+'  033444444330  ',
+' 02111111111120 ',
+'0122555115552210',
+'0268776556877620',
+'0157675005767510',
+' 015650  056510 ',
+'  0110    0110  ',
+'                ',
+'                ',
+'                ',
+'                ',
+'                '])
+sprite('entity/equipment/humanoid/echo_lens',dot=>{
+    for(let x=0;x<32;x++) {
+        dot(x,11,ink[2])
+        dot(x,12,ink[1])
+    }
+    for(const x of [8,12]) for(let y=0;y<3;y++) for(let i=0;i<4;i++)
+        dot(x+i,11+y,ink[[[1,5,5,1],[5,8,7,5],[1,6,5,1]][y][i]])
+},64,64)
+json(assets+'equipment/echo_lens',{layers:{humanoid:[{texture:'echoes_of_the_void:echo_lens'}]}})
+recipe('echo_lens',{S:'echoes_of_the_void:sky_silk',G:'minecraft:glass',P:'minecraft:ender_pearl'},
+    ['SSS','GPG'],'echoes_of_the_void:sky_silk')
 icon('drift_boots', [
 '                ',
 '                ',

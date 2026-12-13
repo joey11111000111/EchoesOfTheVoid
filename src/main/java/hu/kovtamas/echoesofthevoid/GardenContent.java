@@ -41,6 +41,10 @@ final class GardenContent {
             FabricBlockEntityTypeBuilder.create(WindBloom.Current::new, WELL).build());
 
     static final Item FILAMENT = item("sky_silk", Item::new, new Item.Properties());
+    static final Item LENS = item("echo_lens", Item::new, new Item.Properties().stacksTo(1)
+            .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD)
+                    .setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, id("echo_lens")))
+                    .setDamageOnHurt(false).build()));
     static final Item BOOTS = item("drift_boots", Item::new, new Item.Properties().stacksTo(1)
             .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.FEET)
                     .setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, id("drift")))
@@ -82,6 +86,7 @@ final class GardenContent {
                 Identifier.withDefaultNamespace("tools_and_utilities"))).register(out -> {
             out.accept(FILAMENT);
             out.accept(BOOTS);
+            out.accept(LENS);
         });
     }
 

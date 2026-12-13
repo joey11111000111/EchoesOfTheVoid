@@ -55,3 +55,11 @@ Tamás a biomoktól független, kockázatos, rakéta nélküli utazást szeretn�
 Javasolt első próba egy szigetektől szigetekig vezető út, amely oda-vissza teljesíthető egyenes átrepülésekkel. A fizikai emeléshez elég legyen a nyitott szárny. A lencse távolról a feláramlás alakját és irányát tegye láthatóvá. A széleken gyenge, belül határozott, fokozatos emelés őrizze meg a vízszintes lendületet. A kamera és a látómező maradjon a játékos irányítása alatt. Gyors körözés nélkül is nyerjünk elég magasságot a következő áramlatig.
 
 Az első teszten mérjük meg, mennyi magasságot veszítünk két áramlat között, és mennyit nyerünk középen, illetve szélen átrepülve. Az elvétett megközelítés után legyen választás visszafordulás, alacsonyabb útvonal és tartalék rakéta között. A void maradjon veszélyes. A méretek és gyakoriság még nincsenek eldöntve.
+
+### Második visszajelzés és Void Currents · 2026. december 13.
+
+> Működik a shift+jump -os megoldás. Azon még gondolkozok, hogy érdemes lehet fordítva bekötni, hogy az elytra legyen shift+jumpra kötve, mert azt ritkán kell nyitni, és repülésenként csak egyszer, míg a dupla ugrás sokkal gyakoribb.
+
+Az első hosszú repüléshez megtartottuk a már kipróbált kiosztást, hogy a megszokott szárnynyitással lehessen megítélni az emelést. A fordított változatot később építkezés és váratlan zuhanás közben is érdemes összehasonlítani vele.
+
+A külön rajthely a belső és a külső szigetek közötti üres térben van. Így ugyanaz az út többször kipróbálható terepakadályok nélkül. Az első kérdés, hogy a játékos már az egyik áramlatban észreveszi-e a következőt, és marad-e izgalom az útvonal megválasztásában.

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "echoes_of_the_void:sky_silk",
+    "G": "minecraft:glass",
+    "P": "minecraft:ender_pearl"
+  },
+  "pattern": [
+    "SSS",
+    "GPG"
+  ],
+  "result": {
+    "id": "echoes_of_the_void:echo_lens",
+    "count": 1
+  }
+}

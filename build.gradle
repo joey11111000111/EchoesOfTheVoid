@@ -2,6 +2,9 @@ plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
+def currents = providers.gradleProperty('currents').isPresent()
+def previewDir = currents ? 'run-currents' : 'run-gardens'
+def previewName = currents ? 'VoidCurrents' : 'WhisperingGardens'
 version = project.mod_version
 group = 'hu.kovtamas.echoesofthevoid'
 
@@ -9,8 +12,8 @@ loom {
     splitEnvironmentSourceSets()
     if (providers.gradleProperty('gardenPreview').isPresent()) {
         runs.client {
-            runDir 'run-gardens'
-            programArgs '--quickPlaySingleplayer', 'WhisperingGardens', '--username', 'Player0',
+            runDir previewDir
+            programArgs '--quickPlaySingleplayer', previewName, '--username', 'Player0',
                     '--width', '1280', '--height', '720'
         }
     }
@@ -59,17 +62,21 @@ if (providers.gradleProperty('clientTests').isPresent()) {
         }
     }
 
+    tasks.named('runClientGameTest') {
+        systemProperty 'echoes.currentTrial', currents.toString()
+    }
+
     // The test closes and reopens this world before it can become a playable save.
     // The persistent copy lives outside build/ and is never synchronized back.
-    tasks.register('prepareGardens', Copy) {
+    tasks.register(currents ? 'prepareCurrents' : 'prepareGardens', Copy) {
         dependsOn 'runClientGameTest'
-        def destination = file('run-gardens/saves/WhisperingGardens')
+        def destination = file("${previewDir}/saves/${previewName}")
         onlyIf { !destination.exists() }
-        from(layout.buildDirectory.dir('run/clientGameTest/saves/Whispering Gardens'))
+        from(layout.buildDirectory.dir('run/clientGameTest/saves/' + (currents ? 'Void Currents' : 'Whispering Gardens')))
         exclude 'session.lock'
         into destination
         doLast {
-            def options = file('run-gardens/options.txt')
+            def options = file("${previewDir}/options.txt")
             if (!options.exists()) {
                 options.text = 'version:4790\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:16\nsoundCategory_music:0.38\n'
             }

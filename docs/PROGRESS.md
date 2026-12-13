@@ -2,13 +2,21 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
+A **0.2.5-dev** első Void Currents próbája a [Play-Currents.bat](../Play-Currents.bat) fájllal indul. Saját, tartós mentés a `run-currents/saves/VoidCurrents` alatt. A kertet változatlanul hagytuk. Az előkészítés és a kézi játék lépései a [README-ben](../README.md) vannak.
+
+Az Endben a központi térségen kívül 192 blokkonként kissé eltolt, 50–57 blokk sugarú áramlatok vannak Y=12 és 177 között. A helyük egyelőre minden világban azonos, így mentésmódosítás és távoli chunkok lekérése nélkül kipróbálható a mozgás. Sziget fölött is előfordulhatnak. Az emelés csak siklás közben működik, guggolással elengedhető. A vízszintes rásegítés a meglévő lendületet követi, hogy egyenes átrepüléssel is tovább lehessen jutni. Az Echo Lens önálló fejfelszerelésként mutatja a szalagokat. Így külön vizsgálható a tájékozódás és a repülés. A kopás változatlan. Az emelés a helyi kliensen fut, többjátékos használatra még nincs hitelesítve.
+
+**Ellenőrzés.** A `-PclientTests -Pcurrents prepareCurrents` próba valódi klienssel, túlélő módban, a peremről lesétálva, egyszeri szárnynyitással, vízszintes kamerával teljesült. A három áramlaton át 549 blokk alatt Y=106-ról Y=139-re jutottunk. A két köztes szakaszon kb. 8 és 6 blokkot vesztettünk. A távoli szalagokat induláskor és siklás közben képen is ellenőriztük. A világ újranyílt a felszereléssel, az indító a rajthelyre vitt.
+
+**Következő lépés.** Tamás próbája után döntsünk a sűrűségről, az emelésről és a láthatóságról. Külön mérendő a szélét súroló út, az elvétett megközelítés, a visszaút és a headsetes élmény. A szélvirágban körözve tapasztalt megtorpanás még nyitott kérdés. A Windborne és a gombok felcserélése továbbra is ötlet.
+
+## Előző játékpróba · 0.2.1-dev
+
 A [játékpróba](PLAYTESTS.md) alapján a 0.2.1-dev változatban a használható elytra mellett a guggolás és ugrás együtt a csizmáé. A sima ugrás a szárnyat nyitja, így nem kell időzítéssel vagy felszereléscserével választani. A kliens a szárnynyitás hívásánál foglalja le a kombinációt, a légi lépést a szerver engedélyezi. A kliensoldali mixin célpontját verzióváltáskor ellenőrizni kell.
 
 A szélvirág térbeli, monó szélhangja a nyitott légoszlophoz kötődik, a blokkok hangerőszabályzója kezeli. Egyszerre egy oszlop szólhat, hogy a közeliek ne erősítsék fel egymást. A biom háttere változatlan. Új próbamásolatban munkapad és két bőr is jár. A meglévő mentés változatlan, ugyanazzal az indítóval folytatható.
 
 Az elkülönített Fabric-próba, az asztali és a Vivecraft-modkészlet tesztje is sikeres a két felszereléssel, az elhasznált lépés ismétlésével, ugyanazon ugrásból szárnynyitással és a helyi hang ellenőrzésével. A hangerő érzete és a headsetes vezérlés még nincs kipróbálva.
-
-**Következő lépés** a kombinált vezérlés és a helyi hang játékosi visszajelzése, majd a [hosszú repülés koncepciójának](PLAYTESTS.md) egyeztetése. A void fölötti áramlat, az Echo Lens és a Windborne továbbra is vitaindító. A helyi emelőben körözve tapasztalt megtorpanás megmaradt. Vizsgáljuk meg a biztonságos kilépést a játékos irányításának átvétele nélkül.
 
 ## Ütemezés
 
