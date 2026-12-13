@@ -1,5 +1,11 @@
 # Fejlesztési állapot
 
+## Legfrissebb állapot · 2026. december 13.
+
+Az első játékpróba folyamatban van. Megérkeztek [Tamás első benyomásai és a nyitott ötletek](PLAYTESTS.md). A korábbi átadási jegyzetben feltett kérdések egy részére már válaszolt. A következő körben a csizma és a szárny együttes vezérlését érdemes először tisztázni. A kert sűrűségéről még nincs döntés.
+
+Ellenőrizve a 0.2.0-dev receptjei, a szélhang forrása, a légi lépés és a telepített Java 26.1.2 siklási kopása. Most csak a dokumentáció frissült. A futó próba és a mentés változatlan. Az új javaslatok még nincsenek beépítve.
+
 ## Ütemezés
 
 1. **Technikai alapok.** Elkülönített fejlesztői környezet, fordítás és klienspróba.
