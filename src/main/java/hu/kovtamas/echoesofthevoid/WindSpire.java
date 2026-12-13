@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class WindSpire {
-    // Built spires follow loaded cores, the exit fountain stays active for the life of the level.
+    // Built spires follow loaded cores. The Heart follows the open exit portal.
     private static final ThreadLocal<Map<Level, Map<BlockPos, Column>>> ACTIVE =
             ThreadLocal.withInitial(WeakHashMap::new);
 
@@ -33,9 +33,14 @@ public final class WindSpire {
 
     static void activatePortal(Level level, BlockPos pos, long start) {
         if (level.dimension() != Level.END) return;
-        // Tier zero has no heart. The fountain pillar and egg are inside the column.
+        // Tier zero has no built core. The fountain pillar and egg are inside the column.
         var map = ACTIVE.get().computeIfAbsent(level, key -> new HashMap<>());
-        map.computeIfAbsent(pos, center -> new Column(center, 0, 100, 28, 1, start));
+        map.computeIfAbsent(pos, center -> new Column(center, 0, 100, 20, 1, start));
+    }
+
+    static void removePortal(Level level, BlockPos pos) {
+        var map = ACTIVE.get().get(level);
+        if (map != null) map.computeIfPresent(pos, (key, column) -> column.hasCore() ? column : null);
     }
 
     static void remove(Level level, BlockPos pos) {

@@ -39,7 +39,7 @@ final class SpireRenderer {
                 wave.column = column;
                 wave.history |= 1;
             }
-            WAVES.values().removeIf(w -> w.history == 0);
+            WAVES.values().removeIf(w -> w.history == 0 || (!w.column.hasCore() && (w.history & 1) == 0));
         });
     }
 
@@ -47,6 +47,9 @@ final class SpireRenderer {
         return current == level ? WAVES.values() : java.util.List.of();
     }
     private static final int[] END = {0xbc76ff, 0xff4ccf};
+    private static final int[] HEART = {
+            0x8446d3, 0xc3a3f6, 0x995dea, 0x7941bf, 0xc078bd, 0xa977ed, 0x8c50db
+    };
     private static final int[] SKY = {0x68ecff, 0x426bff};
     private static final int[] EMBER = {0xff4326, 0xffa42c};
 
@@ -57,9 +60,13 @@ final class SpireRenderer {
         double cy = c.pos().getY() + 1 - camera.y;
         double distance = Math.hypot(cx, cz);
         if (distance > 360) return;
+        if (!c.hasCore()) {
+            if (lens) drawHeart(out, pose, wave, cx, cy, cz, ticks, WindField.smooth((360-distance)/90));
+            return;
+        }
         int[] palette = level.dimension() == Level.END ? END : level.dimension() == Level.NETHER ? EMBER : SKY;
         // The crystal is part of the block. The lens reveals only the wind.
-        if (c.hasCore() && (wave.history & 1) != 0 && distance < 64 && Math.abs(cy) < 64) {
+        if ((wave.history & 1) != 0 && distance < 64 && Math.abs(cy) < 64) {
             crystal(out, pose, cx, cy, cz, ticks, palette);
             if (ticks - c.activated() < 45) flash(out, pose, cx, cy, cz, ticks - c.activated(), c.tier()+1, palette[0]);
         }
@@ -80,6 +87,37 @@ final class SpireRenderer {
                 double w = (0.6 + c.radius()*0.039) * (0.75 + 0.25*pulse) / Math.max(1, d);
                 double a = alpha * pulse * WindField.smooth(h/0.11) * WindField.smooth((1-h)/0.16);
                 a *= WindField.smooth(Math.sqrt(d*d+y*y)/9) * wave.opacity(h);
+                strip.point(x, y, z, -z*w, 0, x*w, a);
+            }
+        }
+    }
+
+    private static void drawHeart(VertexConsumer out, PoseStack.Pose pose, Wave wave, double cx, double cy,
+                                  double cz, long ticks, double alpha) {
+        var c = wave.column;
+        // A single crest travels from the fountain to the crown every ten seconds.
+        double crest = Math.floorMod(ticks - c.activated(), 200L) / 88.0 - 0.16;
+        double breath = 1 + 0.045 * Math.sin(ticks * 0.023);
+        for (int k = 0; k < HEART.length; k++) {
+            var strip = new CurrentRibbons.Strip(out, pose, HEART[k]);
+            double phase = k * 2 * Math.PI / HEART.length;
+            double time = ticks * (0.054 + 0.009 * Math.cos(phase));
+            double turn = phase - ticks * 0.010 + 0.24 * Math.sin(time * 0.37 + phase);
+            double spread = 0.68 + 0.11 * Math.cos(phase * 3);
+            for (int n = 0; n <= 64; n++) {
+                double h = n / 64.0;
+                double beat = WindField.smooth(1 - Math.abs(h - crest) / 0.15);
+                double ripple = Math.sin(10*h - time + phase);
+                double theta = turn + h*(5.6 + 0.85*Math.sin(phase)) + 0.21*ripple;
+                double flare = 0.38 + 0.62*WindField.smooth(h/0.32) + 0.12*WindField.smooth((h-0.7)/0.3);
+                double radius = c.radius()*flare*breath*(spread + 0.065*ripple + 0.075*beat);
+                double x = cx + radius*Math.cos(theta), z = cz + radius*Math.sin(theta);
+                double y = cy + h*c.height();
+                double d = Math.hypot(x, z);
+                double w = (0.78 + 0.16*ripple + 0.30*beat) / Math.max(1, d);
+                double a = alpha * (0.48 + 0.17*ripple + 0.35*beat) * wave.opacity(h);
+                a *= WindField.smooth(h/0.07) * WindField.smooth((1-h)/0.24);
+                a *= WindField.smooth(Math.sqrt(d*d+y*y)/9);
                 strip.point(x, y, z, -z*w, 0, x*w, a);
             }
         }

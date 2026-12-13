@@ -13,7 +13,10 @@ public final class VoidCurrents {
     public static long age(long ticks) { return ticks - wind.start(); }
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(DragonWind.TYPE, (packet, context) -> wind = packet);
+        ClientPlayNetworking.registerGlobalReceiver(DragonWind.TYPE, (packet, context) -> {
+            wind.portal().ifPresent(pos -> WindSpire.removePortal(context.player().level(), pos));
+            wind = packet;
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> wind = DragonWind.LOCKED);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Returning from another dimension creates a new client level, even on the same connection.

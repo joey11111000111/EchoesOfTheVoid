@@ -2,6 +2,14 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
+**0.2.10-dev · Heart of the Void.** Tamásnak bevált a 100 blokkos magasság. A túl széles, szabályos spirál helyén 20 blokk sugarú ősi emelés van, amelyet az épített Wind Spire utánoz. Az A paletta hét szála mély ametiszt, ibolya, levendula és visszafogott magenta. A kapunál összefutnak, feljebb eltérő íveken nyílnak szét. A tíz másodpercenként felfutó fényimpulzus és a lassú tágulás csak a látványt módosítja.
+
+**Működés.** Az első győzelem továbbra is végleg megnyitja az Eternal Current körét és ágait. A Heart külön követi a sárkány halálát, az újraidézést és a kapu aktív blokkjait. A szerver a kapu betöltése nélkül az utolsó ismert állapotot őrzi. Újraidézéskor azonnal leáll az emelés és eltűnik a spirál. Nyitott kapuval a sárkány halála után újra megjelenik. A tojás és az épített oszlopok ettől függetlenek.
+
+**Ellenőrzés és következő lépés.** A helyi Minecraft-osztályokban ellenőriztük a dragonKilled és respawnStage mezőket. Tamás kérésére fordítás és teszt nem futott. A következő próbán érdemes megnézni a színeket a körről, a fordulót a keskenyebb spirálban, majd külön tesztvilágban az újraidézést, annak megszakítását és az ismételt győzelmet.
+
+### A kapu első változata
+
 **0.2.10-dev · Emelés a hazatérő kapunál.** Tamásnak tetszett a keskenyebb kör, ezért maradt a 150 blokkos pályasugár. A kapunál az első sárkánygyőzelem után állandó emelés indul. A közepes Wind Spire méretét választottuk, hogy legyen hely körözni és elég magasság a gyűrű eléréséhez. Az oszlop sugara 28 blokk, magassága 100. Az End spirálját és az épített oszlop játékhatásait használja, kristály és építmény nélkül. A kapu oszlopa és a tojás nem zárja le a szelet. A játékos feletti akadály továbbra is leállítja a rásegítést.
 
 **Ellenőrzés és következő lépés.** A szerver az EnderDragonFight.exitPortalLocation mezőből olvassa a kapu helyét, így az emelés a tojás elvitele és az újraidézés után is megmarad. A dragon_wind üzenet a kapu helyét is átadja, a kliens és a szerver azonos változatot igényel. A mezőt a helyi Minecraft-verzióban ellenőriztük. Az EternalTrial új ellenőrzései a győzelem előtti és utáni állapotot, a szerveroldali emelést és a mentés újranyitását fedik le. Tamás kérésére fordítás és teszt nem futott. A következő próbán a kapu mellől indulást és a kör elérését érdemes kipróbálni.

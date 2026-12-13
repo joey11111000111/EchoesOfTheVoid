@@ -1,6 +1,7 @@
 package hu.kovtamas.echoesofthevoid;
 
 import hu.kovtamas.echoesofthevoid.mixin.DragonFightAccessor;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -13,6 +14,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 
 /** Both the victory and the exit fountain's position belong to the vanilla dragon fight. */
 record DragonWind(long start, Optional<BlockPos> portal) implements CustomPacketPayload {
@@ -26,6 +28,23 @@ record DragonWind(long start, Optional<BlockPos> portal) implements CustomPacket
         return end.getGameTime() - states.getOrDefault(end, LOCKED).start;
     }
 
+    private BlockPos openPortal(ServerLevel level, DragonFightAccessor fight) {
+        if (!fight.echoesOfTheVoid$dragonKilled() || fight.echoesOfTheVoid$respawnStage() != null) return null;
+        var center = fight.echoesOfTheVoid$exitPortalLocation();
+        if (center == null) return null;
+        if (!level.isLoaded(center)) return portal.orElse(null);
+        // The middle is bedrock. Look for an actual portal tile without loading the arena.
+        boolean incomplete = false;
+        var tile = center.mutable();
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            if (x*x + z*z > 5 || (x == 0 && z == 0)) continue;
+            tile.setWithOffset(center, x, 0, z);
+            if (!level.isLoaded(tile)) incomplete = true;
+            else if (level.getBlockState(tile).is(Blocks.END_PORTAL)) return center;
+        }
+        return incomplete ? portal.orElse(null) : null;
+    }
+
     static void register() {
         PayloadTypeRegistry.clientboundPlay().register(TYPE,
                 StreamCodec.composite(ByteBufCodecs.LONG, DragonWind::start,
@@ -35,14 +54,15 @@ record DragonWind(long start, Optional<BlockPos> portal) implements CustomPacket
             if (level.dimension() != Level.END) return;
             var fight = level.getDragonFight();
             var wind = states.getOrDefault(level, LOCKED);
-            if (wind.portal.isEmpty() && fight != null && fight.hasPreviouslyKilledDragon()) {
-                // Older saves may resolve the fountain after the first tick. Don't restart the ring.
-                var pos = ((DragonFightAccessor) fight).echoesOfTheVoid$exitPortalLocation();
-                if (wind == LOCKED || pos != null) {
-                    long start = wind == LOCKED ? level.getGameTime() - (states.containsKey(level) ? 0 : 400) : wind.start;
-                    wind = new DragonWind(start, Optional.ofNullable(pos));
-                    if (pos != null) WindSpire.activatePortal(level, pos, start);
-                }
+            // Victory unlocks the ring permanently. Only the Heart follows the current fight.
+            if (wind == LOCKED && fight != null && fight.hasPreviouslyKilledDragon()) {
+                wind = new DragonWind(level.getGameTime() - (states.containsKey(level) ? 0 : 400), Optional.empty());
+            }
+            var pos = wind == LOCKED || fight == null ? null : wind.openPortal(level, (DragonFightAccessor) fight);
+            if (!Objects.equals(pos, wind.portal.orElse(null))) {
+                wind.portal.ifPresent(old -> WindSpire.removePortal(level, old));
+                wind = new DragonWind(wind.start, Optional.ofNullable(pos));
+                if (pos != null) WindSpire.activatePortal(level, pos, wind.start);
             }
             states.put(level, wind);
             for (var player : level.players()) {
