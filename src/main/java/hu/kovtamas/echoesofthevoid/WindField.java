@@ -7,7 +7,7 @@ public final class WindField {
     public static final int SPACING = 368;
     public static final int INNER_GAP = 1024;
     public static final int FLOOR = 12, CEILING = 235;
-    private static final int OFFSET_X = -160, OFFSET_Z = -48;
+    static final int OFFSET_X = -160, OFFSET_Z = -48;
     private static final double TAU = 2 * Math.PI;
 
     public static int cellX(double x) { return (int)Math.round((x - OFFSET_X) / SPACING); }
@@ -70,6 +70,14 @@ public final class WindField {
         Stream atHeight(double px, double py, double pz) {
             return new Stream(px, py, pz, dx, dz, length, bend, radius, speed, life);
         }
+        // The temporary paths below and above the mountains are broad but shallow.
+        // Keep both the physical core and the coloured strands out of the rock.
+        public double verticalRadius() {
+            if (life.permanent()) return radius;
+            if (y < 28) return 26-y;
+            if (y > 211) return y-213;
+            return radius;
+        }
         public double along(double px, double pz) { return (px - x)*dx + (pz - z)*dz; }
         public double across(double px, double pz) { return (pz - z)*dx - (px - x)*dz; }
         // Extend the permanent routes without moving their previously flown bends.
@@ -88,7 +96,7 @@ public final class WindField {
         public double strength(double px, double py, double pz, double vx, double vz) {
             double s = along(px, pz);
             if (s <= 0 || s >= length) return 0;
-            double distance = Math.hypot(across(px, pz) - offset(s), py - y) / radius;
+            double distance = Math.hypot((across(px, pz) - offset(s))/radius, (py - y)/verticalRadius());
             if (distance >= 1) return 0;
             double projection = (vx*dx + vz*dz + slope(s)*(vz*dx - vx*dz))
                     / (Math.max(0.15, Math.hypot(vx, vz)) * Math.hypot(1, slope(s)));

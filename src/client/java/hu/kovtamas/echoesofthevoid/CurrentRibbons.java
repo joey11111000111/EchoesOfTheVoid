@@ -166,13 +166,14 @@ final class CurrentRibbons {
         for (int k = 0; k < 9; k++) {
             var strip = new Strip(out, pose, color(s.life(), k, true));
             double phase = k * 2.39996;
-            double radius = s.radius() * (0.46 + 0.14*(k % 4));
+            double fraction = 0.46 + 0.14*(k % 4);
+            double radius = s.radius() * fraction;
             for (int n = start; n <= end; n++) {
                 double d = Math.min(n*6, s.length());
                 double twist = phase + 0.009*d + 0.10*Math.sin(0.041*d - time*0.45 + phase);
                 double side = radius*Math.cos(twist);
                 double x = s.xAt(d) - camera.x - s.dz()*side;
-                double y = s.y() - camera.y + radius*Math.sin(twist);
+                double y = s.y() - camera.y + s.verticalRadius()*fraction*Math.sin(twist);
                 double z = s.zAt(d) - camera.z + s.dx()*side;
                 double distance = Math.sqrt(x*x + y*y + z*z);
                 double fade = smooth((range - distance)/95) * smooth(distance/55);

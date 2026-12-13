@@ -54,7 +54,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
         final ArrayList<Island> islands = new ArrayList<>();
         final ArrayList<Spur> spurs = new ArrayList<>();
         final double phase, width, reach, plateau, side, shore;
-        final boolean port;
+        final boolean port, broken, split, highArch;
         final long seed;
 
         Plan(PeakRoutes.Range r, long worldSeed) {
@@ -68,6 +68,9 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
             shore = rand.nextInt(70,84);
             side = (r.salt()&1)==0 ? 1 : -1;
             port = Math.floorMod(r.salt(),3)==0;
+            broken = port && Math.floorMod(r.salt(),5)==0;
+            split = !port && (seed & 4)!=0;
+            highArch = !port && !split && (seed & 8)!=0;
             // Unequally spaced buttresses, sometimes split into a second row.
             for (double u=-width+22; u<width; u+=rand.nextDouble(26,53)) {
                 double v = rand.nextDouble(-33,34);
@@ -128,6 +131,8 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
             // Deep asymmetric cuts on opposite shoulders of the main ridge.
             edge-=.48*exp(-sq((a+43)/21))*WindField.smooth((v-8)/42)
                     +.37*exp(-sq((a-57)/16))*WindField.smooth((-v-10)/44);
+            // Some lanes cross a steep open strait. Others pass below a high saddle.
+            if (split) edge-=1.4*exp(-sq((stream+8*mid)/38));
             boolean main=edge>0;
             if (main) {
                 double thickness = 12+edge*36;
@@ -137,11 +142,14 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                 }
                 // A narrow saddle under the aperture, buttressed at both ends.
                 double keel=1-ellipse(a,v+mid*5+9*sin(a*.047),106,37);
-                if (keel>0) thickness=max(thickness, (plateau-63)*min(1,sqrt(keel)*1.16));
+                if (!highArch && !split && keel>0)
+                    thickness=max(thickness, (plateau-63)*min(1,sqrt(keel)*1.16));
                 if (port) thickness=max(thickness,(plateau-36)*max(0,1-
                         .69*hypot((u-94+mid*5)/58,(v+25)/82)));
                 double ribs=sin(a*.43+b*.18)+.6*sin(a*.8-b*.38);
                 top=plateau+grit*.52+5*sin(u*.029+phase)-8*(1-edge);
+                if(split && u<0) top-=57+13*cos(phase+v*.025);
+                if(highArch) top-=26*WindField.smooth((a+100)/180);
                 bottom=top-max(3,thickness*min(1,sqrt(edge)*1.68)+grit*.64+3*ribs);
             } else for (Island s:islands) {
                 double du=(u-s.u+s.skew*(v-s.v)+grit*.47)/s.width;
@@ -185,7 +193,8 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                 chunk.setBlockState(pos.set(x,y,z),material.defaultBlockState());
             }
             if (main) crystals(chunk,pos,x,z,base,cap,u,v,hall,stream);
-            if (port) port(chunk,pos,x,z,u,v,water);
+            if (port && (abs(stream)>lane.radius()+6 || abs(water-lane.y())>lane.radius()+23))
+                port(chunk,pos,x,z,u,v,water);
         }
 
         void crystals(ChunkAccess c, BlockPos.MutableBlockPos pos, int x, int z, int base, int cap,
@@ -213,22 +222,33 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
 
         void port(ChunkAccess c, BlockPos.MutableBlockPos p, int x, int z, double u, double v, int y) {
             double axis=abs(u-94), t=-v;
+            if (broken && abs(t-104)<13+axis*1.6+hash(x,z)*3) return;
             if(t>=-7 && t<202 && axis<5) {
-                double span=abs(t-109)/58;
-                int depth=(int)(2+18*pow(min(1,span),3)+
+                double span=abs(t-109)/64;
+                int depth=(int)(2+18*pow(min(1,span),3)*WindField.smooth((91-abs(t-109))/25)+
                         9*max(0,1-abs(span-.82)*9)+4*max(0,1-abs(span-.65)*12));
                 for(int k=0;k<depth;k++) {
                     Block mat=k==0 ? (axis>3?STRAND:Blocks.END_STONE_BRICKS) :
                             k==depth-1 || axis>3 && k==1 ? NACRE : Blocks.PURPUR_BLOCK;
                     c.setBlockState(p.set(x,y-k,z),mat.defaultBlockState());
                 }
-                if (axis>=3 && abs(t-109)<62) {
-                    double post=abs(t-12*rint(t/12));
+                if (axis>=3 && abs(t-109)<54) {
+                    double post=abs(t-14*rint(t/14));
                     if (post<.95) {
                         c.setBlockState(p.set(x,y+1,z),Blocks.PURPUR_PILLAR.defaultBlockState());
-                        c.setBlockState(p.set(x,y+2,z),PEARL.defaultBlockState());
+                        c.setBlockState(p.set(x,y+2,z),(sin(t*.19)>0?PEARL:STRAND).defaultBlockState());
                     } else if (sin(t*.19)>-.3) c.setBlockState(p.set(x,y+1,z),Blocks.PURPUR_SLAB.defaultBlockState());
                 } else for(int k=1;k<=5;k++) c.setBlockState(p.set(x,y+k,z),Blocks.AIR.defaultBlockState());
+            }
+            // Vault at the entrance. The dark recess is visible from both landings.
+            if (abs(t-40)<2.4 && axis<12) {
+                for(int h=0;h<19;h++){
+                    double rim=ellipse(axis,max(0,h-4),9,12);
+                    if(rim<1.46) c.setBlockState(p.set(x,y+1+h,z),
+                            (rim<.84?Blocks.AIR:rim<1.12?STRAND:Blocks.PURPUR_BLOCK).defaultBlockState());
+                }
+                if (axis>7 && axis<11) for(int h=0;h<8;h++)
+                    c.setBlockState(p.set(x,y-h,z),(h==7?PEARL:Blocks.PURPUR_PILLAR).defaultBlockState());
             }
             // Mooring arm and a broken second finger, with open ends for takeoff.
             double q=min(abs(t-164),abs(t-178));

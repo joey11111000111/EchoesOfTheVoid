@@ -58,7 +58,8 @@ public final class PeakRoutes {
         var list = new ArrayList<Range>();
         for (int i=a-5;i<=a+5;i++) for (int j=b-5;j<=b+5;j++) {
             var r = candidate(i,j);
-            if (r != null && Math.abs(r.x-(a*368.0-160)) < 610 && Math.abs(r.z-(b*368.0-48)) < 610)
+            if (r != null && Math.abs(r.x-(a*WindField.SPACING+WindField.OFFSET_X)) < 610
+                    && Math.abs(r.z-(b*WindField.SPACING+WindField.OFFSET_Z)) < 610)
                 list.add(r);
         }
         TILES.get()[slot] = new Tile(a,b,list);
