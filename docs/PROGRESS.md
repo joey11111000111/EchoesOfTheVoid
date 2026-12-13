@@ -2,6 +2,12 @@
 
 ## Legfrissebb állapot · 2026. december 14.
 
+**Inverted Peaks · [az elhagyott kikötővidék](INVERTED-PEAKS.md).** Tamásnak tetszett az első látványterv. A szigetfelszínek között is lehet 100–150 blokk eltérés. A régi hidak és kikötők a hegy oldalához kapcsolódnának. Mélyen is fussanak állandó és időszakos streamek, a magas utak és az összesített sűrűség megtartásával. A ritka hajógyár és a kizárólag aktív feláramlásban növő kristályok későbbi lehetőségek.
+
+**Utolsó ellenőrzés, korlát és következő lépés.** A WindField, a VoidCurrents és a WindSpire alapján a vízszintes sodrás önmagában nem visz vissza a magasba. A második kép és a terv még koncepció, kódváltozás és játékpróba nélkül. Az első tereppróbán egy állandó ív köré alakított sziklakapu, egy oldalra bekötött híd és egy alsó leszálló együtt mutathatná meg, mennyire élvezetes a merülés és a hazatérés. Az időszakos sodrás megszűnését külön vizsgáljuk.
+
+### Első koncepció
+
 **Világépítés · [Inverted Peaks](INVERTED-PEAKS.md).** Tamás a repülést egyelőre elég jónak tartja. Elsőként a messziről felismerhető, repülve felfedezhető és otthonnak is vonzó tájat kéri. A régi partvonal és a hozzá készült hangulatkép alkotói javaslat. A Gravitite, a farmolás és a Gravity Well későbbi lehetőségek, hogy a tájat önmagáért is meg lehessen ítélni.
 
 **Utolsó ellenőrzés és korlátok.** A GardenFeature a meglévő felszínt díszíti, a WindField a terep ismerete nélkül számol. A két rendszer kódját és a korábbi repülési próbák eredményeit néztük át. A mod változatlan, új fordítás vagy játékpróba nem volt. A képen szereplő terep még nincs a játékban.
