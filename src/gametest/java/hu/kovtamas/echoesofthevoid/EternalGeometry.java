@@ -11,7 +11,7 @@ public final class EternalGeometry {
 
     public static void verify() {
         var lanes = EternalCurrent.LANES;
-        if (lanes.size() != 11 || !lanes.getFirst().loop()) throw new AssertionError("Missing lanes");
+        if (lanes.size() != 7 || !lanes.getFirst().loop()) throw new AssertionError("Expected ring and three pairs");
         for (var lane : lanes) {
             var start = lane.points().getFirst();
             double bearing = Math.atan2(start.z(), start.x());
@@ -33,6 +33,9 @@ public final class EternalGeometry {
         for (int i = 1; i < lanes.size(); i += 2) {
             var a = lanes.get(i).points().getLast();
             var b = lanes.get(i+1).points().getLast();
+            double axis = Math.atan2(a.z()+b.z(), a.x()+b.x());
+            if (Math.cos(axis - (i-1)*Math.PI/3) < 0.999999)
+                throw new AssertionError("Uneven route spacing");
             if (Math.abs(Math.hypot(a.x()-b.x(), a.z()-b.z()) - 156) > 0.01)
                 throw new AssertionError("Wrong pairing");
         }

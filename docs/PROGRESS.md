@@ -2,6 +2,12 @@
 
 ## Legfrissebb állapot · 2026. december 13.
 
+**0.2.10-dev · Három útvonalpár.** Tamás a szigetre visszanézve túl sűrűnek találta az öt párt. A három pár tengelye 0°, 120° és 240°. Az első pár a helyén maradt. Mindegyikhez külön kiút és visszaút tartozik, a korábbi ívekkel és színekkel.
+
+**Ellenőrzés és következő lépés.** A geometriai ellenőrzés és a repülési próba útvonala az új kiosztást követi. Fordítás és teszt a kérésnek megfelelően nem futott. A következő repüléskor a látképet és a visszaút megtalálhatóságát érdemes megítélni.
+
+### Előző színváltozat
+
 **0.2.10-dev · A központi áramlatok új színei.** Tamás a Heart of the Void B változatát választotta. A mélylila szálak levendulán át a kör türkizébe futnak, így a kapu és a gyűrű színben összekapcsolódik. A kör maradt a fiatal termik színeiben. A hozzá csatlakozó ágakon az idősebb termik ibolyás árnyalatai dominálnak, néhány türkiz szállal. A színek állandók, az elmúlást jelző sötét hullám nélkül.
 
 **Ellenőrzés és következő lépés.** Csak a kliens színezése változott. A módosításokat kódban néztük át, fordítás és játékpróba nélkül. A következő repülésnél a kaputól felfelé haladó színátmenetet és az ágak elkülönülését érdemes megnézni.

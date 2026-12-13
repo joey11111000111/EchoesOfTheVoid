@@ -71,9 +71,11 @@ public final class EternalCurrent {
             ring.add(new Point(RADIUS*Math.cos(a), RADIUS*Math.sin(a), a*RADIUS, a+Math.PI/2));
         }
         lanes.add(new Lane(true, false, List.copyOf(ring)));
-        for (int i = 0; i < 5; i++) {
-            lanes.add(branch(i*TAU/5, false));
-            lanes.add(branch(i*TAU/5, true));
+        int pairs = 3;
+        for (int i = 0; i < pairs; i++) {
+            double axis = i*TAU/pairs;
+            lanes.add(branch(axis, false));
+            lanes.add(branch(axis, true));
         }
         return List.copyOf(lanes);
     }

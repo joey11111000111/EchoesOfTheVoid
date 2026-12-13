@@ -75,7 +75,8 @@ final class EternalTrial {
             context.waitFor(c -> c.player.isFallFlying(), 20);
             var circle = EternalCurrent.LANES.getFirst().points();
             var path = new ArrayList<>(circle);
-            path.addAll(circle.subList(1, 24));
+            // The second pair meets the ring at 120° ± 28° (192 segments per lap).
+            path.addAll(circle.subList(1, 50));
             var outbound = EternalCurrent.LANES.get(3).points();
             path.addAll(outbound.subList(0, outbound.size()-12));
             follow(context, path, "ring and outbound");
@@ -94,7 +95,7 @@ final class EternalTrial {
             context.waitFor(c -> c.player.isFallFlying(), 30);
             path.clear();
             path.addAll(home.subList(0, home.size()-15).reversed());
-            path.addAll(circle.subList(54, 100));
+            path.addAll(circle.subList(79, 125));
             follow(context, path, "inbound and merge");
             checkWings(server);
             context.takeScreenshot("return");
