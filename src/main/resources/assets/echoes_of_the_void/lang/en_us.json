@@ -22,5 +22,8 @@
   "block.echoes_of_the_void.gravitite": "Gravitite",
   "item.echoes_of_the_void.gravitite_shard": "Gravitite Shard",
   "block.echoes_of_the_void.shorebell": "Shorebell",
-  "block.echoes_of_the_void.harbour_light": "Harbour Light"
+  "block.echoes_of_the_void.harbour_light": "Harbour Light",
+  "block.echoes_of_the_void.sky_kelp": "Sky Kelp",
+  "block.echoes_of_the_void.reefstone": "Reefstone",
+  "entity.echoes_of_the_void.echo_whale": "Echo Whale"
 }

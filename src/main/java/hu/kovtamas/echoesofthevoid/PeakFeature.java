@@ -37,6 +37,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
         var pos = new BlockPos.MutableBlockPos();
         for (int x=p.getX(); x<p.getX()+16; x++) for (int z=p.getZ(); z<p.getZ()+16; z++)
             plan.build(chunk,pos,x,z);
+        plan.fringe(chunk,pos,p.getX(),p.getZ());
         return true;
     }
 
@@ -56,6 +57,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
         final double phase, width, reach, plateau, side, shore;
         final boolean port, broken, split, highArch;
         final long seed;
+        final int[] rims = new int[256];
 
         Plan(PeakRoutes.Range r, long worldSeed) {
             range = r;
@@ -84,6 +86,12 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
             islands.add(new Island(94,-192,rand.nextDouble(42,59),46,shore,38,.22,.11,0));
             islands.add(new Island(-78,202,52,36,range.lane().y()<60?32:55,27,-.32,-.24,2));
             islands.add(new Island(43,165,36,26,range.lane().y()+9,47,-.16,.19,1));
+            // Separate silhouettes around a navigable inner sea. Each has its own rock profile.
+            islands.add(new Island(-229,-141,rand.nextDouble(87,110),133,157,127,.51,-.47,4));
+            islands.add(new Island(243,-148,78,rand.nextDouble(131,171),201,161,-.22,.3,5));
+            islands.add(new Island(-215,216,rand.nextDouble(147,175),96,134,106,-.33,.22,6));
+            islands.add(new Island(174,291,132,100,rand.nextDouble(169,197),136,.58,-.16,7));
+            islands.add(new Island(-94,-367,115,69,117,86,-.43,.42,8));
             for (int k=0;k<8;k++) {
                 double angle = (k+rand.nextDouble(-.29,.29))*PI/4;
                 double u = 234*cos(angle), v = 219*sin(angle);
@@ -118,13 +126,17 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
             boolean passage = abs(stream)<lane.radius()+10 && abs(v)<lane.length()/2+12;
             // Erode vanilla ground gradually at the rim, preserving other mods' blocks.
             int ceiling = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG,x,z);
-            int trim = (int)max(0,(d-278+grit)*1.15);
+            int trim = (int)max(0,(d-463+grit)*1.15);
             if (passage && lane.y()<60) trim=0;
             for (int y=ceiling;y>=trim;y--) {
                 pos.set(x,y,z);
                 if (chunk.getBlockState(pos).is(Blocks.END_STONE)) chunk.setBlockState(pos,Blocks.AIR.defaultBlockState());
             }
-            if (d>306) return;
+            if (d>519) return;
+            double room=PeakRoutes.margin(range,x,z,d);
+            if(room<=0) return;
+            boolean massif=false;
+            double arch=0, arcade=0;
             double top=0, bottom=0;
             double a=u+grit, b=v+grit*.65+13*sin(u*.036+phase)+.055*u;
             double edge=1-ellipse(a,b,width,reach);
@@ -156,6 +168,35 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                 double dv=(v-s.v+grit*.41)/s.length;
                 if(abs(du)>1.3 || abs(dv)>1.3) continue;
                 double e=1-sq(du)-sq(dv);
+                if(s.style>=4) {
+                    // Finger-like headlands, sheltered coves, a cleft ridge and a lower crescent.
+                    double cross=du+.11*sin(dv*6+phase)+.055*mid;
+                    double along=dv+.17*cos(du*4+s.style);
+                    e=1-sq(cross)-sq(along)+.13*broad+.054*mid;
+                    e-=switch(s.style) {
+                        case 4 -> .53*exp(-sq((along+.21)/.25))*max(0,1.3*cross);
+                        case 5 -> .93*exp(-sq((cross-.09)/.18))*max(0,along+.67);
+                        case 6 -> .64*exp(-sq((cross+.27)/.25))*max(0,along+.63);
+                        case 7 -> .68*exp(-sq(along/.41))*max(0,.52-cross);
+                        default -> .99*exp(-sq(cross/.54))*max(0,along+.58);
+                    };
+                    e=min(e,room/43-.03);
+                    if(e<=0) continue;
+                    massif=true;
+                    double spine=(s.style==5 || s.style==4) ? along : cross;
+                    double flank=(s.style==5 || s.style==4) ? cross : along;
+                    double peak=0;
+                    for(int k=-2;k<=2;k++) {
+                        double tip=hypot((spine-.34*k)*1.28,flank-.26*sin(phase+k*2+s.style));
+                        peak=max(peak,(.82+.21*cos(k*3.1+s.style))*(1-pow(tip,.78)));
+                    }
+                    double terraces=4*floor(2.4*spine+mid*.48)+grit*.72;
+                    top=s.height+terraces+5*flank+7*sin(4*spine+phase)-14*(1-e);
+                    bottom=top-3-min(1,sqrt(e)*2.1)*(s.depth*max(peak,.37*e)+grit*.9+10);
+                    arch=(spine+.24*sin(flank*3.8+phase)-.26)*s.width;
+                    arcade=s.height-49+8*flank+grit*.63;
+                    break;
+                }
                 if (s.style==1) e-=.71*exp(-sq(3*du))*(1+dv);
                 if (s.style==2) e+=.23*sin(du*5+phase)*dv;
                 if (e<=0) continue;
@@ -175,6 +216,8 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
             }
             int water=(int)shore;
             int cap=(int)min(211,top), base=(int)max(28,bottom);
+            if((main || massif) && cap>base+1) rims[(x&15)*16+(z&15)]=cap;
+            double reef=noise(x+14,z-80,22)+.38*mid;
             double band=shore+sin(u*.064+phase)+mid*1.3+fine;
             // The stream is a protected clearance, never the outline of the mouth.
             double bank=stream+11*fold+5*sin(v*.067+phase);
@@ -191,6 +234,8 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                 double dy=y-lane.y();
                 double seam=noise(x+.41*z,y+mid*4,11)*4+noise(z-.3*x,y,4)*1.6;
                 boolean open=sq(stream)+sq(dy)<sq(lane.radius()+4);
+                if(massif && abs(arch)<43 && y<cap-7)
+                    open|=abs(arch+seam+.22*(y-arcade))+.58*abs(y-arcade+seam)<23+mid*6;
                 if (!open && abs(stream)<100) {
                     // Opposite walls retreat by different amounts across successive beds.
                     double wall=lane.radius()+19+6*sin(phase+v*.052)+9*mid
@@ -228,21 +273,58 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                     material=material==DEEP?SHALE:DEEP;
                 if (y<cap-9 && (abs(lamina-129)<1.4 && fold>.16 || abs(y-band)<4 && mid>.6))
                     material=mid+fine>.91?NACRE:STRAND;
+                if (y<cap-4 && abs(y-band)>2 && (main || massif)) {
+                    double shelfLine=sin(lamina*.176+2*fold+seam*.045);
+                    if(reef+.17*shelfLine>.47 && (y<base+7 || shelfLine>.25 || reef>.74))
+                        material=shelfLine>.87 && fine>.22 ? MOSS : REEF;
+                    else if(shelfLine<-.89 && reef>-.36) material=fine+mid>.62 ? NACRE : STRAND;
+                }
                 chunk.setBlockState(pos.set(x,y,z),material.defaultBlockState());
             }
             if (cap>=base && (!passage || abs(cap-lane.y())>lane.radius()+16)) {
                 surface(chunk,pos,x,z,cap,gully,fold,fine,mid);
-                if (main && edge>.34 && cap>165) sails(chunk,pos,x,z,cap,u,v);
+                if ((massif || main && edge>.34) && cap>165) sails(chunk,pos,x,z,cap,u,v);
             }
-            if (main && abs(stream)>lane.radius()+8 && !(port && abs(u-94)<11 && v<0)) {
-                crystals(chunk,pos,x,z,base,28,false);
+            if ((main || massif) && abs(stream)>lane.radius()+8 && !(port && abs(u-94)<24 && v<0)) {
+                if (reef>.32 && hash(x,z)<-.62 && chunk.getBlockState(pos.set(x,base,z)).is(REEF))
+                    trail(chunk,pos,x,z,base-1,(int)(8+reef*20+fine*7+hash(x,z-3)*11));
+                else crystals(chunk,pos,x,z,base,28,false);
                 if (caveRoof-caveFloor>11 && caveFloor!=0 && !belowAir) {
                     surface(chunk,pos,x,z,caveFloor,gully,fold,fine,mid);
                     crystals(chunk,pos,x,z,caveRoof,caveFloor+5,true);
                 }
             }
-            if (port && (abs(stream)>lane.radius()+6 || abs(water-lane.y())>lane.radius()+23))
+            if (port && abs(u-94)<48 && v>-204 && v<10 &&
+                    (abs(stream)>lane.radius()+6 || abs(water-lane.y())>lane.radius()+23))
                 port(chunk,pos,x,z,u,v,water);
+        }
+
+        void trail(ChunkAccess c,BlockPos.MutableBlockPos p,int x,int z,int start,int length) {
+            for(int y=start;y>max(27,start-length);y--) {
+                if(!c.getBlockState(p.set(x,y,z)).isAir()) break;
+                c.setBlockState(p,GardenContent.KELP.defaultBlockState()
+                        .setValue(GardenPlant.LIT,hash(x+y*31,z)>.963));
+            }
+        }
+
+        // Anchor at the side of the uppermost block, so climbing all the way up leads onto land.
+        // Use the finished columns of this chunk only, including any harbour cuts.
+        void fringe(ChunkAccess c,BlockPos.MutableBlockPos p,int x0,int z0) {
+            var lane=range.lane();
+            for(int k=0;k<256;k++) {
+                int x=x0+(k>>4),z=z0+(k&15),top=rims[k];
+                if(top<69 || noise(x+22,z+77,14)<.03 || hash(x-3,z)<-.06) continue;
+                if(abs(lane.across(x,z)-lane.offset(lane.along(x,z)))<lane.radius()+10) continue;
+                var anchor=c.getBlockState(p.set(x,top,z));
+                if(!(anchor.is(Blocks.END_STONE)||anchor.is(STRAND)||anchor.is(MOSS)||anchor.is(NACRE))) continue;
+                for(int off:new int[]{16,-16,1,-1}) {
+                    int n=k+off;
+                    if(n<0 || n>=256 || abs((k&15)-(n&15))>1 || rims[n]>top-5) continue;
+                    int a=x0+(n>>4), b=z0+(n&15);
+                    if(!c.getBlockState(p.set(a,top+1,b)).isAir()) continue;
+                    trail(c,p,a,b,top,(int)(63+54*hash(a,b)+21*noise(a,b,13)));
+                }
+            }
         }
 
         void surface(ChunkAccess c, BlockPos.MutableBlockPos p, int x, int z, int y,
@@ -313,7 +395,12 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         void port(ChunkAccess c, BlockPos.MutableBlockPos p, int x, int z, double u, double v, int y) {
-            double w=u-94, axis=abs(w), t=-v;
+            double t=-v;
+            double sweep=Math.clamp((t-32)/151,0,1);
+            double bow=sin(PI*sweep);
+            double w=u-94-bow*bow*(12+10*sin(2*PI*sweep)), axis=abs(w);
+            double rise=4.8*bow*bow;
+            y+=(int)rise;
             if (broken && abs(t-104)<13+axis*1.6+hash(x,z)*3) return;
             double span=abs(t-109)/64;
             double wear=noise(x,z,3)+.33*hash(x,z);
@@ -337,8 +424,10 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                         axis>1.3 && wear>.53 ? Blocks.PURPUR_BLOCK : Blocks.END_STONE_BRICKS;
                 c.setBlockState(p.set(x,y,z),paving.defaultBlockState());
                 for(int k=1;k<=5;k++) c.setBlockState(p.set(x,y+k,z),Blocks.AIR.defaultBlockState());
+                if (rise%1>=.5 && axis<lip-1.23)
+                    c.setBlockState(p.setY(y+1),Blocks.END_STONE_BRICK_SLAB.defaultBlockState());
                 if (axis>=lip-1.23 && abs(t-109)<55) {
-                    double post=abs(t-14*rint(t/14));
+                    double post=abs(t-23*rint(t/23));
                     if(post<.8 && wear>-.63) {
                         c.setBlockState(p.set(x,y+1,z),Blocks.PURPUR_PILLAR.defaultBlockState());
                         c.setBlockState(p.set(x,y+2,z),(sin(t*.19)>0?LANTERN:STRAND).defaultBlockState());
@@ -354,6 +443,19 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                     }
                 }
             }
+            // Pairs of curved ribs sweep out, then turn their tapered tips towards the path.
+            for(int rib=0;rib<3;rib++) {
+                double centre=76+rib*16, h=13+4*sin(PI*rib*.5)+(w<0?2:0);
+                if(abs(t-centre)>9 || axis>12) continue;
+                for(int k=-7;k<=h;k++) {
+                    double a=max(0,k/h), drift=6+3.6*sin(a*PI)-5.3*pow(a,3);
+                    double width=1.94-a*1.14;
+                    if(hypot(t-centre+5*a*a,(axis-drift)*.78)>width) continue;
+                    Block stone=k>=h-1 ? LANTERN : k<0 ? SHALE :
+                            axis<drift ? STRAND : k%6==0 ? NACRE : Blocks.PURPUR_BLOCK;
+                    c.setBlockState(p.set(x,y+k,z),stone.defaultBlockState());
+                }
+            }
             // A sheltered place facing the gap. A ribbed half-roof still stands on the lee side.
             double bx=w+8, bz=t-126;
             double bay=hypot(bx,bz*.83);
@@ -366,9 +468,9 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                 }
                 for(int h=1;h<=6;h++) c.setBlockState(p.set(x,y+h,z),Blocks.AIR.defaultBlockState());
                 if(bay<.85)c.setBlockState(p.setY(y),LANTERN.defaultBlockState());
-                boolean pillar=abs(abs(bz)-6)<.92 && abs(abs(bx)-3.4)<.97;
+                boolean pillar=hypot(abs(bz)-6,abs(bx)-3.4)<1.17;
                 if(pillar) {
-                    int height=bz<0 && bx<0 ? 2 : 7;
+                    int height=bz<0 && bx<0 ? 2 : 8;
                     for(int h=1;h<=height;h++)
                         c.setBlockState(p.setY(y+h),(h==1||h==height?STRAND:Blocks.PURPUR_PILLAR).defaultBlockState());
                 } else if(bay>6.36 && bx<2) {
@@ -377,9 +479,12 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                 } else if(bx>1.3 && bx<3.6 && abs(bz)<3.7) {
                     c.setBlockState(p.setY(y+1),(bx>2.65?STRAND:Blocks.PURPUR_SLAB).defaultBlockState());
                 }
-                if(bz+bx*.8>-6+wear && (bx>-3.6 || bz>2)) {
-                    int high=y+7+(int)max(0,3-bay*.41);
-                    c.setBlockState(p.setY(high),(bay>6.25 || abs(bx)<.66 ? STRAND : Blocks.PURPUR_BLOCK).defaultBlockState());
+                if(bz+bx*.8>-6+wear && (bx>-4.7 || bz>2)) {
+                    double flute=cos(7*atan2(bz,bx));
+                    int high=y+6+(int)(6*sqrt(max(0,1-sq(bay/7.7)))+.68*flute);
+                    Block shell=bay>6.25 || flute>.48 ? STRAND : Blocks.PURPUR_BLOCK;
+                    c.setBlockState(p.setY(high),shell.defaultBlockState());
+                    c.setBlockState(p.setY(high-1),shell.defaultBlockState());
                     c.setBlockState(p.setY(high+1),Blocks.PURPUR_SLAB.defaultBlockState());
                     if(bay<.91) {
                         c.setBlockState(p.setY(high-1),DEEP.defaultBlockState());
@@ -390,7 +495,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
             // Tall, mismatched mooring beacons bracket the landings.
             double lamp=abs(t-(w>0?66:148));
             if (lamp<2.15 && abs(axis-5)<1.9) {
-                double r=max(lamp,abs(axis-5));
+                double r=hypot(lamp,axis-5);
                 int height=w>0?11:8;
                 for(int h=-5;h<=height;h++) {
                     double reach=h<=1 || h==height-3 || h==height-1 ? 2.1 : h<height-3 ? 1.24 : 1;

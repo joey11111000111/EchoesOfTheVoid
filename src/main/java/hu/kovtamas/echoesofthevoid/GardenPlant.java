@@ -45,12 +45,18 @@ final class GardenPlant extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return this == GardenContent.VEIL ? VEIL : REED;
+        return this == GardenContent.VEIL || this == GardenContent.KELP ? VEIL : REED;
     }
 
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        if (this == GardenContent.VEIL) {
+        if (this == GardenContent.KELP) {
+            for (var side : Direction.Plane.HORIZONTAL) {
+                var anchor=pos.relative(side);
+                if (level.getBlockState(anchor).isFaceSturdy(level,anchor,side.getOpposite())) return true;
+            }
+        }
+        if (this == GardenContent.VEIL || this == GardenContent.KELP) {
             var support = level.getBlockState(pos.above());
             return support.is(this) || support.isFaceSturdy(level, pos.above(), Direction.DOWN);
         }

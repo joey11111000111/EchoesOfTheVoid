@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "lit=false": [
+      {
+        "model": "echoes_of_the_void:block/sky_kelp"
+      },
+      {
+        "model": "echoes_of_the_void:block/sky_kelp1"
+      }
+    ],
+    "lit=true": {
+      "model": "echoes_of_the_void:block/sky_kelp2"
+    }
+  }
+}

@@ -22,5 +22,8 @@
   "block.echoes_of_the_void.gravitite": "Gravitit",
   "item.echoes_of_the_void.gravitite_shard": "Gravititszilánk",
   "block.echoes_of_the_void.shorebell": "Parti harangvirág",
-  "block.echoes_of_the_void.harbour_light": "Kikötői lámpás"
+  "block.echoes_of_the_void.harbour_light": "Kikötői lámpás",
+  "block.echoes_of_the_void.sky_kelp": "Éginda",
+  "block.echoes_of_the_void.reefstone": "Zátonykő",
+  "entity.echoes_of_the_void.echo_whale": "Emlékbálna"
 }

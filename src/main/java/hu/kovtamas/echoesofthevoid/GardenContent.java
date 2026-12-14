@@ -61,6 +61,10 @@ final class GardenContent {
     static final Block REED = block("star_reed", GardenPlant::new, plant().sound(SoundType.FLOWERING_AZALEA));
     static final Block VEIL = block("veil", GardenPlant::new, plant().sound(SoundType.HANGING_ROOTS));
     static final Block BELL = block("shorebell", GardenPlant::new, plant().sound(SoundType.FLOWERING_AZALEA));
+    static final Block KELP = block("sky_kelp", GardenPlant::new, plant().sound(SoundType.WEEPING_VINES)
+            .lightLevel(s -> s.getValue(GardenPlant.LIT) ? 8 : 0));
+    static final Block REEF = block("reefstone", Block::new, BlockBehaviour.Properties.of()
+            .strength(1.3f).sound(SoundType.MOSS));
     static final Block WELL = block("wind_bloom", WindBloom::new, BlockBehaviour.Properties.of()
             .strength(1.4f).sound(SoundType.AMETHYST).lightLevel(state -> 14));
     static final Block AETHERSTONE = block("aetherstone", Block::new, BlockBehaviour.Properties.of()
@@ -115,10 +119,11 @@ final class GardenContent {
         DragonWind.register();
         GardenFeature.register();
         PeakFeature.register();
+        EchoWhale.register();
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("natural_blocks"))).register(out -> {
             for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL, AETHERSTONE, HEART,
-                    SHALE, DEEP, STRAND, OPAL, GLASS, SEED_OPAL, BELL, LANTERN}) out.accept(block);
+                    SHALE, DEEP, STRAND, OPAL, GLASS, SEED_OPAL, BELL, LANTERN, KELP, REEF}) out.accept(block);
             out.accept(SHARD);
         });
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
