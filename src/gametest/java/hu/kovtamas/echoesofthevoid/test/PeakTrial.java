@@ -16,13 +16,14 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 final class PeakTrial {
     static final boolean RANGE=Boolean.getBoolean("echoes.rangeTrial");
+    static final boolean YARD=Boolean.getBoolean("echoes.yardTrial");
     static final String END="execute in minecraft:the_end run ";
     static final String START=END+(RANGE?"tp @a -1591.5 138 6709.5 0 5":"tp @a -1661.5 116 6780.5 -20 1");
     static void run(ClientGameTestContext context) {
         WindFieldTest.main(new String[0]);
         TestWorldSave save;
         try (var world=context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s->{
-            s.setName(RANGE ? "Inverted Peaks III" :
+            s.setName(YARD ? "Inverted Peaks IV" : RANGE ? "Inverted Peaks III" :
                     Boolean.getBoolean("echoes.shoreTrial") ? "Inverted Peaks II" : "Inverted Peaks");
             s.setSeed("2612");
             s.setAllowCommands(true);
@@ -80,6 +81,25 @@ final class PeakTrial {
             server.runCommand(END+"tp @a -1545 113 6834 -27 13");
             context.waitTicks(96);
             context.takeScreenshot("harbour");
+            if(YARD) {
+                server.runCommand(END+"tp @a -1587 103 6777 -37 15");
+                context.waitTicks(44);
+                context.takeScreenshot("yard");
+                server.runCommand(END+"tp @a -1525 88 6862 158 8");
+                context.waitTicks(35);
+                context.takeScreenshot("hull");
+                server.runOnServer(s->{
+                    var end=s.getLevel(Level.END);
+                    int mast=0,chains=0;
+                    var p=new BlockPos.MutableBlockPos();
+                    for(int x=-1550;x<=-1522;x++)for(int z=6800;z<=6840;z++)for(int y=85;y<107;y++){
+                        var block=end.getBlockState(p.set(x,y,z));
+                        if(block.is(Blocks.PURPUR_PILLAR) && y>97)mast++;
+                        if(block.is(Blocks.IRON_CHAIN))chains++;
+                    }
+                    if(mast<4 || chains<3)throw new AssertionError("Missing shipyard mast or hoist");
+                });
+            }
             server.runCommand(END+"tp @a -1491.5 79 6843.5 -12 -3");
             context.waitTicks(45);
             context.takeScreenshot("deck");

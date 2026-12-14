@@ -6,24 +6,26 @@ if not exist "%JAVA_HOME%\bin\javac.exe" set "JAVA_HOME="
 echo.
 echo    E C H O E S   O F   T H E   V O I D
 echo.
-echo    1    Inverted Peaks III    * uj *
-echo    2    Inverted Peaks II
-echo    3    Inverted Peaks I
-echo    4    Eternal Current
-echo    5    Wind Spire
-echo    6    Void Currents
-echo    7    Whispering Gardens
+echo    1    Inverted Peaks IV     * uj *
+echo    2    Inverted Peaks III
+echo    3    Inverted Peaks II
+echo    4    Inverted Peaks I
+echo    5    Eternal Current
+echo    6    Wind Spire
+echo    7    Void Currents
+echo    8    Whispering Gardens
 echo    0    Kilepes
 echo.
-choice /C 12345670 /N /M "Melyik vilagba indulsz? "
-if errorlevel 8 exit /b 0
-if errorlevel 7 (call :launch gardens WhisperingGardens Gardens & goto done)
-if errorlevel 6 (call :launch currents VoidCurrents Currents & goto done)
-if errorlevel 5 (call :launch spires WindSpire Spires & goto done)
-if errorlevel 4 (call :launch eternal EternalCurrent Eternal & goto done)
-if errorlevel 3 (call :launch peaks InvertedPeaks Peaks & goto done)
-if errorlevel 2 (call :launch shore InvertedPeaksII Shore & goto done)
-if errorlevel 1 (call :launch range InvertedPeaksIII Range & goto done)
+choice /C 123456780 /N /M "Melyik vilagba indulsz? "
+if errorlevel 9 exit /b 0
+if errorlevel 8 (call :launch gardens WhisperingGardens Gardens & goto done)
+if errorlevel 7 (call :launch currents VoidCurrents Currents & goto done)
+if errorlevel 6 (call :launch spires WindSpire Spires & goto done)
+if errorlevel 5 (call :launch eternal EternalCurrent Eternal & goto done)
+if errorlevel 4 (call :launch peaks InvertedPeaks Peaks & goto done)
+if errorlevel 3 (call :launch shore InvertedPeaksII Shore & goto done)
+if errorlevel 2 (call :launch range InvertedPeaksIII Range & goto done)
+if errorlevel 1 (call :launch yard InvertedPeaksIV Yard & goto done)
 :done
 if not errorlevel 1 exit /b 0
 echo A proba nem indult el. A korabbi mentest nem irja felul az elokeszites.

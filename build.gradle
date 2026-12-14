@@ -7,9 +7,10 @@ def spires = providers.gradleProperty('spires').isPresent()
 def eternal = providers.gradleProperty('eternal').isPresent()
 def peaks = providers.gradleProperty('peaks').isPresent()
 def shore = providers.gradleProperty('shore').isPresent()
-def range = providers.gradleProperty('range').isPresent()
-def trial = range ? 'Range' : shore ? 'Shore' : peaks ? 'Peaks' : eternal ? 'Eternal' : spires ? 'Spires' : currents ? 'Currents' : 'Gardens'
-def worldName = [Range:'Inverted Peaks III', Shore:'Inverted Peaks II', Peaks:'Inverted Peaks', Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
+def yard = providers.gradleProperty('yard').isPresent()
+def range = yard || providers.gradleProperty('range').isPresent()
+def trial = yard ? 'Yard' : range ? 'Range' : shore ? 'Shore' : peaks ? 'Peaks' : eternal ? 'Eternal' : spires ? 'Spires' : currents ? 'Currents' : 'Gardens'
+def worldName = [Yard:'Inverted Peaks IV', Range:'Inverted Peaks III', Shore:'Inverted Peaks II', Peaks:'Inverted Peaks', Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
 def previewDir = 'run-' + trial.toLowerCase(Locale.ROOT)
 def previewName = worldName.replace(' ', '')
 version = project.mod_version
@@ -76,6 +77,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
         systemProperty 'echoes.peakTrial', (peaks || shore || range).toString()
         systemProperty 'echoes.shoreTrial', (shore || range).toString()
         systemProperty 'echoes.rangeTrial', range.toString()
+        systemProperty 'echoes.yardTrial', yard.toString()
         systemProperty 'echoes.whaleTrial', providers.gradleProperty('whale').isPresent().toString()
         systemProperty 'echoes.crystalTrial', providers.gradleProperty('crystals').isPresent().toString()
     }

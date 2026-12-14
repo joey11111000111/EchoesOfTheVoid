@@ -273,6 +273,12 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                     material=material==DEEP?SHALE:DEEP;
                 if (y<cap-9 && (abs(lamina-129)<1.4 && fold>.16 || abs(y-band)<4 && mid>.6))
                     material=mid+fine>.91?NACRE:STRAND;
+                if (!main && !massif && y<cap-2 && y>base+1 && abs(y-band)>2) {
+                    // A broken nacre seam, like a trace of surf, wraps the small outliers.
+                    double surf=y-cap+9+fold*3+seam*.51;
+                    if(abs(surf)<1.35 && reef>-.36) material=fine>.11 ? NACRE : STRAND;
+                    else if(reef>.45 && surf<-1 && surf>-10-7*broad) material=REEF;
+                }
                 if (y<cap-4 && abs(y-band)>2 && (main || massif)) {
                     double shelfLine=sin(lamina*.176+2*fold+seam*.045);
                     if(reef+.17*shelfLine>.47 && (y<base+7 || shelfLine>.25 || reef>.74))
@@ -294,9 +300,18 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                     crystals(chunk,pos,x,z,caveRoof,caveFloor+5,true);
                 }
             }
+            if(!main && !massif && cap>base+4 && base>37 && abs(stream)>lane.radius()+10
+                    && !(u>10 && u<110 && v<-135 && v>-210) && reef>.22 && hash(x+34,z)<-.66
+                    && !chunk.getBlockState(pos.set(x,base,z)).isAir()) {
+                trail(chunk,pos,x,z,base-1,4+(int)(reef*9+3*fine));
+            }
             if (port && abs(u-94)<48 && v>-204 && v<10 &&
                     (abs(stream)>lane.radius()+6 || abs(water-lane.y())>lane.radius()+23))
                 port(chunk,pos,x,z,u,v,water);
+            // Put the drydock on the bank opposite the permanent lane's bend.
+            double dock=side>0 ? u : 188-u;
+            if (dock>10 && dock<100 && v< -143 && v> -200)
+                Shipyard.build(chunk,pos,x,z,dock,-v,water,hash(x,z),port);
         }
 
         void trail(ChunkAccess c,BlockPos.MutableBlockPos p,int x,int z,int start,int length) {
@@ -514,16 +529,6 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                 }
                 if (axis>7 && axis<11) for(int h=0;h<8;h++)
                     c.setBlockState(p.set(x,y-h,z),(h==7?PEARL:Blocks.PURPUR_PILLAR).defaultBlockState());
-            }
-            // Mooring arm and a broken second finger, with open ends for takeoff.
-            double q=min(abs(t-164),abs(t-178));
-            if(q<3.6 && u>=(t<171?50:65) && u<91) {
-                c.setBlockState(p.set(x,y,z),(q<2.6?Blocks.PURPUR_BLOCK:STRAND).defaultBlockState());
-                c.setBlockState(p.set(x,y-1,z),DEEP.defaultBlockState());
-                if (q>2 && abs(u-8*rint(u/8))<.8) {
-                    for(int k=-5;k<=1;k++) c.setBlockState(p.set(x,y+k,z),Blocks.PURPUR_PILLAR.defaultBlockState());
-                    c.setBlockState(p.set(x,y+2,z),LANTERN.defaultBlockState());
-                }
             }
         }
     }
