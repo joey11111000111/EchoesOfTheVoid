@@ -9,6 +9,8 @@ public final class EternalCurrent {
     private static final double RING_HALF_WIDTH = 18, BRANCH_HALF_WIDTH = 24;
     private static final double TURN = 60, ANGLE = Math.toRadians(28), OUTER = 1100;
     private static final double TAU = 2 * Math.PI;
+    // The fountain rises first, then a single front circles clockwise before the six arms unfurl.
+    static final int HEART_TICKS = 64, LAP_TICKS = 100, BRANCH_TICKS = 120;
     public static final List<Lane> LANES = routes();
 
     public record Point(double x, double z, double distance, double heading) {}
@@ -21,9 +23,10 @@ public final class EternalCurrent {
         double radius() { return loop ? RING_HALF_WIDTH : BRANCH_HALF_WIDTH; }
 
         double envelope(double d, long age) {
-            if (age < 0) return 0;
-            if (loop) return WindField.smooth((age*4.0 - Math.min(d, length()-d))/45);
-            return WindField.smooth(((age-130)*7.0 - d)/95)
+            long elapsed = age - HEART_TICKS;
+            if (elapsed <= 0) return 0;
+            if (loop) return WindField.smooth((elapsed*(length()+60)/LAP_TICKS - d)/60);
+            return WindField.smooth(((elapsed-LAP_TICKS)*(length()+95)/BRANCH_TICKS - d)/95)
                     * WindField.smooth((length()-d)/60);
         }
 

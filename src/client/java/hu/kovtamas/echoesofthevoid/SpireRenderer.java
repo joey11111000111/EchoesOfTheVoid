@@ -21,7 +21,7 @@ final class SpireRenderer {
         long history;
 
         double opacity(double h) {
-            int delay = (int)Math.round(56*h);
+            int delay = (int)Math.round((EternalCurrent.HEART_TICKS - 8)*h);
             return WindField.smooth(Long.bitCount((history >>> delay) & 255L) / 8.0);
         }
     }

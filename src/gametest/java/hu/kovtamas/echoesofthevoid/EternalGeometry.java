@@ -12,7 +12,14 @@ public final class EternalGeometry {
     public static void verify() {
         var lanes = EternalCurrent.LANES;
         if (lanes.size() != 7 || !lanes.getFirst().loop()) throw new AssertionError("Expected ring and three pairs");
+        var loop = lanes.getFirst();
+        if (loop.envelope(0, 64) != 0 || loop.envelope(200, 114) != 1
+                || loop.envelope(900, 114) != 0 || loop.envelope(loop.length(), 164) < .999)
+            throw new AssertionError("Expected one clockwise wave after the Heart");
         for (var lane : lanes) {
+            if (!lane.loop() && (lane.envelope(0, 164) != 0 || lane.envelope(200, 224) != 1
+                    || lane.envelope(800, 224) != 0))
+                throw new AssertionError("Branches must open outwards after the full lap");
             var start = lane.points().getFirst();
             double bearing = Math.atan2(start.z(), start.x());
             double tangent = start.heading() + (lane.inbound() ? Math.PI : 0);

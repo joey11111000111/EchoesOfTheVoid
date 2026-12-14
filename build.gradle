@@ -9,10 +9,23 @@ def peaks = providers.gradleProperty('peaks').isPresent()
 def shore = providers.gradleProperty('shore').isPresent()
 def yard = providers.gradleProperty('yard').isPresent()
 def range = yard || providers.gradleProperty('range').isPresent()
-def trial = yard ? 'Yard' : range ? 'Range' : shore ? 'Shore' : peaks ? 'Peaks' : eternal ? 'Eternal' : spires ? 'Spires' : currents ? 'Currents' : 'Gardens'
-def worldName = [Yard:'Inverted Peaks IV', Range:'Inverted Peaks III', Shore:'Inverted Peaks II', Peaks:'Inverted Peaks', Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
+def dragon = providers.gradleProperty('dragon').isPresent()
+def trial = dragon ? 'Dragon' : yard ? 'Yard' : range ? 'Range' : shore ? 'Shore' : peaks ? 'Peaks' : eternal ? 'Eternal' : spires ? 'Spires' : currents ? 'Currents' : 'Gardens'
+def worldName = [Dragon:'First Victory', Yard:'Inverted Peaks IV', Range:'Inverted Peaks III', Shore:'Inverted Peaks II', Peaks:'Inverted Peaks', Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
 def previewDir = 'run-' + trial.toLowerCase(Locale.ROOT)
 def previewName = worldName.replace(' ', '')
+if (dragon && providers.gradleProperty('gardenPreview').isPresent()) {
+    // Each run gets a new directory, even if the previous attempt ended before the fight.
+    previewName += '-' + UUID.randomUUID().toString()
+    def replay = tasks.register('copyDragonTrial', Copy) {
+        from("${previewDir}/template")
+        into("${previewDir}/saves/${previewName}")
+        doFirst {
+            if (!file("${previewDir}/template/level.dat").isFile()) throw new GradleException('Run prepareDragon first')
+        }
+    }
+    tasks.named('runClient') { dependsOn replay }
+}
 version = project.mod_version
 group = 'hu.kovtamas.echoesofthevoid'
 
@@ -71,6 +84,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
     }
 
     tasks.named('runClientGameTest') {
+        systemProperty 'echoes.dragonTrial', dragon.toString()
         systemProperty 'echoes.currentTrial', currents.toString()
         systemProperty 'echoes.spireTrial', spires.toString()
         systemProperty 'echoes.eternalTrial', eternal.toString()
@@ -86,9 +100,9 @@ if (providers.gradleProperty('clientTests').isPresent()) {
     // The persistent copy lives outside build/ and is never synchronized back.
     tasks.register('prepare' + trial, Copy) {
         dependsOn 'runClientGameTest'
-        def destination = file("${previewDir}/saves/${previewName}")
+        def destination = dragon ? file("${previewDir}/template") : file("${previewDir}/saves/${previewName}")
         onlyIf { !destination.exists() }
-        from(layout.buildDirectory.dir('run/clientGameTest/saves/' + worldName))
+        from(layout.buildDirectory.dir('run/clientGameTest/' + (dragon ? 'template' : 'saves/' + worldName)))
         exclude 'session.lock'
         into destination
         doLast {

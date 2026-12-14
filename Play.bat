@@ -6,7 +6,7 @@ if not exist "%JAVA_HOME%\bin\javac.exe" set "JAVA_HOME="
 echo.
 echo    E C H O E S   O F   T H E   V O I D
 echo.
-echo    1    Inverted Peaks IV     * uj *
+echo    1    Inverted Peaks IV
 echo    2    Inverted Peaks III
 echo    3    Inverted Peaks II
 echo    4    Inverted Peaks I
@@ -14,10 +14,12 @@ echo    5    Eternal Current
 echo    6    Wind Spire
 echo    7    Void Currents
 echo    8    Whispering Gardens
+echo    9    Elso sarkanygyozelem   * mindig uj *
 echo    0    Kilepes
 echo.
-choice /C 123456780 /N /M "Melyik vilagba indulsz? "
-if errorlevel 9 exit /b 0
+choice /C 1234567890 /N /M "Melyik vilagba indulsz? "
+if errorlevel 10 exit /b 0
+if errorlevel 9 (call :dragon & goto done)
 if errorlevel 8 (call :launch gardens WhisperingGardens Gardens & goto done)
 if errorlevel 7 (call :launch currents VoidCurrents Currents & goto done)
 if errorlevel 6 (call :launch spires WindSpire Spires & goto done)
@@ -31,6 +33,14 @@ if not errorlevel 1 exit /b 0
 echo A proba nem indult el. A korabbi mentest nem irja felul az elokeszites.
 pause
 exit /b 1
+
+:dragon
+if not exist "run-dragon\template\level.dat" (
+    call gradlew.bat -PclientTests -Pdragon prepareDragon
+    if errorlevel 1 exit /b 1
+)
+call gradlew.bat --offline -PgardenPreview -Pdragon runClient
+exit /b %errorlevel%
 
 :launch
 if not exist "run-%1\saves\%2\level.dat" (
