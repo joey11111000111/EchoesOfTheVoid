@@ -36,6 +36,11 @@ final class GardenContent {
                     .lightLevel(s -> s.getValue(Gravitite.PART)==0 ? 14 : 10)
                     .setId(ResourceKey.create(Registries.BLOCK, id("gravitite")))));
     static final Item SHARD = item("gravitite_shard",Item::new,new Item.Properties());
+    static final SoundEvent CHIME = Registry.register(BuiltInRegistries.SOUND_EVENT,
+            id("harbour.chime"),SoundEvent.createVariableRangeEvent(id("harbour.chime")));
+    static final Block LANTERN = block("harbour_light",HarbourLight::new,BlockBehaviour.Properties.of()
+            .sound(SoundType.AMETHYST).strength(1.3f)
+            .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)?15:10));
 
     private static Block stone(String name, int light) {
         return block(name, Block::new, BlockBehaviour.Properties.of().strength(1.7f, 6)
@@ -55,6 +60,7 @@ final class GardenContent {
             .strength(0.35f).sound(SoundType.AZALEA_LEAVES).lightLevel(state -> 5));
     static final Block REED = block("star_reed", GardenPlant::new, plant().sound(SoundType.FLOWERING_AZALEA));
     static final Block VEIL = block("veil", GardenPlant::new, plant().sound(SoundType.HANGING_ROOTS));
+    static final Block BELL = block("shorebell", GardenPlant::new, plant().sound(SoundType.FLOWERING_AZALEA));
     static final Block WELL = block("wind_bloom", WindBloom::new, BlockBehaviour.Properties.of()
             .strength(1.4f).sound(SoundType.AMETHYST).lightLevel(state -> 14));
     static final Block AETHERSTONE = block("aetherstone", Block::new, BlockBehaviour.Properties.of()
@@ -112,7 +118,7 @@ final class GardenContent {
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("natural_blocks"))).register(out -> {
             for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL, AETHERSTONE, HEART,
-                    SHALE, DEEP, STRAND, OPAL, GLASS, SEED_OPAL}) out.accept(block);
+                    SHALE, DEEP, STRAND, OPAL, GLASS, SEED_OPAL, BELL, LANTERN}) out.accept(block);
             out.accept(SHARD);
         });
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,

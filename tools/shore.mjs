@@ -62,3 +62,54 @@ for(const [lang,bud,gem,shard] of [
     v['block.echoes_of_the_void.gravitite']=gem
     v['item.echoes_of_the_void.gravitite_shard']=shard
 })
+for(const lit of [false,true]){
+    const name=lit?'shorebell_lit':'shorebell'
+    const ink=['51476c','68708c','79a1aa','a0c9bd','daa4c4','e7a2ab','ffc9ab','ffefd2','ffffff']
+    sprite('block/'+name,dot=>{
+        // Bent stems with a pair of downward-facing, translucent calyces.
+        const rows=[
+            '         2332   ',
+            '        2    2  ',
+            '       2    445 ',
+            '       2   45565',
+            '      2    56776',
+            '  222 2    6 76 ',
+            ' 2   32      7  ',
+            '444  2     3    ',
+            '5655 2    23  2 ',
+            '6776 12  23  2  ',
+            '6 7  12 22  3   ',
+            '  7  1222 23    ',
+            '    2111222     ',
+            '   312012   23  ',
+            ' 21111101122    ',
+            '   1100111      ']
+        rows.forEach((s,y)=>[...s].forEach((a,x)=>{
+            if(a!==' ')dot(x,y,ink[Math.min(8,+a+(lit?2:0))])
+        }))
+    })
+}
+block('shorebell','cross')
+json(assets+'models/block/shorebell_lit',{parent:'minecraft:block/cross',textures:{cross:ns+'block/shorebell_lit'}})
+json(assets+'blockstates/shorebell',{variants:{'lit=false':{model:ns+'block/shorebell'},'lit=true':{model:ns+'block/shorebell_lit'}}})
+for(const [lang,name] of [['hu_hu','Parti harangvirág'],['en_us','Shorebell']])
+    extend(assets+'lang/'+lang,v=>v['block.echoes_of_the_void.shorebell']=name)
+block('harbour_light')
+for(const lit of [false,true]){
+    const name=lit?'harbour_light_lit':'harbour_light'
+    const ink=['302039','523b64','835178','b16d79','e69879','ffc38b','ffdcaa','ffedcd','fff7df','ffffff']
+    sprite('block/'+name,(dot,fill)=>fill((x,y)=>{
+        const u=Math.min(x,15-x),v=Math.min(y,15-y)
+        const d=Math.abs(7.5-x)+Math.abs(7.5-y)
+        let n=v===0?0:v===1?3:u===0?1:u===1&&v<5?2:d<3?8:d===4?4:d<7?6:d===7?2:d===8?3:1
+        if(u===7 && v===2)n=6
+        if(u===2 && v===2)n=5
+        return ink[Math.min(9,n+(lit&&n>1?2:0)+Math.floor(random()*1.23))]
+    }))
+}
+json(assets+'models/block/harbour_light_lit',{parent:'minecraft:block/cube_all',textures:{all:ns+'block/harbour_light_lit'}})
+json(assets+'blockstates/harbour_light',{variants:{'lit=false':{model:ns+'block/harbour_light'},'lit=true':{model:ns+'block/harbour_light_lit'}}})
+recipe('harbour_light',{G:ns+'gravitite_shard',S:'minecraft:purpur_block'},[' G ','GSG',' G '],ns+'gravitite_shard')
+extend(root+'data/minecraft/tags/block/mineable/pickaxe',v=>v.values=[...new Set([...v.values,ns+'harbour_light'])])
+for(const [lang,name] of [['hu_hu','Kikötői lámpás'],['en_us','Harbour Light']])
+    extend(assets+'lang/'+lang,v=>v['block.echoes_of_the_void.harbour_light']=name)

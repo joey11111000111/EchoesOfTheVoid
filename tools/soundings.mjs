@@ -1,4 +1,4 @@
-// "Soundings" — bowed harmonics, breath and a distant portamento. No sampled instruments.
+// Local ambience. The new score and the matching chime live in shore-song.mjs.
 import {spawnSync} from 'node:child_process'
 import {assets,random} from './pixels.mjs'
 const rate=44100, pi=Math.PI, tau=2*pi
@@ -54,19 +54,4 @@ render('hollow_tide',55,.099,(note,a)=>{
     note(6,38,12,.028,-.42,'pipe',-2)
     note(11,50,8,.014,.3,'bow',.75)
     note(34,45,13,.022,.47,'pipe',-1)
-})
-render('soundings',144,.5,n=>{
-    for(const [start,root,third,top] of [[0,33,48,59],[13,29,45,52],[28,36,52,62],
-        [50,31,46,57],[63,26,41,52],[76,29,45,55],[96,36,52,62],[109,31,47,57],[121,33,48,59]]){
-        n(start,root,18,.48,0,'pipe')
-        n(start+1,root+7,15,.22,-.31,'pipe')
-        n(start+3,third,13,.16,.28)
-        n(start+6,top,10,.1,.4,'pipe')
-    }
-    for(const [start,key,len,bend] of [[3,52,8,-2],[9,57,9,-.4],[15,55,7,1],[19,52,10,0],
-        [30,50,10,2],[36,48,9,.5],[53,46,8,-4],[58,53,9,-1],[65,52,10,.5],[73,50,9,1],
-        [80,45,10,-1],[97,55,10,-3],[105,62,7,-.5],[110,59,9,.4],[117,55,9,1],[124,52,12,-.5]])
-        n(start,key,len,.34,-.16,'bow',bend)
-    for(const [start,phrase] of [[13,[76,71,69]],[33,[67,74,76,71]],[69,[65,72,76]],[87,[69,64]],[112,[79,74,71]],[127,[76,71,69]]])
-        phrase.forEach((key,i)=>n(start+[0,1.7,4.3,6.1][i],key,9,.16,.56*Math.cos(start+i),'glass'))
 })

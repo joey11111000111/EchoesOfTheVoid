@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
@@ -67,7 +69,19 @@ final class GardenPlant extends Block {
         if (level instanceof ServerLevel server && entity instanceof Player player
                 && !player.isSpectator() && !state.getValue(LIT)) {
             server.setBlock(pos, state.setValue(LIT, true), UPDATE_CLIENTS);
-            server.scheduleTick(pos, this, 48);
+            if (this==GardenContent.BELL) {
+                // Neighbouring patches share a pitch, so walking through a hollow plays a phrase.
+                int voice = Math.floorMod(Math.floorDiv(pos.getX(),6)+Math.floorDiv(pos.getZ(),9),5);
+                float pitch = switch(voice) {
+                    case 0 -> .67f;
+                    case 1 -> .80f;
+                    case 2 -> .89f;
+                    case 3 -> 1f;
+                    default -> 1.19f;
+                };
+                server.playSound(null,pos,SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.BLOCKS,.24f,pitch);
+            }
+            server.scheduleTick(pos, this, this==GardenContent.BELL ? 110 : 48);
             server.sendParticles(ParticleTypes.GLOW, pos.getX()+0.5, pos.getY()+0.6, pos.getZ()+0.5,
                     5, 0.26, 0.3, 0.26, 0.02);
         }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": "echoes_of_the_void:gravitite_shard",
+    "S": "minecraft:purpur_block"
+  },
+  "pattern": [
+    " G ",
+    "GSG",
+    " G "
+  ],
+  "result": {
+    "id": "echoes_of_the_void:harbour_light",
+    "count": 1
+  }
+}

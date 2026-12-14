@@ -165,80 +165,240 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                 bottom=top-4-s.depth*depth*min(1,e*4)-abs(grit*.5);
                 break;
             }
+            // The same old watercourses that shape the skyline continue through the cliff.
+            double fold=noise(x+184,z-32,21)+.41*mid;
+            double gully=abs(fold+.24*sin(u*.07+v*.025));
+            if (top>0) {
+                top+=min(7,6*max(0,fold-.19)) - (main?6:3)*WindField.smooth(1-gully*3.1)
+                        +2*noise(x-61,z+15,7);
+                bottom=min(bottom,top-2);
+            }
             int water=(int)shore;
             int cap=(int)min(211,top), base=(int)max(28,bottom);
-            double band=shore+sin(u*.064+phase)+mid*1.3;
-            double radius=lane.radius()+21+mid*5+broad*4+7*sin(phase+v*.046);
-            double aperture=sq(stream/radius);
-            double lift=lane.y()+.12*stream+5*mid+2*fine;
-            double halfHeight=lane.radius()+10+4*broad+4*sin(u*.08+phase);
-            double hall=ellipse(u+82+grit,v+28,31,56);
-            double cut=ellipse(u-30,v-20+grit,11,30);
-            double window=ellipse(u+88,v+43,29,31);
-            int floor=water+1;
+            double band=shore+sin(u*.064+phase)+mid*1.3+fine;
+            // The stream is a protected clearance, never the outline of the mouth.
+            double bank=stream+11*fold+5*sin(v*.067+phase);
+            double lip=lane.y()+lane.radius()+13+11*broad+4*mid+.23*bank
+                    -max(0,abs(bank)-17)*.48;
+            double bed=lane.y()-lane.radius()-8+4*floor(mid*1.6)+4*fold+.09*bank;
+            double chamber=u+84+8*sin(v*.082+phase)+grit*.7;
+            double shelf=102+floor((broad+.3*mid)*4)*2+3*sin(v*.12)+.12*chamber;
+            double roof=151+12*fold+5*mid-.32*abs(chamber);
+            double fissure=u-28+grit*.5+9*sin(v*.095+phase);
+            int caveRoof=0, caveFloor=0;
+            boolean belowAir=false;
             for (int y=base;y<=cap;y++) {
-                if (aperture+sq((y-lift)/halfHeight)<1 ||
-                        sq(stream)+sq(y-lane.y())<sq(lane.radius()+4)) continue;
-                if (main) {
-                    // A side grotto opens onto the cliff and joins a transverse gallery.
-                    if (hall+sq((y-124-grit)/28)<1 || window+sq((y-126)/19)<1
-                            || (abs(u+62)<68 && sq((v+16+grit)/13)+sq((y-122-mid*5)/11)<1)) continue;
-                    if(cut<.85 && y>143+grit*2) continue;
-                    if (port && y>=floor && (ellipse(u-94,0,9,1)+sq((y-floor)/14)<1 && v<15
-                            || ellipse(u-94,v,21,28)+sq((y-floor)/22)<1)) continue;
+                double dy=y-lane.y();
+                double seam=noise(x+.41*z,y+mid*4,11)*4+noise(z-.3*x,y,4)*1.6;
+                boolean open=sq(stream)+sq(dy)<sq(lane.radius()+4);
+                if (!open && abs(stream)<100) {
+                    // Opposite walls retreat by different amounts across successive beds.
+                    double wall=lane.radius()+19+6*sin(phase+v*.052)+9*mid
+                            +.13*dy-abs(dy)*.36+seam+4*sin(y*.26+fold);
+                    open=abs(bank+.23*dy)<wall && y<lip+seam && y>bed+seam*.63;
                 }
-                Block material = y>cap-4 ? Blocks.END_STONE :
-                        abs(y-band)<1.6 ? STRAND : y<cap-43+grit+4*sin(y*.16+phase) ? DEEP : SHALE;
-                if (y<cap-6 && (int)(y+mid*3+broad*4)%29<2) material=material==DEEP?SHALE:DEEP;
+                if (main && !open) {
+                    double ledge=seam+2*sin(.33*y+v*.12);
+                    double slot=abs(chamber+.29*(y-120)+ledge)-30-8*fold+max(0,abs(v+19)-26)*.55;
+                    double gallery=abs(v+12+9*sin(u*.052+phase)+mid*7+ledge*.6);
+                    boolean buttress=hypot(chamber-7+(y-120)*.1,v+22+mid*4)<4.2+sq((y-125)/11)+fine;
+                    open=(!buttress && slot<0 && y>shelf+seam*.36 && y<roof+ledge)
+                            || (u<6 && u>-137 && gallery<12+fold*6 &&
+                            y>110+grit*.66+gallery*.46 && y<137+7*mid+ledge-gallery*.39)
+                            || (abs(fissure+ledge*.6)<6+4*broad+fine*.8 && abs(v-15)<28+grit && y>130)
+                            || (abs(chamber+14+ledge)<6+mid*4 && abs(v+10)<12+grit*.4 && y>134);
+                    if (port && y>water) {
+                        double drift=u-94-6*WindField.smooth((v+36)/26)*sin((v+31)*.108);
+                        double chamberWidth=9+11*WindField.smooth((v+33)/28)+grit*.32+seam*.6;
+                        open|=v<24+grit && abs(drift)<chamberWidth &&
+                                y<water+13+chamberWidth*.58+ledge-.49*abs(drift);
+                    }
+                }
+                if(open) {
+                    if(!belowAir && y>base) caveFloor=y-1;
+                    belowAir=true;
+                    continue;
+                }
+                if(belowAir) caveRoof=y;
+                belowAir=false;
+                Block material = y>cap-4 ? Blocks.END_STONE : abs(y-band)<1.4+mid*.9 ? STRAND :
+                        y<cap-43+grit+4*sin(y*.16+phase)+seam ? DEEP : SHALE;
+                double lamina=y+mid*3+broad*4+seam*.48;
+                if (y<cap-6 && abs(y-band)>3 && floorMod((int)lamina,29)<2)
+                    material=material==DEEP?SHALE:DEEP;
+                if (y<cap-9 && (abs(lamina-129)<1.4 && fold>.16 || abs(y-band)<4 && mid>.6))
+                    material=mid+fine>.91?NACRE:STRAND;
                 chunk.setBlockState(pos.set(x,y,z),material.defaultBlockState());
             }
-            if (main) crystals(chunk,pos,x,z,base,cap,u,v,hall,stream);
+            if (cap>=base && (!passage || abs(cap-lane.y())>lane.radius()+16)) {
+                surface(chunk,pos,x,z,cap,gully,fold,fine,mid);
+                if (main && edge>.34 && cap>165) sails(chunk,pos,x,z,cap,u,v);
+            }
+            if (main && abs(stream)>lane.radius()+8 && !(port && abs(u-94)<11 && v<0)) {
+                crystals(chunk,pos,x,z,base,28,false);
+                if (caveRoof-caveFloor>11 && caveFloor!=0 && !belowAir) {
+                    surface(chunk,pos,x,z,caveFloor,gully,fold,fine,mid);
+                    crystals(chunk,pos,x,z,caveRoof,caveFloor+5,true);
+                }
+            }
             if (port && (abs(stream)>lane.radius()+6 || abs(water-lane.y())>lane.radius()+23))
                 port(chunk,pos,x,z,u,v,water);
         }
 
-        void crystals(ChunkAccess c, BlockPos.MutableBlockPos pos, int x, int z, int base, int cap,
-                      double u, double v, double hall, double stream) {
-            if (abs(stream)<range.lane().radius()+8 || base>=cap) return;
-            int i=(int)floor(x/25.0),j=(int)floor(z/25.0);
-            if (hash(i,j)<.24) return;
-            double dx=x-25*i-12-5*hash(i+8,j), dz=z-25*j-12-5*hash(i,j+9);
-            double radius=4.7+1.6*hash(i+1,j+1);
-            double scale=max(1-hypot(dx,dz)/radius,max(.63-hypot(dx-5,dz+1)/4,.74-hypot(dx+3,dz-4)/5));
-            if(scale<=0) return;
-            int root=base;
-            if(hall<.7) {
-                root=124;
-                while(root<cap && c.getBlockState(pos.set(x,root,z)).isAir()) root++;
-            }
-            if (root<=35 || c.getBlockState(pos.set(x,root,z)).isAir()) return;
-            int len=(int)((29+hash(i+3,j)*13)*pow(scale,.8));
-            for(int y=root-1;y>=max(28,root-len);y--) {
-                if(!c.getBlockState(pos.set(x,y,z)).isAir()) break;
-                boolean light=scale>.64 || y<root-len+2 || Math.floorMod(x+z,9)==0;
-                c.setBlockState(pos,(light?GLASS:OPAL).defaultBlockState());
+        void surface(ChunkAccess c, BlockPos.MutableBlockPos p, int x, int z, int y,
+                     double gully, double fold, double fine, double mid) {
+            if(c.getBlockState(p.set(x,y,z)).isAir() || !c.getBlockState(p.setY(y+1)).isAir()) return;
+            double meadow=noise(x+190,z+14,16)+.24*fine;
+            double fleck=hash(x+700,z);
+            boolean hollow=gully<.22+.1*mid;
+            if(hollow || meadow>.65) {
+                Block soil=meadow<-.38 ? SHALE : meadow+fleck*.15>.02 ? MOSS : STRAND;
+                if(abs(fold)<.062 && meadow<.12) soil=fleck>.82 ? PEARL : NACRE;
+                c.setBlockState(p.setY(y),soil.defaultBlockState());
+                if (soil==MOSS && fleck>.37) {
+                    var flower=meadow+fine*.27>.51 ? BELL : REED;
+                    c.setBlockState(p.setY(y+1),flower.defaultBlockState());
+                }
+            } else if (gully>.56 && mid>.29 && noise(x,z,9)>.15) {
+                c.setBlockState(p.setY(y),(fleck>.9?NACRE:STRAND).defaultBlockState());
             }
         }
 
+        // Wind-cut outcrops in small families. Vary the rake and leave air between the ribs.
+        void sails(ChunkAccess c, BlockPos.MutableBlockPos p, int x, int z, int cap, double u, double v) {
+            int i=(int)floor((u+21)/43),j=(int)floor((v+18)/37);
+            if(hash(i+16,j+3)<.03) return;
+            double du=u-i*43-5*hash(i+1,j),dv=v-j*37-4*hash(i,j+1);
+            double rake=.34+.47*hash(i+33,j);
+            double along=du+rake*dv, cross=dv-rake*du;
+            if(abs(along)>13 || abs(cross)>8) return;
+            double curve=cross-.038*sq(along)+1.4;
+            double rib=abs(along-3.7*rint(along/3.7));
+            double height=(12+5*hash(i,j+44))*(1-sq((along+2)/12));
+            if(height<=0 || abs(curve)>3.4 || !c.getBlockState(p.set(x,cap,z)).is(Blocks.END_STONE)
+                    && !c.getBlockState(p).is(STRAND) && !c.getBlockState(p).is(MOSS)) return;
+            int h=min(211-cap,(int)(height*max(0,1-abs(curve)/3.4)*max(.22,1-rib*.52)));
+            for(int k=1;k<=h;k++) {
+                Block rock=k==h && h>5 ? PEARL : k>h*.64 ? NACRE : k<3 ? SHALE : STRAND;
+                c.setBlockState(p.set(x,cap+k,z),rock.defaultBlockState());
+            }
+        }
+
+        void crystals(ChunkAccess c, BlockPos.MutableBlockPos p, int x, int z, int root, int stop,
+                      boolean cave) {
+            if (root-stop<4 || c.getBlockState(p.set(x,root,z)).isAir()) return;
+            // Each outcrop has a solid shoulder, tapering into separate hanging prisms.
+            int step=cave?14:23;
+            int i=floorDiv(x,step), j=floorDiv(z,step);
+            if (hash(i,j)<(cave?-.26:.14)) return;
+            double dx=floorMod(x,step)-step*.5-step*.19*hash(i+8,j);
+            double dz=floorMod(z,step)-step*.5-step*.19*hash(i,j+9);
+            double r=cave ? 3.2 : 5.4+1.6*hash(i+1,j+1);
+            double scale=max(1-hypot(dx,dz)/r,max(.68-hypot(dx-4,dz+1)/4,.72-hypot(dx+3,dz-3)/4));
+            if (scale<=0) return;
+            int shoulder=min(root-stop-2,1+(int)((cave?3:7)*scale));
+            for (int k=1;k<=shoulder;k++) {
+                if(!c.getBlockState(p.setY(root-k)).isAir()) return;
+                c.setBlockState(p,(k==shoulder && scale>.42 ? GLASS : OPAL).defaultBlockState());
+            }
+            double facet=hash(x+31,z-24);
+            if(facet<-.19 || scale<.07) return;
+            int bud=root-shoulder;
+            int length=min(OpalBud.LIMIT,1+(int)(scale*(cave?8:14)+facet*4));
+            length=min(length,bud-stop);
+            for(int n=1;n<=length;n++) if(!c.getBlockState(p.setY(bud-n)).isAir()) length=n-1;
+            if (length==0) return;
+            c.setBlockState(p.setY(bud),SEED_OPAL.defaultBlockState());
+            for(int n=1;n<=length;n++) c.setBlockState(p.setY(bud-n),Gravitite.segment(length-n));
+        }
+
         void port(ChunkAccess c, BlockPos.MutableBlockPos p, int x, int z, double u, double v, int y) {
-            double axis=abs(u-94), t=-v;
+            double w=u-94, axis=abs(w), t=-v;
             if (broken && abs(t-104)<13+axis*1.6+hash(x,z)*3) return;
-            if(t>=-7 && t<202 && axis<5) {
-                double span=abs(t-109)/64;
+            double span=abs(t-109)/64;
+            double wear=noise(x,z,3)+.33*hash(x,z);
+            double swell=WindField.smooth(1-abs(t-66)/12)+WindField.smooth(1-abs(t-148)/11);
+            double lip=4.4+1.85*swell+.24*sin(t*.17)+.25*wear;
+            if(t>=-7 && t<202 && axis<lip) {
+                double rib=max(0,1-abs(span-.82)*9)+.58*max(0,1-abs(span-.65)*12);
                 int depth=(int)(2+18*pow(min(1,span),3)*WindField.smooth((91-abs(t-109))/25)+
-                        9*max(0,1-abs(span-.82)*9)+4*max(0,1-abs(span-.65)*12));
-                for(int k=0;k<depth;k++) {
-                    Block mat=k==0 ? (axis>3?STRAND:Blocks.END_STONE_BRICKS) :
-                            k==depth-1 || axis>3 && k==1 ? NACRE : Blocks.PURPUR_BLOCK;
+                        (9+axis*.6)*rib+1.7*swell);
+                for(int k=1;k<depth;k++) {
+                    Block mat=k==depth-1 ? NACRE : axis>lip-1 && k==1 ? STRAND :
+                            rib>.4 && axis>2 ? Blocks.PURPUR_PILLAR : Blocks.PURPUR_BLOCK;
                     c.setBlockState(p.set(x,y-k,z),mat.defaultBlockState());
                 }
-                if (axis>=3 && abs(t-109)<54) {
+                // The old woven inlay survives at the edges, with a worn strip down the centre.
+                double tile=abs(t-12*rint(t/12));
+                double braid=abs(axis-abs(tile-3));
+                boolean inset=axis>1 && braid<.58 && wear>-.54;
+                Block paving=axis>lip-1 ? STRAND : axis>lip-2 ? DEEP :
+                        inset ? NACRE : axis>1.3 && wear<-.48 ? SHALE :
+                        axis>1.3 && wear>.53 ? Blocks.PURPUR_BLOCK : Blocks.END_STONE_BRICKS;
+                c.setBlockState(p.set(x,y,z),paving.defaultBlockState());
+                for(int k=1;k<=5;k++) c.setBlockState(p.set(x,y+k,z),Blocks.AIR.defaultBlockState());
+                if (axis>=lip-1.23 && abs(t-109)<55) {
                     double post=abs(t-14*rint(t/14));
-                    if (post<.95) {
+                    if(post<.8 && wear>-.63) {
                         c.setBlockState(p.set(x,y+1,z),Blocks.PURPUR_PILLAR.defaultBlockState());
-                        c.setBlockState(p.set(x,y+2,z),(sin(t*.19)>0?PEARL:STRAND).defaultBlockState());
-                    } else if (sin(t*.19)>-.3) c.setBlockState(p.set(x,y+1,z),Blocks.PURPUR_SLAB.defaultBlockState());
-                } else for(int k=1;k<=5;k++) c.setBlockState(p.set(x,y+k,z),Blocks.AIR.defaultBlockState());
+                        c.setBlockState(p.set(x,y+2,z),(sin(t*.19)>0?LANTERN:STRAND).defaultBlockState());
+                    } else if (wear>.44) {
+                        c.setBlockState(p.set(x,y,z),MOSS.defaultBlockState());
+                        c.setBlockState(p.setY(y+1),BELL.defaultBlockState());
+                    } else if (sin(t*.19)+wear>-.25) c.setBlockState(p.set(x,y+1,z),Blocks.PURPUR_SLAB.defaultBlockState());
+                    if (wear>.31 && t<135 && t>75) {
+                        for(int k=0;k<2+(int)(wear*6);k++) {
+                            if(!c.getBlockState(p.set(x,y-depth-k,z)).isAir())break;
+                            c.setBlockState(p,VEIL.defaultBlockState());
+                        }
+                    }
+                }
+            }
+            // A sheltered place facing the gap. A ribbed half-roof still stands on the lee side.
+            double bx=w+8, bz=t-126;
+            double bay=hypot(bx,bz*.83);
+            if(bay<7.6) {
+                int depth=(int)(2+6*WindField.smooth(1-bay/7.6));
+                for(int h=0;h<depth;h++) {
+                    Block mat=h==0 ? (bay<1.6?NACRE:bay<2.8?DEEP:bay>6.5?STRAND:Blocks.PURPUR_BLOCK)
+                            : h==depth-1 ? STRAND : SHALE;
+                    c.setBlockState(p.set(x,y-h,z),mat.defaultBlockState());
+                }
+                for(int h=1;h<=6;h++) c.setBlockState(p.set(x,y+h,z),Blocks.AIR.defaultBlockState());
+                if(bay<.85)c.setBlockState(p.setY(y),LANTERN.defaultBlockState());
+                boolean pillar=abs(abs(bz)-6)<.92 && abs(abs(bx)-3.4)<.97;
+                if(pillar) {
+                    int height=bz<0 && bx<0 ? 2 : 7;
+                    for(int h=1;h<=height;h++)
+                        c.setBlockState(p.setY(y+h),(h==1||h==height?STRAND:Blocks.PURPUR_PILLAR).defaultBlockState());
+                } else if(bay>6.36 && bx<2) {
+                    c.setBlockState(p.setY(y+1),(wear<-.22?MOSS:Blocks.PURPUR_SLAB).defaultBlockState());
+                    if(wear<-.22) c.setBlockState(p.setY(y+2),BELL.defaultBlockState());
+                } else if(bx>1.3 && bx<3.6 && abs(bz)<3.7) {
+                    c.setBlockState(p.setY(y+1),(bx>2.65?STRAND:Blocks.PURPUR_SLAB).defaultBlockState());
+                }
+                if(bz+bx*.8>-6+wear && (bx>-3.6 || bz>2)) {
+                    int high=y+7+(int)max(0,3-bay*.41);
+                    c.setBlockState(p.setY(high),(bay>6.25 || abs(bx)<.66 ? STRAND : Blocks.PURPUR_BLOCK).defaultBlockState());
+                    c.setBlockState(p.setY(high+1),Blocks.PURPUR_SLAB.defaultBlockState());
+                    if(bay<.91) {
+                        c.setBlockState(p.setY(high-1),DEEP.defaultBlockState());
+                        c.setBlockState(p.setY(high-2),PEARL.defaultBlockState());
+                    }
+                }
+            }
+            // Tall, mismatched mooring beacons bracket the landings.
+            double lamp=abs(t-(w>0?66:148));
+            if (lamp<2.15 && abs(axis-5)<1.9) {
+                double r=max(lamp,abs(axis-5));
+                int height=w>0?11:8;
+                for(int h=-5;h<=height;h++) {
+                    double reach=h<=1 || h==height-3 || h==height-1 ? 2.1 : h<height-3 ? 1.24 : 1;
+                    if(r>reach) continue;
+                    Block mat=h==height-2 ? LANTERN : h==height?OPAL :
+                            h==0 || h==1 || h==height-3 || h==height-1 ? STRAND : Blocks.PURPUR_PILLAR;
+                    c.setBlockState(p.set(x,y+h,z),mat.defaultBlockState());
+                }
             }
             // Vault at the entrance. The dark recess is visible from both landings.
             if (abs(t-40)<2.4 && axis<12) {
@@ -257,7 +417,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                 c.setBlockState(p.set(x,y-1,z),DEEP.defaultBlockState());
                 if (q>2 && abs(u-8*rint(u/8))<.8) {
                     for(int k=-5;k<=1;k++) c.setBlockState(p.set(x,y+k,z),Blocks.PURPUR_PILLAR.defaultBlockState());
-                    c.setBlockState(p.set(x,y+2,z),PEARL.defaultBlockState());
+                    c.setBlockState(p.set(x,y+2,z),LANTERN.defaultBlockState());
                 }
             }
         }
