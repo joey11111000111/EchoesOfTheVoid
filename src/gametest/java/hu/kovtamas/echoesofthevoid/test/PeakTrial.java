@@ -15,13 +15,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 final class PeakTrial {
+    static final boolean RANGE=Boolean.getBoolean("echoes.rangeTrial");
     static final String END="execute in minecraft:the_end run ";
     static final String START=END+"tp @a -1661.5 116 6780.5 -20 1";
     static void run(ClientGameTestContext context) {
         WindFieldTest.main(new String[0]);
         TestWorldSave save;
         try (var world=context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s->{
-            s.setName(Boolean.getBoolean("echoes.shoreTrial") ? "Inverted Peaks II" : "Inverted Peaks");
+            s.setName(RANGE ? "Inverted Peaks III" :
+                    Boolean.getBoolean("echoes.shoreTrial") ? "Inverted Peaks II" : "Inverted Peaks");
             s.setSeed("2612");
             s.setAllowCommands(true);
         }).create()) {

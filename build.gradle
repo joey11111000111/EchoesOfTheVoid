@@ -7,8 +7,9 @@ def spires = providers.gradleProperty('spires').isPresent()
 def eternal = providers.gradleProperty('eternal').isPresent()
 def peaks = providers.gradleProperty('peaks').isPresent()
 def shore = providers.gradleProperty('shore').isPresent()
-def trial = shore ? 'Shore' : peaks ? 'Peaks' : eternal ? 'Eternal' : spires ? 'Spires' : currents ? 'Currents' : 'Gardens'
-def worldName = [Shore:'Inverted Peaks II', Peaks:'Inverted Peaks', Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
+def range = providers.gradleProperty('range').isPresent()
+def trial = range ? 'Range' : shore ? 'Shore' : peaks ? 'Peaks' : eternal ? 'Eternal' : spires ? 'Spires' : currents ? 'Currents' : 'Gardens'
+def worldName = [Range:'Inverted Peaks III', Shore:'Inverted Peaks II', Peaks:'Inverted Peaks', Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
 def previewDir = 'run-' + trial.toLowerCase(Locale.ROOT)
 def previewName = worldName.replace(' ', '')
 version = project.mod_version
@@ -72,8 +73,9 @@ if (providers.gradleProperty('clientTests').isPresent()) {
         systemProperty 'echoes.currentTrial', currents.toString()
         systemProperty 'echoes.spireTrial', spires.toString()
         systemProperty 'echoes.eternalTrial', eternal.toString()
-        systemProperty 'echoes.peakTrial', (peaks || shore).toString()
-        systemProperty 'echoes.shoreTrial', shore.toString()
+        systemProperty 'echoes.peakTrial', (peaks || shore || range).toString()
+        systemProperty 'echoes.shoreTrial', (shore || range).toString()
+        systemProperty 'echoes.rangeTrial', range.toString()
         systemProperty 'echoes.crystalTrial', providers.gradleProperty('crystals').isPresent().toString()
     }
 
@@ -89,7 +91,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
         doLast {
             def options = file("${previewDir}/options.txt")
             if (!options.exists()) {
-                options.text = 'version:4790\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:16\nsoundCategory_music:0.38\n'
+                options.text = "version:4790\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:${range ? 22 : 16}\nsoundCategory_music:0.38\n"
             }
         }
     }
