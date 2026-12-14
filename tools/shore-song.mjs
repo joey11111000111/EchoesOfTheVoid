@@ -1,5 +1,4 @@
-// "The Lights We Left", original score for Inverted Peaks.
-// Three detuned felt strings per key, bowed harmonics and a distant glass answer.
+// The harbour bell. The score is in soundings.mjs.
 import {spawnSync} from 'node:child_process'
 import {assets,random} from './pixels.mjs'
 const sr=44100, tau=2*Math.PI, sin=Math.sin
@@ -83,49 +82,3 @@ function phrase(at,notes,shift=0,level=1,kind='felt',pace=1){
 init(7)
 phrase(.02,call,0,1,'glass',.68)
 encode('last_bell',.46,true)
-
-init(152)
-const answer=[[0,66,.46],[1.18,69,.39],[1.92,71,.5],[3.58,64,.28],[5.1,62,.45]]
-const crest=[[0,78,.58],[.87,76,.42],[1.42,74,.49],[2.61,81,.57],[3.89,78,.36],[5.62,76,.43]]
-const falling=[[0,74,.54],[.63,73,.39],[1.56,71,.43],[3.1,66,.41],[4.56,69,.36]]
-phrase(1.2,call)
-phrase(8.7,answer)
-phrase(17.2,call,0,.8,'felt',1.14)
-phrase(25.6,falling)
-phrase(32.4,[[0,67,.39],[1.4,66,.36],[2.26,62,.46],[4.1,64,.29]])
-phrase(41.8,call,12,.34,'glass',1.35)
-phrase(50.7,answer,0,.76)
-phrase(58.7,[[0,66,.38],[.84,69,.42],[1.73,74,.45],[3.16,76,.47],[5.27,73,.33]])
-phrase(68.1,call,0,.86,'felt',.94)
-phrase(74.6,crest)
-phrase(82.1,falling)
-phrase(89.5,call,12,.41,'glass')
-phrase(90.3,call,0,.95)
-phrase(97.1,crest,0,.87)
-phrase(104.7,[[0,76,.56],[1.4,74,.49],[2.3,73,.36],[3.81,71,.41],[5.62,69,.38]])
-phrase(116.9,answer,12,.26,'glass',1.29)
-phrase(128.7,call,0,.74,'felt',1.33)
-phrase(138,[[0,66,.36],[1.28,64,.28],[3.72,62,.31],[5.84,69,.17]])
-// The left hand grows from single incomplete intervals to a travelling eighth-note figure.
-const chords=[
- [2,43,50,59,66],[9,38,45,54,64],[16.4,35,42,50,57],[24,45,52,61,64],
- [31.3,40,47,55,62],[38.8,43,50,59,66],[49.1,38,45,54,61],[56.9,42,49,57,64],
- [66.9,43,50,59,66],[74.1,38,45,54,64],[81.3,35,42,50,57],[88.8,43,50,59,66],
- [96.4,38,45,54,61],[103.9,45,52,59,64],[112.2,40,47,55,62],[120.7,43,50,59,66],
- [130,43,50,59,66],[137.7,38,45,54,64]]
-chords.forEach(([at,bass,fifth,third,ninth],index)=>{
-    const moving=index>=6&&index<14
-    const scale=moving?.96:index===5||index===15?.32:.67
-    if(index!==15)phrase(at,[[0,bass,.58],[.15,fifth,.32],[.41,third,.24]],0,scale)
-    if(moving)phrase(at,[[1.65,fifth,.27],[2.37,third,.2],[3.08,ninth,.21],[4.66,third,.24],[5.23,fifth,.21]],0,scale)
-    note(at-.9,bass,.49*scale,'choir',12,-.14)
-    note(at+.8,fifth,.32*scale,'choir',10,.29)
-    if(index>1)note(at+1.9,ninth,.19*scale,'choir',9,.15)
-})
-for(const [at,key,len,bend,vol] of [[12,50,10,-.04,.23],[19,54,9,-.009,.24],
-    [26,52,10,.013,.21],[35,47,12,-.055,.25],[45,45,11,.05,.14],[52,50,9,-.018,.28],
-    [58,54,12,-.02,.3],[67,59,9,-.03,.33],[73,57,8,.014,.29],[78,54,10,.01,.25],
-    [84,50,10,-.035,.33],[90,55,9,-.015,.32],[96,57,11,.014,.38],[104,52,11,.04,.32],
-    [113,47,13,-.06,.23],[121,43,12,-.018,.18],[132,50,12,-.013,.16]])
-    note(at,key,vol,'bow',len,-.26,bend)
-encode('soundings',.62)
