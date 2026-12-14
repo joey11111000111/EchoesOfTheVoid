@@ -12,6 +12,15 @@ final class Shipyard {
     private static final Block PLANK=Blocks.PURPUR_BLOCK, BEAM=Blocks.PURPUR_PILLAR;
     private static final Block SLAB=Blocks.PURPUR_SLAB, BRICK=Blocks.END_STONE_BRICKS;
 
+    // Inverse of PeakFeature's bank reflection and rotation. Use actual mast and
+    // walkway blocks as witnesses so older ranges without a ship stay untouched.
+    static BlockPos station(PeakRoutes.Range range, double dock, double t, int y) {
+        var lane=range.lane();
+        double across=(range.salt()&1)==0 ? dock : dock-188;
+        return new BlockPos((int)round(range.x()+across*lane.dz()-t*lane.dx()),y,
+                (int)round(range.z()-across*lane.dx()-t*lane.dz()));
+    }
+
     static void build(ChunkAccess c,BlockPos.MutableBlockPos p,int x,int z,double u,double t,int y,
                       double wear,boolean bridge) {
         double s=u-24, w=t-172, a=abs(w);

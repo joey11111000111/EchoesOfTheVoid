@@ -14,11 +14,12 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.Entity;
 
 import static java.lang.Math.*;
 
 /** Local +Z points forward. Use the same luminous, untextured facets as the whale. */
-public final class SpiritRenderer extends EntityRenderer<PeakSpirit, SpiritRenderer.State> {
+public final class SpiritRenderer<T extends Entity> extends EntityRenderer<T, SpiritRenderer.State> {
     private static final Identifier WHITE = GardenContent.id("textures/entity/spirit.png");
 
     // WalkAnimation advances four units per block. During stance the foot moves back
@@ -35,13 +36,15 @@ public final class SpiritRenderer extends EntityRenderer<PeakSpirit, SpiritRende
     }
 
     static final class State extends EntityRenderState {
-        boolean roe;
+        boolean roe, builder;
+        int trim;
         float yaw, look, pitch, stride, speed;
     }
 
     public static void register() {
         EntityRenderers.register(PeakSpirit.ROE, SpiritRenderer::new);
         EntityRenderers.register(PeakSpirit.CRAB, SpiritRenderer::new);
+        EntityRenderers.register(Shipwright.TYPE, SpiritRenderer::new);
     }
 
     private SpiritRenderer(EntityRendererProvider.Context context) {
@@ -51,8 +54,15 @@ public final class SpiritRenderer extends EntityRenderer<PeakSpirit, SpiritRende
 
     @Override public State createRenderState() { return new State(); }
 
-    @Override public void extractRenderState(PeakSpirit mob, State s, float partial) {
-        super.extractRenderState(mob, s, partial);
+    @Override public void extractRenderState(T entity, State s, float partial) {
+        super.extractRenderState(entity, s, partial);
+        s.builder=entity instanceof Shipwright;
+        if(s.builder) {
+            s.yaw=entity.getYRot(partial);
+            s.trim=(int)(entity.getUUID().getMostSignificantBits()&3);
+            return;
+        }
+        var mob=(PeakSpirit)entity;
         s.roe = mob.roe();
         s.yaw = Mth.rotLerp(partial, mob.yBodyRotO, mob.yBodyRot);
         s.look = Mth.wrapDegrees(Mth.rotLerp(partial, mob.yHeadRotO, mob.yHeadRot)-s.yaw);
@@ -67,7 +77,9 @@ public final class SpiritRenderer extends EntityRenderer<PeakSpirit, SpiritRende
         stack.scale(1/16f,1/16f,1/16f);
         out.submitCustomGeometry(stack, RenderTypes.entityCutout(WHITE), (pose, vertices) -> {
             var mesh = new Mesh(pose, vertices, s);
-            if (s.roe) mesh.roe(); else mesh.crab();
+            if (s.builder) mesh.build();
+            else if (s.roe) mesh.roe();
+            else mesh.crab();
         });
         stack.popPose();
     }
@@ -85,6 +97,52 @@ public final class SpiritRenderer extends EntityRenderer<PeakSpirit, SpiritRende
             this.out=out;
             this.s=s;
             time=s.ageInTicks*.08;
+        }
+
+        void build() {
+            int trim=s.trim==0 ? JADE : s.trim==1 ? LILAC : STAR;
+            double beat=time*1.6+s.trim*2.15;
+            double stroke=pow(max(0,sin(beat)),3);
+            double y=.3*sin(time)-.85*stroke;
+            // Short work coat, broad sash, apron and a tiny three-stitch maker's mark.
+            for(int side:new int[]{-1,1}) {
+                double z=side*1.55;
+                beam(side*2.3,11+y,0,side*3,2,z,3.8,3.1,INDIGO);
+                box(side*3,1.3,z+.55,3.65,2.4,5.1,DEEP);
+                box(side*3,3,z,3.7,1.1,3.7,trim);
+            }
+            box(0,15+y,0,9,13,5,DUSK);
+            box(0,11+y,.2,9.6,5,5.6,INDIGO);
+            box(0,13.3+y,0,10,1.5,6.35,DEEP);
+            box(0,13.3+y,3.3,2.5,1.8,.65,STAR);
+            box(0,17.4+y,2.6,6,6.4,.85,DEEP);
+            for(int i=-1;i<=1;i++) box(i*1.55,17.5+y-abs(i),3.12,.8,1.5,.4,trim);
+            box(0,21+y,0,10,2.3,6.6,trim);
+            box(0,25.9+y,0,8,7.8,7.5,DEEP);
+            box(0,29.3+y,0,9,2.8,8.5,INDIGO);
+            box(0,28.25+y,.4,9.8,1.35,9.8,trim);
+            box(0,28.3+y,5.45,7.5,.8,2.2,DUSK);
+            for(int side:new int[]{-1,1}) {
+                box(side*1.9,25.6+y,3.82,1.32,1.85,.44,FOAM);
+                box(side*4.12,26+y,-.8,1,3,3,DUSK);
+                box(side*4.58,26+y,-.75,.4,1.4,1.4,STAR);
+            }
+            beam(-5,20+y,0,-6,14+y,1,3.6,3,DUSK);
+            beam(-6,14+y,1,-4.8,13+y,4,3,2.6,LILAC);
+            // Pivot the tool about the grip. The working hand and elbow follow the arc.
+            double hand=18+y-5*stroke, reach=6+stroke*3;
+            beam(5,20+y,0,7,16+y-stroke*2,2,3.6,3,DUSK);
+            beam(7,16+y-stroke*2,2,6,hand,reach,3,2.7,LILAC);
+            box(6,hand,reach,3.1,3,3,FOAM);
+            double a=.25+stroke*1.72, dy=cos(a), dz=sin(a);
+            double h=hand+8*dy, z=reach+8*dz;
+            beam(6,hand-4*dy,reach-4*dz,6,h+dy,z+dz,1.35,1.35,STAR);
+            // Cant the head outwards, keeping it perpendicular to the handle.
+            double rx=.72, ry=sqrt(1-rx*rx)*dz, rz=-sqrt(1-rx*rx)*dy;
+            beam(6-4*rx,h-4*ry,z-4*rz,6+4*rx,h+4*ry,z+4*rz,2.1,2.1,JADE);
+            for(int end:new int[]{-1,1})
+                beam(6+end*4*rx,h+end*4*ry,z+end*4*rz,
+                        6+end*6*rx,h+end*6*ry-1.6*dy,z+end*6*rz-1.6*dz,2,.75,FOAM);
         }
 
         void roe() {

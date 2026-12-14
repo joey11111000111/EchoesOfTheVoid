@@ -7,6 +7,7 @@ import hu.kovtamas.echoesofthevoid.WhaleRenderer;
 import hu.kovtamas.echoesofthevoid.WhaleHud;
 import hu.kovtamas.echoesofthevoid.SpiritRenderer;
 import net.fabricmc.api.ClientModInitializer;
+import hu.kovtamas.echoesofthevoid.MendingScreen;
 
 public final class EchoesClient implements ClientModInitializer {
     @Override
@@ -16,6 +17,7 @@ public final class EchoesClient implements ClientModInitializer {
         WhaleRenderer.register();
         WhaleHud.register();
         SpiritRenderer.register();
+        MendingScreen.register();
         EchoesOfTheVoid.LOGGER.info("Echoes of the Void client initialized");
     }
 }
