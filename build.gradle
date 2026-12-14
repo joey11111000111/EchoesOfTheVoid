@@ -34,6 +34,7 @@ loom {
     if (providers.gradleProperty('gardenPreview').isPresent()) {
         runs.client {
             runDir previewDir
+            vmArg "-Dechoes.previewWorld=${previewName}"
             programArgs '--quickPlaySingleplayer', previewName, '--username', 'Player0',
                     '--width', '1280', '--height', '720'
         }
@@ -84,6 +85,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
     }
 
     tasks.named('runClientGameTest') {
+        systemProperty 'echoes.rematch', providers.gradleProperty('rematch').isPresent().toString()
         systemProperty 'echoes.dragonTrial', dragon.toString()
         systemProperty 'echoes.currentTrial', currents.toString()
         systemProperty 'echoes.spireTrial', spires.toString()

@@ -121,6 +121,53 @@ final class DragonTrial {
         }
     }
 
+    static void rematch(ClientGameTestContext c) {
+        try (var world=c.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+            s.setName("Second victory");
+            s.setSeed("2612");
+            s.setAllowCommands(true);
+        }).create()) {
+            var server=world.getServer();
+            server.runCommand("gamemode creative @a");
+            server.runCommand(END+"tp @a -88.5 114 24.5 -90 0");
+            server.runCommand("item replace entity @a armor.head with echoes_of_the_void:echo_lens");
+            c.waitFor(m -> m.level!=null && m.level.dimension()==Level.END,1200);
+            for(int i=0;i<100 && server.computeOnServer(s -> s.getLevel(Level.END).getDragons().isEmpty());i++)
+                c.waitTicks(10);
+            server.runCommand(END+"kill @e[type=minecraft:ender_dragon]");
+            c.waitFor(m -> VoidCurrents.age(m.level.getGameTime())>=300 && EternalGeometry.hasPortalLift(m.level),650);
+            long start=c.computeOnClient(m -> m.level.getGameTime()-VoidCurrents.age(m.level.getGameTime()));
+            server.runOnServer(s -> {
+                var end=s.getLevel(Level.END);
+                var fight=end.getDragonFight();
+                var center=((hu.kovtamas.echoesofthevoid.mixin.DragonFightAccessor)fight).echoesOfTheVoid$exitPortalLocation();
+                for(var direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    var p=center.above().relative(direction,3);
+                    end.addFreshEntity(new EndCrystal(end,p.getX()+.5,p.getY(),p.getZ()+.5));
+                }
+                fight.tryRespawn();
+            });
+            c.waitFor(m -> !EternalGeometry.hasPortalLift(m.level),100);
+            c.waitTicks(30);
+            c.takeScreenshot("rematch");
+            for(int i=0;i<85 && server.computeOnServer(s -> s.getLevel(Level.END).getDragons().isEmpty());i++) {
+                c.runOnClient(m -> {
+                    if(EternalGeometry.hasPortalLift(m.level) || m.level.getGameTime()-VoidCurrents.age(m.level.getGameTime())!=start)
+                        throw new AssertionError("Only the Heart should be silent");
+                });
+                c.waitTicks(10);
+            }
+            server.runCommand(END+"kill @e[type=minecraft:ender_dragon]");
+            c.waitFor(m -> EternalGeometry.hasPortalLift(m.level),300);
+            c.waitTicks(26);
+            c.takeScreenshot("second_heart");
+            c.waitTicks(50);
+            c.takeScreenshot("second_victory");
+            if(c.computeOnClient(m -> m.level.getGameTime()-VoidCurrents.age(m.level.getGameTime())!=start))
+                throw new AssertionError("Ring restarted on second victory");
+        }
+    }
+
     private static void snapshot(Path source, Path destination) {
         try (var files = Files.walk(source)) {
             for (var file : files.toList()) {
