@@ -94,6 +94,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
         systemProperty 'echoes.shoreTrial', (shore || range).toString()
         systemProperty 'echoes.rangeTrial', range.toString()
         systemProperty 'echoes.yardTrial', yard.toString()
+        if (providers.gradleProperty('spirits').isPresent()) systemProperty 'echoes.previewWorld', 'Peak spirits'
         systemProperty 'echoes.spiritTrial', providers.gradleProperty('spirits').isPresent().toString()
         systemProperty 'echoes.whaleTrial', providers.gradleProperty('whale').isPresent().toString()
         systemProperty 'echoes.crystalTrial', providers.gradleProperty('crystals').isPresent().toString()

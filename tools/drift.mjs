@@ -1,5 +1,7 @@
 import {sprite, random, json, item, block, recipe, assets} from './pixels.mjs'
 
+// Neutral texel for the depth-tested, vertex-coloured spirit meshes.
+sprite('entity/spirit',dot=>dot(0,0,'ffffff'),1,1)
 const ink=['272039','494066','77679a','bc96cf','cbd5ff','357083','46b4bc','83f9ea','f6ffda']
 function icon(name,rows) {
     sprite('item/'+name, (_,fill)=>fill((x,y)=>ink[rows[y]?.[x]]))
@@ -29,7 +31,7 @@ sprite('entity/equipment/humanoid/echo_lens',dot=>{
     }
     for(const x of [8,12]) for(let y=0;y<3;y++) for(let i=0;i<4;i++)
         dot(x+i,11+y,ink[[[1,5,5,1],[5,8,7,5],[1,6,5,1]][y][i]])
-},64,64)
+},64,32)
 json(assets+'equipment/echo_lens',{layers:{humanoid:[{texture:'echoes_of_the_void:echo_lens'}]}})
 recipe('echo_lens',{S:'echoes_of_the_void:sky_silk',G:'minecraft:glass',P:'minecraft:ender_pearl'},
     ['SSS','GPG'],'echoes_of_the_void:sky_silk')

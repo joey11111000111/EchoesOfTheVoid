@@ -16,6 +16,20 @@ public final class SpiritTrial {
         }).create()) {
             save=world.getWorldSave();
             var server=world.getServer();
+            server.runOnServer(s -> {
+                var player=s.getPlayerList().getPlayers().getFirst();
+                var recipes=s.getRecipeManager().getRecipes().stream()
+                        .filter(r -> r.id().identifier().getNamespace().equals(EchoesOfTheVoid.MOD_ID)).toList();
+                System.out.println("Preview recipes "+recipes.size());
+                if(recipes.isEmpty() || recipes.stream().anyMatch(r -> !player.getRecipeBook().contains(r.id())))
+                    throw new AssertionError("Incomplete recipe book");
+            });
+            server.runCommand("item replace entity @a armor.head with echoes_of_the_void:echo_lens");
+            c.waitTicks(10);
+            c.runOnClient(m -> m.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(m.player)));
+            c.waitTicks(8);
+            c.takeScreenshot("lens");
+            c.runOnClient(m -> m.setScreen(null));
             server.runCommand("difficulty peaceful");
             server.runCommand("gamemode creative @a");
             server.runCommand("gamerule minecraft:spawn_mobs true");
@@ -53,6 +67,28 @@ public final class SpiritTrial {
                 c.waitTicks(8);
                 c.takeScreenshot(roe?"roe":"crab");
             }
+            // Let each animal walk a level, unobstructed stretch. Observe real client interpolation.
+            server.runCommand(tp+"-1665 225 6970 0 12");
+            server.runCommand("execute in minecraft:the_end run fill -1679 224 6968 -1650 224 6978 minecraft:end_stone");
+            for (boolean roe : new boolean[]{true,false}) {
+                int id=server.computeOnServer(s -> {
+                    var end=s.getLevel(Level.END);
+                    var mob=(roe?PeakSpirit.ROE:PeakSpirit.CRAB).create(end,net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    mob.snapTo(-1669.5,225,6974.5,-90,0);
+                    mob.removeAllGoals(g -> true);
+                    end.addFreshEntity(mob);
+                    mob.setOnGround(true);
+                    if(!mob.getNavigation().moveTo(-1654,225,6974,1)) throw new AssertionError("Missing path");
+                    return mob.getId();
+                });
+                c.waitFor(m -> m.level.getEntity(id) instanceof PeakSpirit a && a.getX()>-1666.5 && a.walkAnimation.speed()>.1,160);
+                c.takeScreenshot(roe?"stride":"scuttle");
+                c.waitTicks(3);
+                c.takeScreenshot(roe?"stride2":"scuttle2");
+                server.runOnServer(s -> s.getLevel(Level.END).getEntity(id).discard());
+            }
+            server.runCommand(tp+"-1665 117 6970 0 15");
+            c.waitTicks(12);
         }
         try(var restored=save.open()) {
             c.waitTicks(35);

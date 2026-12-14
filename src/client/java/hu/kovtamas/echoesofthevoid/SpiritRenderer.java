@@ -10,6 +10,8 @@ import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -17,6 +19,21 @@ import static java.lang.Math.*;
 
 /** Local +Z points forward. Use the same luminous, untextured facets as the whale. */
 public final class SpiritRenderer extends EntityRenderer<PeakSpirit, SpiritRenderer.State> {
+    private static final Identifier WHITE = GardenContent.id("textures/entity/spirit.png");
+
+    // WalkAnimation advances four units per block. During stance the foot moves back
+    // exactly as far as the body advances. Swing comes forward on a lifted arc.
+    record Step(double reach, double lift) {
+        static Step at(double distance, double offset, double length, double height, double weight) {
+            double cycle = distance/length + offset;
+            double phase = cycle-floor(cycle);
+            double stance = .56;
+            double swing = max(0,(phase-stance)/(1-stance));
+            double along = phase<stance ? stance/2-phase : stance*(swing*swing*(3-2*swing)-.5);
+            return new Step(weight*16*length*along, weight*height*pow(sin(PI*swing),2));
+        }
+    }
+
     static final class State extends EntityRenderState {
         boolean roe;
         float yaw, look, pitch, stride, speed;
@@ -40,15 +57,15 @@ public final class SpiritRenderer extends EntityRenderer<PeakSpirit, SpiritRende
         s.yaw = Mth.rotLerp(partial, mob.yBodyRotO, mob.yBodyRot);
         s.look = Mth.wrapDegrees(Mth.rotLerp(partial, mob.yHeadRotO, mob.yHeadRot)-s.yaw);
         s.pitch = mob.getXRot(partial);
-        s.stride = mob.walkAnimation.position(partial);
-        s.speed = mob.walkAnimation.speed(partial);
+        s.stride = mob.walkAnimation.position(partial)/4;
+        s.speed = min(1, mob.walkAnimation.speed(partial)*3);
     }
 
     @Override public void submit(State s, PoseStack stack, SubmitNodeCollector out, CameraRenderState camera) {
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(-s.yaw));
         stack.scale(1/16f,1/16f,1/16f);
-        out.submitCustomGeometry(stack, RenderTypes.debugQuads(), (pose, vertices) -> {
+        out.submitCustomGeometry(stack, RenderTypes.entityCutout(WHITE), (pose, vertices) -> {
             var mesh = new Mesh(pose, vertices, s);
             if (s.roe) mesh.roe(); else mesh.crab();
         });
@@ -71,26 +88,28 @@ public final class SpiritRenderer extends EntityRenderer<PeakSpirit, SpiritRende
         }
 
         void roe() {
-            double breath=.22*sin(time)+s.speed*.37*abs(sin(s.stride));
+            double breath=.22*sin(time)+s.speed*.39*cos(4*PI*s.stride/1.05);
             box(0,14+breath,0,9,8,16,DUSK);
-            box(0,17+breath,-1,8,3,14,JADE);
+            box(0,17.35+breath,-.82,9.12,2.4,14,JADE);
             box(0,11+breath,1,7,3,12,LILAC);
             beam(0,14+breath,5,0,22+breath,8,6,4,JADE);
             beam(0,13+breath,8,0,21+breath,10,3,2,FOAM);
             beam(0,16+breath,-7,0,18+sin(time),-12,3,1,FOAM);
             for (int side : new int[]{-1,1}) {
                 for (int end : new int[]{-1,1}) {
-                    double step=side*end*cos(s.stride*.75)*s.speed;
-                    double x=side*3, z=end*5.7, knee=z+step*2-end*.85;
-                    double foot=z+step*4, lift=max(0,side*end*sin(s.stride*.75))*s.speed*2;
-                    beam(x,14+breath,z,x,6,knee,3,1.8,DUSK);
-                    beam(x,6,knee,x,1+lift,foot,1.75,1.25,LILAC);
-                    box(x,.9+lift,foot,1.75,1.8,2,FOAM);
+                    // Four distinct beats. Hind hocks fold back, front knees forward.
+                    var step=Step.at(s.stride,(side<0?.5:0)+(end>0?.25:0),1.05,3.8,s.speed);
+                    double x=side*2.85, z=end*5.45, foot=z+step.reach;
+                    double knee=z+step.reach*.5+end*(.72+step.lift*.62);
+                    double joint=6.6+step.lift*.52+breath*.4;
+                    beam(x,12.9+breath,z,x,joint,knee,2.85,1.9,DUSK);
+                    beam(x,joint+.2,knee,x,1+step.lift,foot,1.78,1.25,LILAC);
+                    box(x,.9+step.lift,foot+.18,1.75,1.8,2.1,FOAM);
                 }
                 for (int i=0;i<5;i++)
                     box(side*4.52,15+breath-i%2,-6+2.25*i,.25,.8,.8,i%2==0?FOAM:JADE);
             }
-            double y=22+breath;
+            double y=22+breath+s.speed*.32*sin(4*PI*s.stride/1.05);
             pivot=new Vec3(0,y,8);
             box(0,y,9,6.6,6.2,7,DUSK);
             box(0,y-1.6,13,4.6,3.2,4,FOAM);
@@ -112,19 +131,21 @@ public final class SpiritRenderer extends EntityRenderer<PeakSpirit, SpiritRende
             double y=4+.28*sin(time*1.5);
             for (int side : new int[]{-1,1}) {
                 for (int i=0;i<3;i++) {
-                    double a=s.stride*1.9+i*2.1+side*PI/2;
-                    double z=-4+i*3+s.speed*1.7*cos(a);
-                    double tip=max(0,sin(a))*s.speed*1.6;
-                    beam(side*3,y,z,side*7,y+.3,z,1.6,1.2,INDIGO);
-                    beam(side*7,y+.3,z,side*8,tip,z+.8,1.2,.5,LILAC);
+                    // Alternate tripods. Plant the toes wider than the shoulders.
+                    var step=Step.at(s.stride,(side<0?.5:0)+i*.5,.53,2.35,s.speed);
+                    double z=-4+i*3, knee=z+step.reach*.52;
+                    double arch=y+.4+step.lift*.62;
+                    beam(side*3,y,z,side*7,arch,knee,1.6,1.2,INDIGO);
+                    beam(side*7,arch,knee,side*(8.5+step.lift*.35),step.lift,z+step.reach,1.25,.5,LILAC);
                 }
-                beam(side*3,y,3,side*6,y+1,7,1.3,2,INDIGO);
-                box(side*6,y+1,7,2.7,2.4,3.5,LILAC);
-                box(side*6,y+1,9,2,1.5,1.1,STAR);
+                double claw=side*.45*s.speed*sin(s.stride*2*PI/.53);
+                beam(side*3,y,3,side*6,y+1+claw,7,1.3,2,INDIGO);
+                box(side*6,y+1+claw,7,2.7,2.4,3.5,LILAC);
+                box(side*6,y+1+claw,9,2,1.5,1.1,STAR);
             }
             box(0,y,0,10,4,10,DEEP);
             box(0,y+2,-1,12,2,11,LILAC);
-            box(0,y+3.4,-1,11,1,10,STAR);
+            box(0,y+3.36,-1,11,1,10,STAR);
             box(0,y+5,-1,10,3,9,INDIGO);
             box(0,y+7,-1,7,2,6,LILAC);
             box(0,y+8.3,-1,3,1,3,FOAM);
@@ -172,7 +193,8 @@ public final class SpiritRenderer extends EntityRenderer<PeakSpirit, SpiritRende
             vertex(points[d],color);
         }
         void vertex(Vec3 v,int color) {
-            out.addVertex(pose,(float)v.x,(float)v.y,(float)v.z).setColor(color);
+            out.addVertex(pose,(float)v.x,(float)v.y,(float)v.z).setColor(color).setUv(.5f,.5f)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xf000f0).setNormal(0,1,0);
         }
     }
 }
