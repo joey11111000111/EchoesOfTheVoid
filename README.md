@@ -1,15 +1,24 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.3.0-dev változatban megjelent az Inverted Peaks. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+A 0.3.1-dev változatban az Inverted Peaks új barlangokat, fennsíkokat, kikötőket és termeszthető kristályokat kapott. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
 
-## Inverted Peaks · első játékpróba
+## Inverted Peaks · második játékpróba
 
-Indítsd el a [Play-Peaks.bat](Play-Peaks.bat) fájlt. A saját mentésed a `run-peaks/saves/InvertedPeaks` mappában marad. Az indító csak hiányzó világot készít elő. Az első látképhez érdemes megvárni a távoli szigetek betöltését. Az induló látótávolság 16 chunk.
+Indítsd el a [Play-Shore.bat](Play-Shore.bat) fájlt. A második próba a `run-shore/saves/InvertedPeaksII` mappába ment. A [Play-Peaks.bat](Play-Peaks.bat) továbbra is az első próba mentését nyitja meg ugyanazzal a friss moddal, így a már bejárt terepet össze lehet hasonlítani az újjal. Az indítók csak hiányzó világot készítenek elő. Az első látképhez érdemes megvárni a távoli szigetek betöltését. Az induló látótávolság 16 chunk.
 
 Az elytra és a csizma már rajtad van. A lencse a gyorselérési sávban vár, hogy először szabadon láthasd a tájat. Sétálj le a peremről, majd nyomj egy Space-t. A szélhez vedd fel a lencsét a sisak helyére. A mély sodrásokból kilépve kevés magasságod marad, legyen kéznél rakéta. Békés túlélő mód, megtartott felszerelés, kikapcsolt esési sérülés. A void továbbra is halálos.
 
-A rajthelyre az `/execute in minecraft:the_end run tp @s -1661.5 116 6780.5 -20 1` paranccsal térhetsz vissza. A *Soundings* szünetekkel szól. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. Külön is meghallgatható a `/playsound echoes_of_the_void:music.soundings music @s` paranccsal.
+A rajthelyre az `/execute in minecraft:the_end run tp @s -1661.5 116 6780.5 -20 1` paranccsal térhetsz vissza. A *The Lights We Left* szünetekkel szól. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. Külön is meghallgatható a `/playsound echoes_of_the_void:music.soundings music @s` paranccsal.
+
+<details>
+<summary>Gravitite termesztése és a szilánkok felhasználása</summary>
+
+A próba felszerelésében három sarjadó déropál van. Építs egy 5×5-ös Wind Spire-t, és helyezd az egyik sarjadó tömböt 20 blokkal a szélszív fölé. Bontsd vissza az ideiglenes támaszokat. A csúcs alatt maradjon szabad a levegő útja. Természetes Void Current is jó, amíg aktív. A vízszintes Void Stream nem táplálja a kristályt.
+
+A közelben maradva a kristály véletlenszerű időközönként egy blokkal nyúlik lefelé, legfeljebb 14 blokkig. A szél elültével megmarad az addigi hossz. Üres kézzel jobb kattintás a csúcsra egy szilánkot ad, ha van helyed, rögtön a felszerelésedbe. A tő tovább nőhet. Négy szilánk négyzetben árapályüveget ad. Egy purpurblokk körül keresztben négy szilánkból kikötői lámpás készíthető.
+
+</details>
 
 **Régebbi próbavilágok.** A hegység a külső End újonnan generált területein jöhet létre. A már elkészült terepet nem alakítjuk át. A régi és új területek találkozásánál éles határ maradhat. Egyes távoli streamek magassága a már bejárt helyeken is változik, ezért verzióváltás előtt érdemes leszállni. A próbaindító a többi világtól elkülönítve fut.
 
@@ -103,6 +112,8 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\dev.ps1 play` | Külön fejlesztői kliens kézi játékpróbához a `run/` könyvtárban |
 | `.\Play-Gardens.bat` | Az elkülönített, tartós első játékpróba, alap Fabric API-val |
 | `.\Play-Peaks.bat` | Külön hegyvidéki próba, előkészítés a `-PclientTests -Ppeaks preparePeaks` kapcsolókkal |
+| `.\Play-Shore.bat` | Második hegyvidéki próba a `-PclientTests -Pshore prepareShore` kapcsolókkal |
+| `.\gradlew.bat -PclientTests -Pcrystals runClientGameTest` | Kristálynövekedés és szüret elkülönített világban |
 | `.\Play-Spires.bat` | Külön építési próba a `run-spires/saves/WindSpire` alatt, előkészítés a `-PclientTests -Pspires prepareSpires` kapcsolókkal |
 | `.\Play-Eternal.bat` | Központi kör és ágak a `run-eternal/saves/EternalCurrent` alatt, előkészítés a `-PclientTests -Peternal prepareEternal` kapcsolókkal |
 | `.\Play-Currents.bat` | Külön repülési próba, hiányzó világ esetén automatikus előkészítés a `-PclientTests -Pcurrents prepareCurrents` kapcsolókkal |
@@ -116,4 +127,4 @@ Tartós tesztvilág a `run/saves/` alá kerülhet. A normál Minecraft-profilok 
 
 Ha a próba mentése még hiányzik, az indító előbb lefuttatja a `-PclientTests prepareGardens` feladatot. Ez új világot hoz létre, bejárja, újranyitja, ellenőrzi a felszerelést és a szabályokat, majd az első indításhoz lemásolja. Létező próbamappát nem ír felül. A mentést és a többi modot a Git nem tárolja.
 
-Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/peaks.mjs` és a `node tools/soundings.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.
+Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/soundings.mjs` és a `node tools/shore-song.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.

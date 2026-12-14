@@ -129,3 +129,11 @@ Maradnak az új színek, a spirál, a tartósság és az ugrás beállításai. 
 > Nekem is a B és a D tetszik. A D praktukusabb. Legyen a D, ha nem tetszik, akkor meg átalakíthatjuk a B-re.
 
 A választott D változatban a körre öt kivezető és öt visszavezető ág csatlakozik. A párok külső végeit azért hoztuk egymás közelébe, hogy kifelé repülve már látszódjon a hazaút is. A B változatban körben egyenletesebben oszlanának el a felváltva kifelé és befelé tartó ágak, így nagyobb út lenne megtalálni a visszautat. A kör neve Eternal Current. Az első győzelem előtt a harc környezete szélcsendes. Utána a tartós útvonalakra építők miatt az újraidézés nem zárja le a hálózatot.
+
+## 2026. december 14. · Inverted Peaks · 0.3.0-dev
+
+> Összességébe véve az az élményem, hogy már van egy ötletkezdemény, de "még nem járja át a lélek".
+
+Tamásnak bevált a lépték, a szintkülönbség és a sziklán átfutó Void Stream. A barlang és az átrepülőkapu túl szabályos, a híd személytelen, a fennsík felülről üres volt. A zene is hagyott ilyen hiányérzetet. Az új tájon fontos szempont, hogy megmaradjon a csend és az építkezésre hívó üres tér. A kristályoknál az ametiszt sarjadását és a cseppkő hosszú, csúcsba futó alakját képzeli el. A további növekedéshez feláramlást, a szürethez saját nyersanyagot szeretne.
+
+A második próba ugyanonnan indul, hogy könnyű legyen összehasonlítani az elsővel. A legfontosabb visszajelzés az lesz, akadt-e olyan hely, ahol Tamás magától időzött, vagy ahová szívesen visszatérne.

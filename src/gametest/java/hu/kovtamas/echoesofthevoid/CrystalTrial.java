@@ -4,11 +4,34 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class CrystalTrial {
+    public static void checkGrotto(ServerLevel end) {
+        int tips=0, roots=0, blooms=0, longest=0;
+        var pos=new BlockPos.MutableBlockPos();
+        for(int x=-1712;x<-1616;x++) for(int z=6936;z<7016;z++) {
+            var chunk=end.getChunk(x>>4,z>>4);
+            int length=0;
+            for(int y=212;y>=28;y--) {
+                var state=chunk.getBlockState(pos.set(x,y,z));
+                if(state.is(GardenContent.BELL)) blooms++;
+                if(state.is(GardenContent.SEED_OPAL)) roots++;
+                length=state.is(GardenContent.CRYSTAL) ? length+1 : 0;
+                if(state==Gravitite.segment(0)) {
+                    tips++;
+                    longest=Math.max(longest,length);
+                }
+            }
+        }
+        System.out.println("Grotto sample roots "+roots+" tips "+tips+" longest "+longest+" blooms "+blooms);
+        if(roots==0 || tips==0 || longest<5 || blooms==0) throw new AssertionError("Barren grotto and plateau");
+    }
+
     public static void run(ClientGameTestContext context) {
         try(var world=context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s->{
             s.setName("Crystal Test");
@@ -56,8 +79,36 @@ public final class CrystalTrial {
                 level.removeBlock(bud,false);
                 if(!level.isEmptyBlock(tip))throw new AssertionError("Unattached crystal");
                 System.out.println("Gravitite growth, pause, support, limit and harvest passed");
+                level.setBlockAndUpdate(bud,GardenContent.LANTERN.defaultBlockState());
+                if (level.getBlockState(bud).getValue(BlockStateProperties.LIT)) throw new AssertionError("Already lit");
+                level.getBlockState(bud).useWithoutItem(level,p,
+                        new BlockHitResult(Vec3.atCenterOf(bud),Direction.SOUTH,bud,false));
+                if (!level.getBlockState(bud).getValue(BlockStateProperties.LIT)) throw new AssertionError("No chime");
+                checkThermal(s.getLevel(Level.END));
+            });
+            context.waitTicks(160);
+            server.runOnServer(s->{
+                if (s.overworld().getBlockState(bud).getValue(BlockStateProperties.LIT))
+                    throw new AssertionError("Harbour light stuck on");
+                System.out.println("Natural current, shielding and harbour light passed");
             });
         }
+    }
+
+    private static void checkThermal(ServerLevel end) {
+        for (int i=5;i<16;i++) {
+            var t=WindField.thermal(i,-3,end.getGameTime());
+            if (t==null || t.strength(t.xAt(110),110,t.zAt(110))<.3) continue;
+            var root=BlockPos.containing(t.xAt(110),111,t.zAt(110));
+            end.getChunkAt(root);
+            for(int y=WindField.FLOOR;y<111;y++) end.removeBlock(root.atY(y),false);
+            end.setBlockAndUpdate(root,GardenContent.SEED_OPAL.defaultBlockState());
+            advance(end,root,1);
+            end.setBlockAndUpdate(root.below(20),Blocks.STONE.defaultBlockState());
+            advance(end,root,1);
+            return;
+        }
+        throw new AssertionError("Missing natural current");
     }
 
     private static void advance(ServerLevel level,BlockPos root,int size) {

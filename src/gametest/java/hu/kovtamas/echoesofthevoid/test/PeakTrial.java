@@ -1,6 +1,7 @@
 package hu.kovtamas.echoesofthevoid.test;
 
 import hu.kovtamas.echoesofthevoid.PeakFeature;
+import hu.kovtamas.echoesofthevoid.CrystalTrial;
 import hu.kovtamas.echoesofthevoid.WindField;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -52,6 +53,7 @@ final class PeakTrial {
                 int upper=end.getHeight(Heightmap.Types.WORLD_SURFACE,-1588,6991);
                 int lower=end.getHeight(Heightmap.Types.WORLD_SURFACE,-1493,6799);
                 System.out.println("Plateau heights "+upper+" / "+lower);
+                CrystalTrial.checkGrotto(end);
                 if(lower<55 || upper-lower<100 || upper-lower>150)
                     throw new AssertionError("Missing second island level");
                 var lane=WindField.stream(-4,17,0);
@@ -65,6 +67,15 @@ final class PeakTrial {
             server.runCommand(END+"tp @a -1545 78 6834 -27 -7");
             context.waitTicks(96);
             context.takeScreenshot("harbour");
+            server.runCommand(END+"tp @a -1493.5 78 6848.5 0 3");
+            context.waitTicks(45);
+            context.takeScreenshot("deck");
+            server.runCommand(END+"tp @a -1595 236 6892 4 25");
+            context.waitTicks(50);
+            context.takeScreenshot("plateau");
+            server.runCommand(END+"tp @a -1679 122 6937 -24 4");
+            context.waitTicks(50);
+            context.takeScreenshot("grotto");
             server.runCommand(END+"tp @a -1662 85 6780 -23 -6");
             context.waitTicks(100);
             context.takeScreenshot("range");
@@ -87,6 +98,10 @@ final class PeakTrial {
                     "echoes_of_the_void:strandstone 64","minecraft:crafting_table","minecraft:chest 2",
                     "echoes_of_the_void:aetherstone 32","echoes_of_the_void:gale_heart","minecraft:firework_rocket 64"})
                 server.runCommand("give @a "+item);
+            if(Boolean.getBoolean("echoes.shoreTrial")) {
+                server.runCommand("give @a echoes_of_the_void:budding_opal 3");
+                server.runCommand("give @a minecraft:purpur_block 4");
+            }
             server.runCommand(START);
             server.runCommand("gamemode survival @a");
             context.waitFor(c->!c.player.isSpectator() && c.player.onGround() && c.player.getY()==116,200);

@@ -2,6 +2,20 @@
 
 ## Legfrissebb állapot · 2026. december 14.
 
+**0.3.1-dev · Inverted Peaks, második játékpróba.** A [Play-Shore.bat](../Play-Shore.bat) a már előkészített `run-shore/saves/InvertedPeaksII` mentést nyitja. Az első próba mentése külön maradt. Ugyanaz a seed és az induló nézőpont, hogy a [visszajelzés](PLAYTESTS.md) után közvetlenül össze lehessen hasonlítani a terepet. A régi mentésben is az új zene szól. A [kezelés és a termesztési útmutató](../README.md) az indító mellett van.
+
+**A táj.** A méret és a repülés bevált, ezért a kapuban megtartottuk a szabad légsávot. A két fal, a mennyezet és a talaj eltérő rétegeket követ. A fennsíkon az egykori medrek mentén gyűlik össze az élet, a kiemelkedéseken marad hely házat építeni. Az első képek után ritkítottunk a növényeken. A hidakon az egykori használat nyomait és a megállásra alkalmas helyeket kerestük. A 152 másodperces saját *The Lights We Left* visszatérő zongoradallama a kikötőhöz kapcsolódik. Az első bejárás előtt a részleteket hagyjuk Tamásnak felfedezni.
+
+**A kristály.** A tömör déropál alatt a sarjadó tömböt át lehet ültetni. A Gravitite a következő szakasz helyén igényel szabad feláramlást, így a Wind Spire farmot is táplálhat. A természetes termik alatt Y=12-ig, az építettnél a szélszív síkjáig ellenőrizzük a légutat. A generált fürtök korábbi növekedést őriznek. Az időszakos szél elültével a szál megmarad. A 14 blokkos határ első hangolás. Az üres kezes szüret hely esetén a játékosnak adja a szilánkot, mert a mélység felett nehéz elkapni. A két első recept az építkezést szolgálja.
+
+**Legutóbbi ellenőrzés.** Sikeres `build -PclientTests -Pshore prepareShore` és `-PclientTests -Pcrystals runClientGameTest`. A 2612-es seeden a kiválasztott magaslatok Y=195 és 77. A 96×80-as mintában 491 sarjadó tömb és 491 csúcs volt, a leghosszabb szál 14 blokk. A híd, a kapu és a szabad sáv ellenőrzése, a két 340 blokkos irányított elytrás áthaladás (Y=108,56 és 40,03) és az újranyitás sikerült. A kaput, a barlangot, a hidat, a fennsíkot és az első látványt kliensképen is ellenőriztük. A régi próba másolata megnyílt. Az új másolatban halál után az indulóhelyen ép szárnnyal és csizmával éledt újra a játékos. A JAR-ban nincs tesztkód, mentés vagy privát jegyzet.
+
+**Korlátok.** A kristálypróba közvetlenül hívja a véletlen blokkfrissítést. Az épített és a természetes feláramlás, a takarás, a redstone-szünet, a szüret, a visszanövés, a támaszvesztés és a lámpás kialvása működött. A várakozási idő és a hozam hosszú játékban még értékelendő. Mindkét új hang dekódolható, a hangarányokat hallás alapján még nem ellenőriztük. A Fabric tesztkliens anizotropikus szűrési hibajelzése megmaradt. Az új terepet egy seeden néztük, a korábbi chunkhatár, a headset, a shader és a többjátékos mód továbbra is nyitott kérdés.
+
+**Következő lépés.** Tamás szabad bejárása után a megállásra csábító helyekről, a túl szabályos részletekről és a dallam hatásáról kérjünk visszajelzést. A szellembálnák és az Echo Lens viselési képe külön témák, a hajógyár és a Gravity Well későbbi lehetőség.
+
+### Előzmény · első hegyvidéki próba
+
 **0.3.0-dev · Inverted Peaks, első játékpróba.** A [Play-Peaks.bat](../Play-Peaks.bat) a külön, tartós `run-peaks/saves/InvertedPeaks` mentéshez tartozik. A [kezelés és a visszatérés](../README.md) az indító mellett olvasható. A két [hangulatkép](INVERTED-PEAKS.md) tervezési referencia marad. A játékbeli első látványt hagyjuk meg Tamásnak.
 
 **Döntések.** Tamásnak tetszett a második kép és a zenei irány, a távoli szigetek formáját ismétlődőnek látta. Ezért a kísérőszigetek szélessége, dőlése, gerince és öblei változnak. A főgerincek közt átjáró, szoros és magasan nyíló ív is van. A generálás a világ magjából és az állandó szélből számol, csak a saját chunkjába ír. A helyet a közös széltérkép adja, hogy a kliensnek ne kelljen hozzá távoli terepet betöltenie. A középpontok a kezdőszigettől 4700 blokknál távolabb vannak. A teljes térség saját biomot kap a TheEndBiomeSource mixinjével, mert a hegység a vanilla felszín és az üresség határain is átér. A mixint verzióváltásnál ellenőrizni kell.
