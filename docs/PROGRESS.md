@@ -2,6 +2,22 @@
 
 ## Legfrissebb állapot · 2026. december 14.
 
+**0.3.0-dev · Inverted Peaks, első játékpróba.** A [Play-Peaks.bat](../Play-Peaks.bat) a külön, tartós `run-peaks/saves/InvertedPeaks` mentéshez tartozik. A [kezelés és a visszatérés](../README.md) az indító mellett olvasható. A két [hangulatkép](INVERTED-PEAKS.md) tervezési referencia marad. A játékbeli első látványt hagyjuk meg Tamásnak.
+
+**Döntések.** Tamásnak tetszett a második kép és a zenei irány, a távoli szigetek formáját ismétlődőnek látta. Ezért a kísérőszigetek szélessége, dőlése, gerince és öblei változnak. A főgerincek közt átjáró, szoros és magasan nyíló ív is van. A generálás a világ magjából és az állandó szélből számol, csak a saját chunkjába ír. A helyet a közös széltérkép adja, hogy a kliensnek ne kelljen hozzá távoli terepet betöltenie. A középpontok a kezdőszigettől 4700 blokknál távolabb vannak. A teljes térség saját biomot kap a TheEndBiomeSource mixinjével, mert a hegység a vanilla felszín és az üresség határain is átér. A mixint verzióváltásnál ellenőrizni kell.
+
+**Hangulat és repülés.** A kezdeti túl tömör, kerek nyílású hegyet a kliensképek alapján hegyesebb gerincekre bontottuk. A lencse az első pillantáskor sokat takart, így a gyorselérési sávban vár. A *Soundings* 144 másodperc saját zene, a helyi háttérhang 55 másodperces. A természetes és a megépített feláramlások működése változatlan. A kiválasztott állandó útvonalakon a magasság, az érintett időszakosakon a magasság és a ferde termikhez illeszkedő kiindulópont változik. A szélső magasságokon laposabb a változó áramlat, hogy maradjon hely a sziklák és a légsáv között.
+
+**Ellenőrzés.** Sikeres önálló build és `-PclientTests -Ppeaks preparePeaks`. A korábbi és új képlet 6400 cellában, a 0. ütemnél 408 állandó és 524 időszakos streamet adott. Az új változatban 11 állandó és 42 időszakos futott Y=55 alatt. A 2612-es seeden a kiválasztott két felszín Y=197 és Y=77. A természetes kapu, a híd és a kapu közepén 24 blokk sugarú sáv pontmintái megfeleltek. Két külön belépéssel, túlélő módban, a teszt által vezérelt fordulással és rakéta nélkül két 340 blokkos áthaladás végén Y=108,56 és Y=40,03 volt a magasság. A teszt közvetlenül a sodrásba helyezi a játékost. Az első látványt, a kikötőt és a kaput képen is ellenőriztük. A mentés újranyílt. A próbavilág külön másolatán halál után is a −1661,5 / 116 / 6780,5 pontra érkeztünk ép szárnnyal és csizmával. A négy korábbi tartós próbavilág másolata is betöltődött. A két hangsáv dekódolható. A JAR-ban nincs tesztkód, mentés vagy privát jegyzet.
+
+**Korlátok.** A régi és új chunkok határán félbeszakadhat a sziget. Korábban generált területeken is változhat az áramlatok magassága. Az időszakos utak elhalását, az elvétett megközelítést, a termikek és a sziklafalak összes találkozását nem ellenőriztük repülés közben. A gyakoriság, a hosszabb távú teljesítmény, az End Cityk eloszlása több seeden, a zene szubjektív hangereje, az aktív shader, a headset és a többjátékos mód még vizsgálandó. A két új kristályblokk most építőanyag. A hajógyár, a Gravitite termesztése és a Gravity Well a táj értékelése után következhet.
+
+**További ellenőrzés.** A Vivecraft helyi modkészletével külön tesztvilágban, headset nélkül is sikerült mindkét átrepülés és az újranyitás. A Fabric tesztkliens az anizotropikus szűréshez továbbra is érvénytelen alapértéket kér. A játékpróbát ez nem akadályozta.
+
+**Következő lépés.** Tamás első szabad bejárása után a sziluettet, a merülés örömét, a visszajutást és a letelepedésre csábító helyeket értékeljük. A játékélmény alapján finomítsuk a tájat a gazdasági funkciók előtt.
+
+### Előzmény · a második hangulatkép
+
 **Inverted Peaks · [az elhagyott kikötővidék](INVERTED-PEAKS.md).** Tamásnak tetszett az első látványterv. A szigetfelszínek között is lehet 100–150 blokk eltérés. A régi hidak és kikötők a hegy oldalához kapcsolódnának. Mélyen is fussanak állandó és időszakos streamek, a magas utak és az összesített sűrűség megtartásával. A ritka hajógyár és a kizárólag aktív feláramlásban növő kristályok későbbi lehetőségek.
 
 **Utolsó ellenőrzés, korlát és következő lépés.** A WindField, a VoidCurrents és a WindSpire alapján a vízszintes sodrás önmagában nem visz vissza a magasba. A második kép és a terv még koncepció, kódváltozás és játékpróba nélkül. Az első tereppróbán egy állandó ív köré alakított sziklakapu, egy oldalra bekötött híd és egy alsó leszálló együtt mutathatná meg, mennyire élvezetes a merülés és a hazatérés. Az időszakos sodrás megszűnését külön vizsgáljuk.
