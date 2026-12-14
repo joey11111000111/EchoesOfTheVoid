@@ -1,13 +1,17 @@
 package hu.kovtamas.echoesofthevoid;
 
 import java.util.UUID;
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -40,6 +44,11 @@ public final class EchoWhale extends Entity {
     private double phase;
     private UUID leaving;
     private int releaseUntil;
+    static final int CHARGE = 24, USED = CHARGE+1, BLOCKED = CHARGE+2;
+    static final int REST = 3*60*20;
+    static final AttachmentType<Long> NEXT_CALL = AttachmentRegistry.create(GardenContent.id("next_whale_call"),
+            builder -> builder.persistent(Codec.LONG).copyOnDeath());
+    private static final EntityDataAccessor<Integer> CALL = SynchedEntityData.defineId(EchoWhale.class, EntityDataSerializers.INT);
     private int request, journeyTick;
     private WhaleJourney journey;
 
@@ -103,17 +112,8 @@ public final class EchoWhale extends Entity {
         }
         if(home==null) {discard();return;}
         var passenger=getFirstPassenger();
-        if(passenger==null)journey=null;
-        if(journey==null && passenger instanceof ServerPlayer rider && rider.getLastClientInput().jump()) {
-            if(++request==20) {
-                journey=WhaleJourney.choose(end,this);
-                journeyTick=0;
-                if(journey!=null){
-                    end.playSound(null,blockPosition(),GardenContent.CHIME,SoundSource.NEUTRAL,.75f,.79f);
-                    end.sendParticles(ParticleTypes.END_ROD,getX(),getY()+6,getZ(),24,2.5,.4,2.5,.034);
-                } else rider.sendOverlayMessage(Component.translatable("echoes_of_the_void.whale.blocked"));
-            }
-        } else request=0;
+        if (passenger instanceof ServerPlayer rider) updateCall(end,rider);
+        else journey=null;
         Vec3 next;
         if(journey!=null){
             var c=journey.centre();
@@ -140,7 +140,7 @@ public final class EchoWhale extends Entity {
             if (!p.isPassenger() && !p.isShiftKeyDown() && !p.getAbilities().flying
                     && p.getKnownMovement().y<=.02 && p.startRiding(this)) {
                 p.stopFallFlying();
-                p.sendOverlayMessage(Component.translatable("echoes_of_the_void.whale.call",Component.keybind("key.jump")));
+                updateCall(end,p);
             }
             if(p.getVehicle()!=this)continue;
             p.resetFallDistance();
@@ -152,6 +152,34 @@ public final class EchoWhale extends Entity {
         }
         if(tickCount%6==0)
             end.sendParticles(ParticleTypes.GLOW,getX(),getY()+2,getZ(),2,3,1.5,3,.012);
+    }
+
+    // The journey itself spends this ride's call. A new mount still checks the player's saved clock.
+    // Negative HUD values are seconds left, so an idle rider only needs one update per second.
+    int callState() { return entityData.get(CALL); }
+
+    private void updateCall(ServerLevel end, ServerPlayer rider) {
+        long now=end.getGameTime();
+        long remaining=rider.getAttachedOrElse(NEXT_CALL,0L)-now;
+        if(journey!=null) {
+            entityData.set(CALL,journeyTick<24 ? CHARGE : USED);
+        } else if(remaining>0) {
+            entityData.set(CALL,-(int)((remaining+19)/20));
+        } else if(!rider.getLastClientInput().jump()) {
+            request=0;
+            entityData.set(CALL,0);
+        } else if(request<CHARGE && ++request==CHARGE) {
+            journey=WhaleJourney.choose(end,this);
+            if(journey==null) {
+                entityData.set(CALL,BLOCKED);
+                return;
+            }
+            journeyTick=0;
+            rider.setAttached(NEXT_CALL,now+REST);
+            entityData.set(CALL,CHARGE);
+            end.playSound(null,blockPosition(),GardenContent.CHIME,SoundSource.NEUTRAL,.75f,.79f);
+            end.sendParticles(ParticleTypes.END_ROD,getX(),getY()+6,getZ(),24,2.5,.4,2.5,.034);
+        } else if(request<CHARGE) entityData.set(CALL,request);
     }
 
     // Steer back to the moving coastal route. A column can appear over a sleeping whale,
@@ -190,6 +218,7 @@ public final class EchoWhale extends Entity {
         super.removePassenger(passenger);
         leaving=passenger.getUUID();
         releaseUntil=tickCount+100;
+        entityData.set(CALL,0);
         request=0;
     }
 
@@ -209,7 +238,7 @@ public final class EchoWhale extends Entity {
     }
     @Override public InterpolationHandler getInterpolation() {return drift;}
     @Override public boolean hurtServer(ServerLevel level,DamageSource source,float damage) {return false;}
-    @Override protected void defineSynchedData(SynchedEntityData.Builder data) {}
+    @Override protected void defineSynchedData(SynchedEntityData.Builder data) {data.define(CALL,0);}
     @Override protected void readAdditionalSaveData(ValueInput input) {
         home=PeakRoutes.at(getX(),getZ());
         phase=input.getDoubleOr("Orbit",0);

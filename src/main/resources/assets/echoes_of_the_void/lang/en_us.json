@@ -26,6 +26,9 @@
   "block.echoes_of_the_void.sky_kelp": "Sky Kelp",
   "block.echoes_of_the_void.reefstone": "Reefstone",
   "entity.echoes_of_the_void.echo_whale": "Echo Whale",
-  "echoes_of_the_void.whale.call": "Hold %s to ask for a rising current",
-  "echoes_of_the_void.whale.blocked": "No clear passage nearby. Try again in a moment."
+  "echoes_of_the_void.whale.call": "Hold %s for lift",
+  "echoes_of_the_void.whale.answered": "The whale answered",
+  "echoes_of_the_void.whale.used": "Lift used on this ride",
+  "echoes_of_the_void.whale.rest": "Lift ready in %s s",
+  "echoes_of_the_void.whale.blocked": "No clear path. Release and try again later."
 }

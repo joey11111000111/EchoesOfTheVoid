@@ -41,21 +41,24 @@ record WhaleJourney(Vec3 start, Vec3 centre, Vec3 forward, long birth) {
         WhaleJourney best=null;
         double score=-Double.MAX_VALUE;
         int base=WindField.FLOOR;
-        for(int k=0;k<24;k++){
+        // Keep the new centre in the forward cone. Open void and separation break ties,
+        // but neither can send a rider back past the tail.
+        var nearby=FlightWind.nearby(end,start).thermals();
+        for(int k=0;k<=8;k++){
             double angle=bearing+(k%2==0?1:-1)*ceil(k/2.0)*PI/12;
             double radius=54+6*cos(k*2);
             var centre=start.add(radius*cos(angle),0,radius*sin(angle));
             var trial=new WhaleJourney(start,centre,forward,now);
             // Prefer a new column in open water, also when a natural thermal is about to expire.
-            double merit=cos(angle-bearing)*2;
-            for(var t:FlightWind.nearby(end,start).thermals()){
+            double merit=cos(angle-bearing)*16;
+            for(var t:nearby){
                 double clearance=hypot(centre.x-t.xAt(start.y),centre.z-t.zAt(start.y))-t.radius();
                 merit+=clamp(clearance-24,-70,0)*.13;
             }
             var sample=new WindField.Thermal(centre.x,centre.z,0,0,WindTides.RADIUS,1,WindField.Life.FIXED,0);
             int floor=WindTides.floorFor(end,sample);
             if(floor<0)continue;
-            if(floor==0)merit+=4;
+            if(floor==0)merit+=.75;
             if(merit<=score || !trial.open(end)) continue;
             best=trial;
             base=floor;

@@ -65,7 +65,34 @@ public final class WhaleTrial {
                     throw new AssertionError("Missed the back");
             });
             server.runCommand("item replace entity @a armor.head with echoes_of_the_void:echo_lens");
-            c.getInput().holdKeyFor(o->o.keyJump,27);
+            c.runOnClient(m->{
+                m.options.hideGui=false;
+                m.gui.getChat().clearMessages(false);
+                m.player.setXRot(-5);
+            });
+            c.getInput().holdKeyFor(o->o.keyJump,10);
+            c.waitTicks(6);
+            c.runOnClient(m->{
+                if(((EchoWhale)m.player.getVehicle()).callState()!=0) throw new AssertionError("Early release");
+            });
+            c.getInput().holdKey(o->o.keyJump);
+            c.waitFor(m->((EchoWhale)m.player.getVehicle()).callState()>=10,20);
+            c.takeScreenshot("charging");
+            c.waitFor(m->((EchoWhale)m.player.getVehicle()).callState()==EchoWhale.CHARGE,25);
+            c.takeScreenshot("answered");
+            server.runOnServer(s->{
+                var rider=s.getPlayerList().getPlayers().getFirst();
+                var whale=(EchoWhale)rider.getVehicle();
+                var tide=WindTides.active(whale.level()).stream().filter(WindTides.Tide::gift).findFirst().orElseThrow();
+                var offset=new net.minecraft.world.phys.Vec3(tide.x()-whale.getX(),0,tide.z()-whale.getZ());
+                double alignment=whale.getLookAngle().dot(offset.normalize());
+                long remaining=rider.getAttachedOrElse(EchoWhale.NEXT_CALL,0L)-whale.level().getGameTime();
+                System.out.println("Call alignment "+alignment+" rest "+remaining);
+                if(alignment<.48 || remaining<3570 || remaining>3600)throw new AssertionError("Call direction or rest");
+            });
+            c.waitTicks(30);
+            c.getInput().releaseKey(o->o.keyJump);
+            c.waitFor(m->((EchoWhale)m.player.getVehicle()).callState()==EchoWhale.USED,10);
             c.waitTicks(16);
             var gift=new WindTides.Tide[1];
             c.runOnClient(m->{
@@ -79,7 +106,7 @@ public final class WhaleTrial {
                 m.player.setYRot((float)Math.toDegrees(Math.atan2(m.player.getX()-t.x(),t.z()-m.player.getZ())));
                 m.player.setXRot(-15);
             });
-            c.waitTicks(125);
+            c.waitTicks(95);
             c.takeScreenshot("birth");
             c.waitTicks(215);
             for(int i=0;i<3;i++){
@@ -145,13 +172,28 @@ public final class WhaleTrial {
                 double away=Math.hypot(w.getX()-gift[0].x(),w.getZ()-gift[0].z());
                 System.out.println("Departed, distance to current "+away);
                 if(away<20)throw new AssertionError("Still circling");
+                var player=s.getPlayerList().getPlayers().getFirst();
+                player.snapTo(w.getX(),w.getY()+6.1,w.getZ());
+                if(!player.startRiding(w))throw new AssertionError("Remount");
+            });
+            c.waitFor(m->m.player.getVehicle() instanceof EchoWhale w && w.callState()<0,100);
+            c.getInput().holdKeyFor(o->o.keyJump,35);
+            c.takeScreenshot("rest");
+            server.runOnServer(s->{
+                var end=s.getLevel(Level.END);
+                if(WindTides.active(end).stream().filter(WindTides.Tide::gift).count()!=1)
+                    throw new AssertionError("Second call during rest");
+                s.getPlayerList().getPlayers().getFirst().stopRiding();
             });
         }
         try(var restored=save.open()){
             restored.getServer().runOnServer(s->{
                 if(WindTides.active(s.getLevel(Level.END)).stream().noneMatch(WindTides.Tide::gift))
                     throw new AssertionError("Lost gift in save");
-                System.out.println("Restored current");
+                var p=s.getPlayerList().getPlayers().getFirst();
+                if(p.getAttachedOrElse(EchoWhale.NEXT_CALL,0L)<=p.level().getGameTime())
+                    throw new AssertionError("Lost rest time in save");
+                System.out.println("Restored current and player rest time");
             });
         }
     }
