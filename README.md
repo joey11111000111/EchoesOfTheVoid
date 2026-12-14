@@ -1,22 +1,24 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.3.2-dev változatban az Inverted Peaks új hegyvonulatokat, ívelt hidat, mászható indákat és egy ritka látogatót kapott. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+A 0.3.3-dev változatban hajógyárat találhatsz az Inverted Peaks vidékén, és feláramlást kérhetsz az emlékbálnától. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
 
-## Inverted Peaks · harmadik játékpróba
+## Inverted Peaks · negyedik játékpróba
 
-Indítsd el a [Play.bat](Play.bat) fájlt, majd nyomd meg az **1**-et. A harmadik próba a `run-range/saves/InvertedPeaksIII` mappába ment. A **2**-es és **3**-as menüpontból a két korábbi hegyvidéki mentést érheted el. Minden világ a friss moddal nyílik meg. Az első látképhez érdemes megvárni a távoli szigetek betöltését. Az új világ 22 chunkos látótávolsággal indul, ezt a videóbeállítások között csökkentheted.
+Indítsd el a [Play.bat](Play.bat) fájlt, majd nyomd meg az **1**-et. A negyedik próba a `run-yard/saves/InvertedPeaksIV` mappába ment. A **2–4** menüpontban a három korábbi hegyvidéki mentésedet találod, a legújabbtól a legrégebbi felé. Minden világ a friss moddal nyílik meg. Az első látképhez érdemes megvárni a távoli szigetek betöltését. Az új világ 22 chunkos látótávolsággal indul, ezt a videóbeállítások között csökkentheted.
 
 Az elytra és a csizma már rajtad van. A lencse a gyorselérési sávban vár, hogy először szabadon láthasd a tájat. Sétálj le a peremről, majd nyomj egy Space-t. A szélhez vedd fel a lencsét a sisak helyére. A mély sodrásokból kilépve kevés magasságod marad, legyen kéznél rakéta. Békés túlélő mód, megtartott felszerelés, kikapcsolt esési sérülés. A void továbbra is halálos.
 
-A harmadik próba rajthelyére az `/execute in minecraft:the_end run tp @s -1591.5 138 6709.5 0 5` paranccsal térhetsz vissza. A két régebbi világban a cél `-1661.5 116 6780.5 -20 1`. A *Soundings – Returning Tide* szünetekkel szól. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. Külön is meghallgatható a `/playsound echoes_of_the_void:music.soundings music @s` paranccsal.
+A harmadik és a negyedik próba rajthelyére az `/execute in minecraft:the_end run tp @s -1591.5 138 6709.5 0 5` paranccsal térhetsz vissza. A két régebbi világban a cél `-1661.5 116 6780.5 -20 1`. A *Soundings – Returning Tide* szünetekkel szól. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. Külön is meghallgatható a `/playsound echoes_of_the_void:music.soundings music @s` paranccsal.
 
 <details>
 <summary>Mászás és a szellembálna</summary>
 
 Az égindán tartsd nyomva a Space-t. A peremre kapaszkodó indák tetején lépj a szikla felé. A boltozatról lógó szálak végén nézz körül, mielőtt elengeded őket.
 
-A bálna hátának közepére érkezz felülről. Leszállás után együtt haladtok. A Shift megnyomásával leszállhatsz róla, legyen rajtad elytra.
+A bálna hátának közepére érkezz felülről. A hátán ülve regenerálódsz. Ha emelést szeretnél kérni, tartsd nyomva egy másodpercig az ugrás gombját (alapból Space). A lencsén át láthatod az új termik születését. Ha nincs elég szabad hely, kicsit később kérheted újra.
+
+A bálna nagyjából 17,5 másodperc alatt úszik oda. Amíg rajta maradsz, köröz a feláramlásban. A Shift megnyomásával szállhatsz le róla. Legyen rajtad elytra, és amikor zuhanni kezdesz, nyisd ki a Space-szel. Engedd fel a Shiftet, hogy működjön az emelés. A termik egy ideig tovább él, később fokozatosan elcsendesedik.
 
 </details>
 
@@ -33,7 +35,7 @@ A közelben maradva a kristály véletlenszerű időközönként egy blokkal ny�
 
 ## Eternal Current · a sárkánysziget körül
 
-A [Play.bat](Play.bat) 4-es menüpontjában már megvolt az első győzelem. A fénycsík mentén sétálj le a peremről, nyiss szárnyat és nézz vízszintesen. Ha a körön maradnál, folyamatosan kanyarodj jobbra. Kifelé a balra leváló ibolyás szálak ívét kövesd. A visszaúthoz a szomszédos, ellenkező irányú ágat keresd. A platformra az `/execute in minecraft:the_end run tp @s 150.5 106 0.5 0 0` paranccsal térhetsz vissza.
+A [Play.bat](Play.bat) 5-ös menüpontjában már megvolt az első győzelem. A fénycsík mentén sétálj le a peremről, nyiss szárnyat és nézz vízszintesen. Ha a körön maradnál, folyamatosan kanyarodj jobbra. Kifelé a balra leváló ibolyás szálak ívét kövesd. A visszaúthoz a szomszédos, ellenkező irányú ágat keresd. A platformra az `/execute in minecraft:the_end run tp @s 150.5 106 0.5 0 0` paranccsal térhetsz vissza.
 
 Normál játékban az első sárkánygyőzelem után alakul ki a hálózat. A későbbi újraidézéskor is megmarad. A kör sugara 150 blokk, a sodrás 36 blokk széles. A kör és az ágak középvonala Y=100 magasságban fut. A három útvonalpár tengelyei 120°-onként követik egymást. A külső végek nagyjából 1100 blokkra vannak a középponttól, egymástól páronként 156 blokkra. Nem minden végpont alatt van szárazföld. Az 1024 blokk sugarú belső térben nincsenek véletlenszerű termikek és streamek. Saját Wind Spire-t itt is építhetsz.
 
@@ -45,7 +47,7 @@ A kapu mellett ugorj fel, a csúcsponton nyisd ki az elytrát, és körözz a 20
 
 ## Wind Spire · saját feláramlás
 
-A [Play.bat](Play.bat) 5-ös menüpontja egy külön próbavilágot nyit meg. A nagy gyűrű készen áll, a szélszív mellett találod a kapcsolót. Nézz felfelé a lencsével. Ugrás után a csúcsponton nyomj újra Space-t a szárnynyitáshoz. A Shift + Space a széljáró csizmáé. A szalagok lencse nélkül láthatatlanok, a kristály és a gyűrű látható marad.
+A [Play.bat](Play.bat) 6-os menüpontja egy külön próbavilágot nyit meg. A nagy gyűrű készen áll, a szélszív mellett találod a kapcsolót. Nézz felfelé a lencsével. Ugrás után a csúcsponton nyomj újra Space-t a szárnynyitáshoz. A Shift + Space a széljáró csizmáé. A szalagok lencse nélkül láthatatlanok, a kristály és a gyűrű látható marad.
 
 **Építés.** A vízszintes négyzet négy oldalát rakd ki éterkőből (Aetherstone), a sarkok kihagyhatók. A szélszív (Gale Heart) pontosan középre kerüljön a gyűrűvel egy szintben. A padló többi részét rád bízza a játék. Az alábbi kis mintán az E az éterkő, az S a szélszív, a pont szabadon választható hely.
 
@@ -73,10 +75,10 @@ A legnagyobb teljes gyűrű működik. A szélszívre érkező redstone-jel 0-n�
 
 ## Void Currents · repülési próba Windows alatt
 
-A [Play.bat](Play.bat) menüjében válaszd a 6-ost. A konzol maradjon nyitva. A külön világod a `run-currents/saves/VoidCurrents/` könyvtárban marad. Első alkalommal a felszerelés már rajtad van.
+A [Play.bat](Play.bat) menüjében válaszd a 7-est. A konzol maradjon nyitva. A külön világod a `run-currents/saves/VoidCurrents/` könyvtárban marad. Első alkalommal a felszerelés már rajtad van.
 
 1. Nézz vízszintesen a világító sáv mentén, sétálj le a peremről, majd zuhanás közben nyomj egy Space-t. A Shift + Space a csizmáé maradt.
-2. Célozd meg a fölfelé futó szalagok közös tengelyét. A ferde termik közepét emelkedés közben is kövesd. A széleken gyengül az emelés, Y=12 alatt megszűnik, Y=200 fölött fokozatosan elfogy. Ha messze a következő termik, gyűjts magasságot egy széles ívvel. Fentről messzebbre látszanak a szalagok is.
+2. Célozd meg a fölfelé futó szalagok közös tengelyét. A ferde termik közepét emelkedés közben is kövesd. A teljes szélességükben szabad void fölötti termikek Y=0-ról indulnak, a többiek Y=12-ről. Az alsó határon az emelés még nulla. A következő 20 blokkban erősödik, Y=200 fölött fokozatosan gyengül és Y=235-nél elfogy. A széleken is gyengébb. Ha messze a következő termik, gyűjts magasságot egy széles ívvel. Fentről messzebbre látszanak a szalagok is.
 3. A vízszintes szalagok közé bárhol berepülhetsz. Fordulj a fények mozgásának irányába, nézz vízszintesen és kövesd a kanyarokat. A teljes erejű sodrás közepén megtartod a magasságod. Oldalt bármikor kisorolhatsz. A Shiftet nyomva tartva mindkét fajta rásegítést elengedheted.
 4. Az Echo Lens csak láthatóvá teszi a szelet. A sisak helyére kerül. A recept felső sora három Sky Silk, az alatta lévő üveg, endergyöngy, üveg.
 
@@ -95,7 +97,7 @@ A békés túlélőpróbában a zuhanási sebzés ki van kapcsolva, halálkor a 
 
 ## Első játékpróba Windows alatt
 
-A [Play.bat](Play.bat) menüjében válaszd a 7-est. A konzolablakot játék közben hagyd nyitva. A külön kliens közvetlenül az előkészített világba visz. A mentés a `run-gardens/saves/WhisperingGardens/` könyvtárban marad. A játékban a szokásos mentés és kilépés után ugyanitt folytathatod.
+A [Play.bat](Play.bat) menüjében válaszd a 8-ast. A konzolablakot játék közben hagyd nyitva. A külön kliens közvetlenül az előkészített világba visz. A mentés a `run-gardens/saves/WhisperingGardens/` könyvtárban marad. A játékban a szokásos mentés és kilépés után ugyanitt folytathatod.
 
 1. A széljáró csizma már rajtad van. Ugorj, engedd fel az ugrásgombot, majd a levegőben nyomd meg még egyszer. Földet érés után újra működik.
 2. Keress felfelé szálló fényeket. Dobj közéjük egy blokkot, aztán lépj be te is. Guggolással ereszkedhetsz, oldalra mozdulva kiléphetsz.
@@ -119,8 +121,8 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\dev.ps1 desktop` | Ugyanez a helyi asztali profil modjaival |
 | `.\dev.ps1 vivecraft` | Ugyanez a helyi Vivecraft-profil modjaival, headset nélkül |
 | `.\dev.ps1 play` | Külön fejlesztői kliens kézi játékpróbához a `run/` könyvtárban |
-| `.\Play.bat` | A hét saját próbavilág közös menüje, a 0 kilép |
-| `.\gradlew.bat -PclientTests -Prange prepareRange` | A harmadik hegyvidéki próba előkészítése |
+| `.\Play.bat` | A nyolc saját próbavilág közös menüje, a 0 kilép |
+| `.\gradlew.bat -PclientTests -Pyard prepareYard` | A negyedik hegyvidéki próba előkészítése |
 | `.\gradlew.bat -PclientTests -Pwhale runClientGameTest` | A szellembálna és az indamászás külön próbája |
 | `.\gradlew.bat -PclientTests -Pcrystals runClientGameTest` | Kristálynövekedés és szüret elkülönített világban |
 

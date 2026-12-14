@@ -2,6 +2,20 @@
 
 ## Legfrissebb állapot · 2026. december 14.
 
+**0.3.3-dev · Inverted Peaks, negyedik játékpróba.** A [Play.bat](../Play.bat) 1-es pontja az előkészített `run-yard/saves/InvertedPeaksIV` világot nyitja. A 2–4. pontban a korábbi hegyvidéki mentések érhetők el. A rajthely maradt, így összehasonlítható a két legutóbbi látkép. A [harmadik bejárás](PLAYTESTS.md) után megtartottuk a híd főívét, a hegyek léptékét, az indákat és a *Returning Tide* zenét.
+
+**Hajógyár.** Minden új hegycsoportban egy helyet kap a félkész hajó. Az egyforma oldalstégek helyére két különböző ívű munkajárda került. A nyitott bordák, a gerinc és az emelők oldalról is megmutatják, hol tartott az építés. A kis szigetek oldalán megszakadó gyöngyházréteg és néhány rövid inda töri meg a nagy lila felületet. A bejárt chunkok változatlanok maradnak.
+
+**Emelés a bálnától.** Egy másodpercig nyomva tartott ugrással kérhető. Saját termik indul akkor is, ha a közelben van már egy másik, így egy elhaló termik sem rövidíti meg a fuvart. A bálna 48–60 blokkra keres szabad utat és felszállóhelyet. Ha nincs ilyen, később újra lehet kérni. Az út 350 játékütem, a kör sugara 9,5 blokk. A bálnát a szél nem sodorja. Leszállás után visszaúszik a parthoz, közben kerüli az áramlatokat. A termik alapból 150 másodpercig él, hosszabb körözéskor a teljes erejű szakasza nyúlik meg, hogy leszállás után is maradjon idő emelkedni. A közös széladatokat használja a lencse, a repülés és a kristálynövekedés. Az életregeneráció maradt, az elytrajavítás egyelőre felvetés.
+
+**A void pereme.** A szerver a ferde oszlop teljes szélességének vetületét vizsgálja a már betöltött terepen. Szabad vetületnél Y=0, akadálynál Y=12 a kezdet, az első húsz blokkban erősödik az emelés. A felső határ Y=235 maradt. Hiányos terepadat mellett az alap Y=12 érvényes az első biztos döntésig, hogy távoli termikek miatt ne kelljen chunkokat betölteni. A döntés az oszlop élettartamáig megmarad.
+
+**Legutóbbi ellenőrzés.** Sikeres `build -PclientTests -Pyard prepareYard`, valamint a `-Pwhale` és a `-Pcrystals` klienspróba. A 2612-es seeden a hajógyárat két nézetből ellenőriztük, a magas és a mély átrepülés végén Y=108,56 és 40,03 volt. Siklásból sikerült a ráérkezés, a regeneráció és az emeléskérés. A termik 47,99 blokkra indult, a körözés után Shifttel le lehetett válni és elytrával emelkedni. A bálna elhagyta az oszlopot, a termik újranyitás után is megvolt. Y=8-on volt emelés a szabad oszlopban, a ferde oszlop szélén egyetlen blokk is kizárta a mély indulást. A kristály növekedése, szünete és aratása működött. A három régebbi világ másolata betöltődött, az új másolatán újraéledés után is ép szárny és csizma volt a rajthelyen. A menü minden ágát és a JAR tartalmát ellenőriztük.
+
+**Korlátok és következő lépés.** Az időbeli lecsengést számított időpontokkal ellenőriztük. A fuvar közbeni kilépést, a többjátékos használatot, a VR-t és a shadereket külön nem próbáltuk. A következő bejáráson a hajógyár olvashatóságáról, a fuvar tempójáról és a leszállásról kérünk visszajelzést. A magas dallamról és a szárny javításáról ezután érdemes dönteni.
+
+### Előzmény · harmadik hegyvidéki próba
+
 **0.3.2-dev · Inverted Peaks, harmadik játékpróba.** A [Play.bat](../Play.bat) 1-es menüpontja az előkészített `run-range/saves/InvertedPeaksIII` világot nyitja. A [kezelés és a korábbi mentések](../README.md) ugyanott találhatók. A 2-es és a 3-as a korábbi két hegyvidéki próba. A régi indítók nevei lent történeti hivatkozások. A korábbi próbák mentései a helyükön maradtak. A harmadik indulópont hátrébb és feljebb került, a 22 chunkos látótávolság együtt mutatja meg a belső tenger két partját.
 
 **Lépték és élet.** A [második bejárás](PLAYTESTS.md) után a biom sugara 394-ről 566 blokkra nőtt. Az öt további hegy eltérő arányokkal és sziklaprofillal épül. A szomszédos hegységek és állandó útvonalak előtt elvékonyodnak a külső gerincek. A híd vízszintesen kanyarodik, középen megemelkedik. Az egységes lila falat zátonykő, üledékrétegek és mászható éginda tagolja. Az első képeken túl sok szál takarta a hegyet, ezért ritkítottunk rajtuk. A peremre kapaszkodó indák tetején van lehetőség kilépni.

@@ -143,3 +143,9 @@ A második próba ugyanonnan indul, hogy könnyű legyen összehasonlítani az e
 Tamás a második bejárást határozott javulásnak érezte. Az egyetlen nagy hegy kis kísérőivel még nem adta meg a kívánt léptéket. Több eltérő alakú és magasságú nagy tömeg, ívesebb hidak, tagoltabb falak és sötétzöld, mászható indák felé indultunk tovább. A feláramlások ritkábbnak tűntek, ezért ellenőriztük az eloszlásukat. Jöhet az első bálna és egyetlen indító a sok külön fájl helyett.
 
 Az első zene lassúsága, csellója és az elmúlás érzése volt közelebb a célhoz. Ami hiányzott, az egy magasabb, halk dallam, a korábbi életekből ismerős otthon és a hála érzése. A következő próbán külön figyeljünk rá, hogy megmarad-e ez a személyesség több bejárás után is.
+
+## 2026. december 14. · Inverted Peaks · 0.3.2-dev
+
+Tamás a léptéket, a dekorációt, a mászható indákat, a lencsés látványt és az íves hidat is szeretné megtartani. A zene mély szólamai, tempója és hangulata beváltak. Még gondolkodik a magas dallamon, addig a harmadik változat marad. A képeken a két oldalstég szögletessége és a kisebb szigetek üres oldala látszik. Ide egy félkész hajót, működő hajógyárra utaló építményeket és a kis szigeteken kevés díszítést kért.
+
+Az emlékbálna alig tért el attól, amilyennek elképzelte. A Shiftes leválás után tapasztalt átesés illik a szellemlényhez. Tamás azt szeretné, hogy a bálna kérésre saját termiket hozzon létre, 15–20 másodperc alatt ússzon oda, majd az utassal körözzön benne. A személyesség és a hátralévő élettartam miatt a közelben lévő másik áramlat mellett is érdemes újat kelteni. A szárny javítása a regenerálódás helyett még felvetés. A void fölött szabadon álló termikek egészen a void pereméről indulhatnának.
