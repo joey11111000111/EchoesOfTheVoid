@@ -5,6 +5,7 @@ import hu.kovtamas.echoesofthevoid.WindBloomSound;
 import hu.kovtamas.echoesofthevoid.VoidCurrents;
 import hu.kovtamas.echoesofthevoid.WhaleRenderer;
 import hu.kovtamas.echoesofthevoid.WhaleHud;
+import hu.kovtamas.echoesofthevoid.SpiritRenderer;
 import net.fabricmc.api.ClientModInitializer;
 
 public final class EchoesClient implements ClientModInitializer {
@@ -14,6 +15,7 @@ public final class EchoesClient implements ClientModInitializer {
         VoidCurrents.register();
         WhaleRenderer.register();
         WhaleHud.register();
+        SpiritRenderer.register();
         EchoesOfTheVoid.LOGGER.info("Echoes of the Void client initialized");
     }
 }

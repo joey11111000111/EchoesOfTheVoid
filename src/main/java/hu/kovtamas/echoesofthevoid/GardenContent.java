@@ -121,6 +121,7 @@ final class GardenContent {
         GardenFeature.register();
         PeakFeature.register();
         EchoWhale.register();
+        PeakSpirit.register();
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("natural_blocks"))).register(out -> {
             for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL, AETHERSTONE, HEART,

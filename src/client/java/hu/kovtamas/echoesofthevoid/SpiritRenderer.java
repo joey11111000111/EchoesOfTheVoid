@@ -1,0 +1,178 @@
+package hu.kovtamas.echoesofthevoid;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+import static java.lang.Math.*;
+
+/** Local +Z points forward. Use the same luminous, untextured facets as the whale. */
+public final class SpiritRenderer extends EntityRenderer<PeakSpirit, SpiritRenderer.State> {
+    static final class State extends EntityRenderState {
+        boolean roe;
+        float yaw, look, pitch, stride, speed;
+    }
+
+    public static void register() {
+        EntityRenderers.register(PeakSpirit.ROE, SpiritRenderer::new);
+        EntityRenderers.register(PeakSpirit.CRAB, SpiritRenderer::new);
+    }
+
+    private SpiritRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        shadowRadius = .36f;
+    }
+
+    @Override public State createRenderState() { return new State(); }
+
+    @Override public void extractRenderState(PeakSpirit mob, State s, float partial) {
+        super.extractRenderState(mob, s, partial);
+        s.roe = mob.roe();
+        s.yaw = Mth.rotLerp(partial, mob.yBodyRotO, mob.yBodyRot);
+        s.look = Mth.wrapDegrees(Mth.rotLerp(partial, mob.yHeadRotO, mob.yHeadRot)-s.yaw);
+        s.pitch = mob.getXRot(partial);
+        s.stride = mob.walkAnimation.position(partial);
+        s.speed = mob.walkAnimation.speed(partial);
+    }
+
+    @Override public void submit(State s, PoseStack stack, SubmitNodeCollector out, CameraRenderState camera) {
+        stack.pushPose();
+        stack.mulPose(Axis.YP.rotationDegrees(-s.yaw));
+        stack.scale(1/16f,1/16f,1/16f);
+        out.submitCustomGeometry(stack, RenderTypes.debugQuads(), (pose, vertices) -> {
+            var mesh = new Mesh(pose, vertices, s);
+            if (s.roe) mesh.roe(); else mesh.crab();
+        });
+        stack.popPose();
+    }
+
+    private static final int DEEP=0xff25234f, INDIGO=0xff555099, LILAC=0xffaca3eb,
+            FOAM=0xffd5fff9, JADE=0xff50c9c3, DUSK=0xff336e90, STAR=0xffffdf93;
+    private static final class Mesh {
+        final PoseStack.Pose pose;
+        final VertexConsumer out;
+        final State s;
+        final double time;
+        Vec3 pivot;
+        Mesh(PoseStack.Pose pose, VertexConsumer out, State s) {
+            this.pose=pose;
+            this.out=out;
+            this.s=s;
+            time=s.ageInTicks*.08;
+        }
+
+        void roe() {
+            double breath=.22*sin(time)+s.speed*.37*abs(sin(s.stride));
+            box(0,14+breath,0,9,8,16,DUSK);
+            box(0,17+breath,-1,8,3,14,JADE);
+            box(0,11+breath,1,7,3,12,LILAC);
+            beam(0,14+breath,5,0,22+breath,8,6,4,JADE);
+            beam(0,13+breath,8,0,21+breath,10,3,2,FOAM);
+            beam(0,16+breath,-7,0,18+sin(time),-12,3,1,FOAM);
+            for (int side : new int[]{-1,1}) {
+                for (int end : new int[]{-1,1}) {
+                    double step=side*end*cos(s.stride*.75)*s.speed;
+                    double x=side*3, z=end*5.7, knee=z+step*2-end*.85;
+                    double foot=z+step*4, lift=max(0,side*end*sin(s.stride*.75))*s.speed*2;
+                    beam(x,14+breath,z,x,6,knee,3,1.8,DUSK);
+                    beam(x,6,knee,x,1+lift,foot,1.75,1.25,LILAC);
+                    box(x,.9+lift,foot,1.75,1.8,2,FOAM);
+                }
+                for (int i=0;i<5;i++)
+                    box(side*4.52,15+breath-i%2,-6+2.25*i,.25,.8,.8,i%2==0?FOAM:JADE);
+            }
+            double y=22+breath;
+            pivot=new Vec3(0,y,8);
+            box(0,y,9,6.6,6.2,7,DUSK);
+            box(0,y-1.6,13,4.6,3.2,4,FOAM);
+            box(0,y-1,15,3,1.6,1,DEEP);
+            for (int side : new int[]{-1,1}) {
+                box(side*3.3,y+.3,11,1,2.4,2.1,DEEP);
+                box(side*3.9,y+.5,11.3,.32,1.45,1.1,STAR);
+                beam(side*2,y+2,8,side*6,y+4,5,2.3,.6,LILAC);
+                // Branching antlers echo the pale reefs, with light at each growing tip.
+                beam(side*1.8,y+2,8,side*4,y+7,7,1.35,1,FOAM);
+                beam(side*4,y+7,7,side*5,y+11,3,1,.48,JADE);
+                beam(side*4,y+7,7,side*7,y+9,8,1,.35,JADE);
+                beam(side*3,y+5,7,side*2,y+8.5,10,1,.42,STAR);
+                box(side*5,y+11,3,1,1,1,FOAM);
+            }
+        }
+
+        void crab() {
+            double y=4+.28*sin(time*1.5);
+            for (int side : new int[]{-1,1}) {
+                for (int i=0;i<3;i++) {
+                    double a=s.stride*1.9+i*2.1+side*PI/2;
+                    double z=-4+i*3+s.speed*1.7*cos(a);
+                    double tip=max(0,sin(a))*s.speed*1.6;
+                    beam(side*3,y,z,side*7,y+.3,z,1.6,1.2,INDIGO);
+                    beam(side*7,y+.3,z,side*8,tip,z+.8,1.2,.5,LILAC);
+                }
+                beam(side*3,y,3,side*6,y+1,7,1.3,2,INDIGO);
+                box(side*6,y+1,7,2.7,2.4,3.5,LILAC);
+                box(side*6,y+1,9,2,1.5,1.1,STAR);
+            }
+            box(0,y,0,10,4,10,DEEP);
+            box(0,y+2,-1,12,2,11,LILAC);
+            box(0,y+3.4,-1,11,1,10,STAR);
+            box(0,y+5,-1,10,3,9,INDIGO);
+            box(0,y+7,-1,7,2,6,LILAC);
+            box(0,y+8.3,-1,3,1,3,FOAM);
+            for (int side : new int[]{-1,1}) {
+                for(int i=-1;i<=1;i++) box(side*5.06,y+5,i*3-1,.25,1.7,.8,FOAM);
+                double eye=side*2.6-sin(toRadians(s.look))*1.6;
+                beam(side*2,y,4,eye,y+3,6,.86,.6,JADE);
+                box(eye,y+3,6,2,2,2,FOAM);
+                box(eye,y+3,7,1,1.4,.5,DEEP);
+            }
+        }
+
+        void box(double x,double y,double z,double w,double h,double d,int color) {
+            prism(new Vec3(x,y-h/2,z),new Vec3(x,y+h/2,z),new Vec3(w/2,0,0),new Vec3(0,0,d/2),1,color);
+        }
+        void beam(double x,double y,double z,double u,double v,double w,double base,double tip,int color) {
+            Vec3 a=new Vec3(x,y,z), b=new Vec3(u,v,w), dir=b.subtract(a).normalize();
+            Vec3 right=abs(dir.x)<.9 ? new Vec3(1,0,0) : new Vec3(0,0,1);
+            Vec3 depth=right.cross(dir).normalize();
+            prism(a,b,dir.cross(depth).scale(base/2),depth.scale(base/2),tip/base,color);
+        }
+        void prism(Vec3 a,Vec3 b,Vec3 x,Vec3 z,double taper,int color) {
+            Vec3[] corners=new Vec3[8];
+            for(int i=0;i<8;i++) {
+                double r=i<4?1:taper;
+                Vec3 p=(i<4?a:b).add(x.scale(i%4<2?r:-r)).add(z.scale((i+1)%4<2?r:-r));
+                if(pivot!=null) p=p.subtract(pivot).xRot((float)toRadians(s.pitch))
+                        .yRot((float)toRadians(-s.look)).add(pivot);
+                corners[i]=p;
+            }
+            for(int i=0;i<4;i++) {
+                int next=(i+1)%4;
+                face(corners,i,next,4+next,4+i,shade(color,i%2==0?.79:.92));
+            }
+            face(corners,0,3,2,1,shade(color,.55));
+            face(corners,4,5,6,7,color);
+        }
+        int shade(int color,double k) {
+            return 0xff000000 | (int)((color>>16&255)*k)<<16 | (int)((color>>8&255)*k)<<8 | (int)((color&255)*k);
+        }
+        void face(Vec3[] points,int a,int b,int c,int d,int color) {
+            vertex(points[a],color);
+            vertex(points[b],color);
+            vertex(points[c],color);
+            vertex(points[d],color);
+        }
+        void vertex(Vec3 v,int color) {
+            out.addVertex(pose,(float)v.x,(float)v.y,(float)v.z).setColor(color);
+        }
+    }
+}
