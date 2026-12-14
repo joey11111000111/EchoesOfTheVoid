@@ -117,6 +117,7 @@ final class GardenContent {
         AirStep.register();
         WindSpire.register();
         DragonWind.register();
+        WindTides.register();
         GardenFeature.register();
         PeakFeature.register();
         EchoWhale.register();

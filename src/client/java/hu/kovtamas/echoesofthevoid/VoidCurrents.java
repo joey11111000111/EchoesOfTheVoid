@@ -13,6 +13,9 @@ public final class VoidCurrents {
     public static long age(long ticks) { return ticks - wind.start(); }
 
     public static void register() {
+        ClientPlayNetworking.registerGlobalReceiver(WindTides.Snapshot.TYPE,
+                (packet,context)->WindTides.receive(packet.entries()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->WindTides.receive(java.util.List.of()));
         ClientPlayNetworking.registerGlobalReceiver(DragonWind.TYPE, (packet, context) -> {
             wind.portal().ifPresent(pos -> WindSpire.removePortal(context.player().level(), pos));
             wind = packet;
@@ -36,7 +39,7 @@ public final class VoidCurrents {
             }
             if (player.isShiftKeyDown()) return;
             var winds = player.level().dimension() == Level.END
-                    ? FlightWind.nearby(player.position(), player.level().getGameTime()) : null;
+                    ? FlightWind.nearby(player.level(),player.position()) : null;
             fly(player, winds);
         });
         CurrentRibbons.register();

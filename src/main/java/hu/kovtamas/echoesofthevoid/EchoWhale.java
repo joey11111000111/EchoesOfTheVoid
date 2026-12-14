@@ -7,9 +7,12 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -37,6 +40,8 @@ public final class EchoWhale extends Entity {
     private double phase;
     private UUID leaving;
     private int releaseUntil;
+    private int request, journeyTick;
+    private WhaleJourney journey;
 
     private EchoWhale(EntityType<? extends EchoWhale> type, Level level) {
         super(type,level);
@@ -74,8 +79,8 @@ public final class EchoWhale extends Entity {
         return new Vec3(r.x()+s.dz()*u+s.dx()*v,45+3.4*sin(2*a+.38),r.z()-s.dx()*u+s.dz()*v);
     }
 
-    private static boolean clear(ServerLevel end,Vec3 at) {
-        for(var s:FlightWind.nearby(at,end.getGameTime()).streams()) {
+    static boolean clear(ServerLevel end,Vec3 at) {
+        for(var s:FlightWind.nearby(end,at).streams()) {
             double t=s.along(at.x,at.z);
             if(t>=-17 && t<s.length()+17 && abs(at.y+3-s.y())<s.verticalRadius()+7 &&
                     abs(s.across(at.x,at.z)-s.offset(t))<s.radius()+17) return false;
@@ -97,15 +102,37 @@ public final class EchoWhale extends Entity {
             return;
         }
         if(home==null) {discard();return;}
-        if(tickCount%40==0 && !clear(end,position()) && !isVehicle()) {discard();return;}
+        var passenger=getFirstPassenger();
+        if(passenger==null)journey=null;
+        if(journey==null && passenger instanceof ServerPlayer rider && rider.getLastClientInput().jump()) {
+            if(++request==20) {
+                journey=WhaleJourney.choose(end,this);
+                journeyTick=0;
+                if(journey!=null){
+                    end.playSound(null,blockPosition(),GardenContent.CHIME,SoundSource.NEUTRAL,.75f,.79f);
+                    end.sendParticles(ParticleTypes.END_ROD,getX(),getY()+6,getZ(),24,2.5,.4,2.5,.034);
+                } else rider.sendOverlayMessage(Component.translatable("echoes_of_the_void.whale.blocked"));
+            }
+        } else request=0;
+        Vec3 next;
+        if(journey!=null){
+            var c=journey.centre();
+            WindTides.of(end).sustain(c.x,c.z,journey.birth(),end.getGameTime());
+            next=journey.at(journeyTick+1);
+        } else next=cruise(end);
         if (isVehicle()) {
             // A player may have built across the route. Wait before carrying a rider into a wall.
             var rider=getFirstPassenger();
-            Vec3 ahead=orbit(home,phase+PI/1800).add(0,6.1,0);
+            Vec3 ahead=next.add(0,6.1,0);
             if(!end.noCollision(rider,rider.getBoundingBox().move(ahead.subtract(rider.position())))) return;
         }
-        phase+=PI/1800;
-        swim();
+        if(journey!=null)journeyTick++;
+        var step=next.subtract(position());
+        if(step.horizontalDistance()>.0001){
+            double yaw=toDegrees(atan2(-step.x,step.z));
+            setYRot(getYRot()+(float)clamp(IEEEremainder(yaw-getYRot(),360),-3.5,3.5));
+        }
+        setPos(next);
         for(var p:end.players()) {
             double dy=p.getY()-getBoundingBox().maxY;
             if(p.isSpectator() || dy<-.5 || dy>.48 || abs(p.getX()-getX())>3.9 || abs(p.getZ()-getZ())>3.9) continue;
@@ -113,7 +140,9 @@ public final class EchoWhale extends Entity {
             if (!p.isPassenger() && !p.isShiftKeyDown() && !p.getAbilities().flying
                     && p.getKnownMovement().y<=.02 && p.startRiding(this)) {
                 p.stopFallFlying();
+                p.sendOverlayMessage(Component.translatable("echoes_of_the_void.whale.call",Component.keybind("key.jump")));
             }
+            if(p.getVehicle()!=this)continue;
             p.resetFallDistance();
             var effect=p.getEffect(MobEffects.REGENERATION);
             if(effect==null || (effect.getAmplifier()==0 && effect.getDuration()<45)) {
@@ -125,6 +154,34 @@ public final class EchoWhale extends Entity {
             end.sendParticles(ParticleTypes.GLOW,getX(),getY()+2,getZ(),2,3,1.5,3,.012);
     }
 
+    // Steer back to the moving coastal route. A column can appear over a sleeping whale,
+    // so turn the desired path aside instead of despawning or applying player flight physics.
+    private Vec3 cruise(ServerLevel end) {
+        phase+=PI/1800;
+        Vec3 target=orbit(home,phase);
+        var winds=FlightWind.nearby(end,position());
+        for(var t:winds.thermals()){
+            if(t.life().power()<.02)continue;
+            double x=t.xAt(target.y),z=t.zAt(target.y);
+            double a=target.x-x,b=target.z-z,d=hypot(a,b);
+            double limit=t.radius()+6;
+            if(d<limit && d>.001)target=new Vec3(x+a*limit/d,target.y,z+b*limit/d);
+            double px=getX()-x,pz=getZ()-z,dist=hypot(px,pz);
+            if(dist<limit+1 && dist>.01) {
+                var radial=new Vec3(px/dist,0,pz/dist);
+                double against=target.subtract(position()).dot(radial);
+                if(against<0){
+                    var tangent=new Vec3(-radial.z,0,radial.x);
+                    double direction=target.subtract(position()).dot(tangent)<0?-1:1;
+                    target=position().add(tangent.scale(direction*3)).add(radial.scale(max(0,limit-dist)));
+                }
+            }
+        }
+        var delta=target.subtract(position());
+        Vec3 next=delta.length()<=.165 ? target : position().add(delta.normalize().scale(.165));
+        return clear(end,next) ? next : position();
+    }
+
     @Override public Vec3 getPassengerRidingPosition(Entity passenger) {
         return position().add(0,6.1,0);
     }
@@ -133,9 +190,16 @@ public final class EchoWhale extends Entity {
         super.removePassenger(passenger);
         leaving=passenger.getUUID();
         releaseUntil=tickCount+100;
+        request=0;
     }
 
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        // At the centre of a gift leave the rider a clear drop for opening their wings.
+        if(journey!=null && journeyTick>=WhaleJourney.ARRIVE) {
+            Vec3 dismount=position().lerp(journey.centre(),.52).add(0,6.5,0);
+            if(level().noCollision(passenger,passenger.getBoundingBox().move(dismount.subtract(passenger.position()))))
+                return dismount;
+        }
         return position().add(0,6.5,0);
     }
 
@@ -149,8 +213,14 @@ public final class EchoWhale extends Entity {
     @Override protected void readAdditionalSaveData(ValueInput input) {
         home=PeakRoutes.at(getX(),getZ());
         phase=input.getDoubleOr("Orbit",0);
+        journey=input.read("Journey",WhaleJourney.CODEC).orElse(null);
+        journeyTick=input.getIntOr("JourneyTick",0);
     }
     @Override protected void addAdditionalSaveData(ValueOutput output) {
         output.putDouble("Orbit",phase);
+        if(journey!=null) {
+            output.store("Journey",WhaleJourney.CODEC,journey);
+            output.putInt("JourneyTick",journeyTick);
+        }
     }
 }

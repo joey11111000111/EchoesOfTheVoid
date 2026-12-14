@@ -2,6 +2,7 @@ package hu.kovtamas.echoesofthevoid;
 
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
@@ -9,11 +10,13 @@ import net.minecraft.world.phys.AABB;
 
 public final class WhaleTrial {
     public static void run(ClientGameTestContext c) {
+        TestWorldSave save;
         try(var world=c.worldBuilder().setUseConsistentSettings(false).adjustSettings(s->{
             s.setName("Whale trial");
             s.setSeed("2612");
             s.setAllowCommands(true);
         }).create()) {
+            save=world.getWorldSave();
             var server=world.getServer();
             String tp="execute in minecraft:the_end run tp @a ";
             server.runCommand("gamemode spectator @a");
@@ -61,9 +64,56 @@ public final class WhaleTrial {
                 if(!m.player.hasEffect(MobEffects.REGENERATION) || !(m.player.getVehicle() instanceof EchoWhale))
                     throw new AssertionError("Missed the back");
             });
+            server.runCommand("item replace entity @a armor.head with echoes_of_the_void:echo_lens");
+            c.getInput().holdKeyFor(o->o.keyJump,27);
+            c.waitTicks(16);
+            var gift=new WindTides.Tide[1];
+            c.runOnClient(m->{
+                var winds=WindTides.active(m.level).stream().filter(WindTides.Tide::gift).toList();
+                if(winds.size()!=1)throw new AssertionError("Expected one personal current, got "+winds);
+                var t=gift[0]=winds.getFirst();
+                double d=Math.hypot(m.player.getX()-t.x(),m.player.getZ()-t.z());
+                System.out.println("Gift "+t+" distance "+d);
+                if(d<40 || d>68 || t.wind(m.level.getGameTime()).life().end()>=1)
+                    throw new AssertionError("Missing animated approach");
+                m.player.setYRot((float)Math.toDegrees(Math.atan2(m.player.getX()-t.x(),t.z()-m.player.getZ())));
+                m.player.setXRot(-15);
+            });
+            c.waitTicks(125);
+            c.takeScreenshot("birth");
+            c.waitTicks(215);
+            for(int i=0;i<3;i++){
+                c.runOnClient(m->{
+                    var t=gift[0];
+                    var p=m.player;
+                    double d=Math.hypot(p.getX()-t.x(),p.getZ()-t.z());
+                    System.out.println("Circling "+(m.level.getGameTime()-t.birth())+" radius "+d);
+                    if(!(p.getVehicle() instanceof EchoWhale) || Math.abs(d-9.5)>.5 ||
+                            t.wind(m.level.getGameTime()).strength(p.getX(),p.getY(),p.getZ())<.35)
+                        throw new AssertionError("Missed the circle");
+                });
+                c.waitTicks(40);
+            }
+            c.takeScreenshot("ride");
+            c.runOnClient(m->{
+                var giftWind=gift[0];
+                var held=new WindTides.Tide(giftWind.x(),giftWind.z(),0,5000,0,true);
+                if(held.wind(3250).life().power()!=1 || held.wind(4999).life().power()>.001)
+                    throw new AssertionError("Gift lifetime");
+            });
             c.getInput().holdKeyFor(o->o.keyShift,12);
             server.runOnServer(s->System.out.println("Shift, passenger "+s.getPlayerList().getPlayers().getFirst().isPassenger()));
             c.waitFor(m->!m.player.isPassenger(),50);
+            c.runOnClient(m->{
+                var p=m.player;
+                p.setXRot(-5);
+                p.setYRot((float)Math.toDegrees(Math.atan2(p.getX()-gift[0].x(),gift[0].z()-p.getZ())));
+            });
+            c.waitFor(m->m.player.getDeltaMovement().y<-.12,85);
+            c.getInput().holdKeyFor(o->o.keyJump,2);
+            c.waitFor(m->m.player.isFallFlying(),25);
+            c.waitFor(m->m.player.getDeltaMovement().y>.12,75);
+            c.runOnClient(m->System.out.println("Gift lift "+m.player.getDeltaMovement()));
             server.runCommand("gamemode spectator @a");
             server.runCommand(tp+"-1710 105 6940 0 0");
             c.waitTicks(50);
@@ -88,6 +138,20 @@ public final class WhaleTrial {
             c.runOnClient(m->{
                 System.out.println("Climbed "+(m.player.getY()-p.getY())+" blocks at "+p);
                 if(m.player.getY()<p.getY()+9)throw new AssertionError("Unable to climb");
+            });
+            server.runOnServer(s->{
+                var end=s.getLevel(Level.END);
+                var w=end.getEntitiesOfClass(EchoWhale.class,area.inflate(70)).getFirst();
+                double away=Math.hypot(w.getX()-gift[0].x(),w.getZ()-gift[0].z());
+                System.out.println("Departed, distance to current "+away);
+                if(away<20)throw new AssertionError("Still circling");
+            });
+        }
+        try(var restored=save.open()){
+            restored.getServer().runOnServer(s->{
+                if(WindTides.active(s.getLevel(Level.END)).stream().noneMatch(WindTides.Tide::gift))
+                    throw new AssertionError("Lost gift in save");
+                System.out.println("Restored current");
             });
         }
     }

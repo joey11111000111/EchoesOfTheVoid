@@ -51,7 +51,7 @@ final class CurrentRibbons {
     }
 
     private static void drawNatural(VertexConsumer out, PoseStack.Pose pose, Vec3 camera, long ticks) {
-        var winds = FlightWind.nearby(camera, ticks);
+        var winds = FlightWind.nearby(Minecraft.getInstance().level,camera);
         double range = 350 + 180 * smooth((camera.y - 65) / 135);
         long age = VoidCurrents.age(ticks);
         if (age >= 0 && Math.hypot(camera.x, camera.z) < 1150 + range) {
@@ -145,7 +145,7 @@ final class CurrentRibbons {
             for (int n = 0; n <= 36; n++) {
                 double h = n / 36.0;
                 double theta = phase + h * 2.5 + 0.19 * Math.sin(h * 7 - time * 0.65 + phase);
-                double y = FLOOR + (CEILING - FLOOR)*h;
+                double y = t.floor() + (CEILING - t.floor())*h;
                 double x = t.xAt(y) - camera.x + Math.cos(theta) * radius;
                 double z = t.zAt(y) - camera.z + Math.sin(theta) * radius;
                 double wave = Math.sin(h * 17 - time * 1.9 + phase);

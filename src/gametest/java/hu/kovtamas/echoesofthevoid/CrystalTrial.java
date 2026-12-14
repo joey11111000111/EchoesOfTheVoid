@@ -96,6 +96,18 @@ public final class CrystalTrial {
     }
 
     private static void checkThermal(ServerLevel end) {
+        // A single obstruction near the far end of a tilted column rules out the void origin.
+        var tilted=new WindField.Thermal(480,480,.22,-.13,18,1,WindField.Life.FIXED,WindField.FLOOR);
+        for(int i=26;i<35;i++)for(int j=26;j<35;j++)end.getChunk(i,j);
+        if(WindTides.floorFor(end,tilted)!=0)throw new AssertionError("Open void has a floor");
+        var test=BlockPos.containing(tilted.xAt(225)+14,24,tilted.zAt(225));
+        end.setBlockAndUpdate(test,Blocks.STONE.defaultBlockState());
+        if(WindTides.floorFor(end,tilted)!=12)throw new AssertionError("Missed obstruction in tilted footprint");
+        end.removeBlock(test,false);
+        if(tilted.strength(tilted.xAt(8),8,tilted.zAt(8))!=0 ||
+                tilted.fromVoid().strength(tilted.xAt(8),8,tilted.zAt(8))<=0)
+            throw new AssertionError("Low-altitude lift");
+        System.out.println("Void origin, edge obstruction and low-altitude lift passed");
         for (int i=5;i<16;i++) {
             var t=WindField.thermal(i,-3,end.getGameTime());
             if (t==null || t.strength(t.xAt(110),110,t.zAt(110))<.3) continue;

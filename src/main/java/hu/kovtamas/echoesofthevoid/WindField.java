@@ -19,7 +19,8 @@ public final class WindField {
     }
 
     /** Fraction of life in [0,1). A permanent stream never enters the cycle. */
-    public record Life(int elapsed, int period) {
+    public record Life(int elapsed, int period, int held) {
+        public Life(int elapsed,int period) { this(elapsed,period,0); }
         static final Life FIXED = new Life(0, 0);
 
         public boolean permanent() { return period == 0; }
@@ -47,20 +48,21 @@ public final class WindField {
             double age = age();
             double distance = age < 0.19 ? 0.19 * integral(age / 0.19)
                     : age < 0.77 ? age - 0.095 : 0.79 - 0.23 * integral((1 - age) / 0.23);
-            return period / 20.0 * (age * 0.24 + distance * 0.76);
+            return period / 20.0 * (age * 0.24 + distance * 0.76) + held/20.0;
         }
     }
 
     public record Thermal(double x, double z, double slopeX, double slopeZ, double radius,
-                          double lift, Life life) {
+                          double lift, Life life, int floor) {
+        Thermal fromVoid() {return new Thermal(x,z,slopeX,slopeZ,radius,lift,life,0);}
         public double xAt(double y) { return x + (y - 110) * slopeX; }
         public double zAt(double y) { return z + (y - 110) * slopeZ; }
 
         public double strength(double px, double y, double pz) {
             double distance = Math.hypot(px - xAt(y), pz - zAt(y)) / radius;
-            double height = CEILING - FLOOR;
+            double height = CEILING - floor;
             return smooth((1 - distance) * 1.65) * life.power()
-                    * life.envelope((y - FLOOR) / height, 20 / height, 35 / height);
+                    * life.envelope((y - floor) / height, 20 / height, 35 / height);
         }
     }
 
@@ -125,7 +127,7 @@ public final class WindField {
         double radius = random.nextDouble(35, 80);
         if (Math.hypot(x, z) < INNER_GAP + radius + 125*slope) return null;
         return new Thermal(x, z, slope*Math.cos(angle), slope*Math.sin(angle), radius,
-                random.nextDouble(0.65, 1.55), life);
+                random.nextDouble(0.65, 1.55), life,FLOOR);
     }
 
     public static Stream stream(int i, int j, long ticks) {

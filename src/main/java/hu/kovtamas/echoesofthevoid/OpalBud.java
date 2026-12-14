@@ -39,12 +39,9 @@ final class OpalBud extends Block {
         for (var c:WindSpire.columns(level)) {
             if (c.hasCore() && c.strength(point)>0 && clear(level,pos,c.pos().getY())) return true;
         }
-        if (level.dimension()!=Level.END || pos.getY()<=WindField.FLOOR) return false;
-        int i=WindField.cellX(point.x), j=WindField.cellZ(point.z);
-        for(int x=i-1;x<=i+1;x++) for(int z=j-1;z<=j+1;z++) {
-            var t=WindField.thermal(x,z,level.getGameTime());
-            if (t!=null && t.strength(point.x,point.y,point.z)>.01)
-                return clear(level,pos,WindField.FLOOR-1);
+        if (level.dimension()!=Level.END || pos.getY()<0) return false;
+        for(var t:FlightWind.columns(level,point)) {
+            if (t.strength(point.x,point.y,point.z)>.01 && clear(level,pos,t.floor()-1))return true;
         }
         return false;
     }
