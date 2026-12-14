@@ -20,7 +20,7 @@ final class PeakTrial {
         WindFieldTest.main(new String[0]);
         TestWorldSave save;
         try (var world=context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s->{
-            s.setName("Inverted Peaks");
+            s.setName(Boolean.getBoolean("echoes.shoreTrial") ? "Inverted Peaks II" : "Inverted Peaks");
             s.setSeed("2612");
             s.setAllowCommands(true);
         }).create()) {

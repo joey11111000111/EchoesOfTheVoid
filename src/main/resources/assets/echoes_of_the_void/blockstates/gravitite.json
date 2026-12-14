@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "echoes_of_the_void:block/gravitite_0"
+    },
+    "part=1": {
+      "model": "echoes_of_the_void:block/gravitite_1"
+    },
+    "part=2": {
+      "model": "echoes_of_the_void:block/gravitite_2"
+    },
+    "part=3": {
+      "model": "echoes_of_the_void:block/gravitite_3"
+    }
+  }
+}

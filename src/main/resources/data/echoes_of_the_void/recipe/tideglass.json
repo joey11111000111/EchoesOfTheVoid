@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": "echoes_of_the_void:gravitite_shard"
+  },
+  "pattern": [
+    "GG",
+    "GG"
+  ],
+  "result": {
+    "id": "echoes_of_the_void:tideglass",
+    "count": 1
+  }
+}

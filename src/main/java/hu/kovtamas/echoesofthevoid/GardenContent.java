@@ -27,6 +27,15 @@ final class GardenContent {
     static final Block STRAND = stone("strandstone", 3);
     static final Block OPAL = stone("frost_opal", 8);
     static final Block GLASS = stone("tideglass", 14);
+    static final Block SEED_OPAL = block("budding_opal", OpalBud::new, BlockBehaviour.Properties.of()
+            .sound(SoundType.AMETHYST).strength(1.6f).randomTicks().lightLevel(s -> 9));
+    // The hanging pieces yield shards. Only a budding opal can start a new strand.
+    static final Gravitite CRYSTAL = Registry.register(BuiltInRegistries.BLOCK, id("gravitite"),
+            new Gravitite(BlockBehaviour.Properties.of().noCollision().noOcclusion().strength(.6f)
+                    .sound(SoundType.AMETHYST_CLUSTER).pushReaction(PushReaction.DESTROY)
+                    .lightLevel(s -> s.getValue(Gravitite.PART)==0 ? 14 : 10)
+                    .setId(ResourceKey.create(Registries.BLOCK, id("gravitite")))));
+    static final Item SHARD = item("gravitite_shard",Item::new,new Item.Properties());
 
     private static Block stone(String name, int light) {
         return block(name, Block::new, BlockBehaviour.Properties.of().strength(1.7f, 6)
@@ -103,7 +112,8 @@ final class GardenContent {
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("natural_blocks"))).register(out -> {
             for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL, AETHERSTONE, HEART,
-                    SHALE, DEEP, STRAND, OPAL, GLASS}) out.accept(block);
+                    SHALE, DEEP, STRAND, OPAL, GLASS, SEED_OPAL}) out.accept(block);
+            out.accept(SHARD);
         });
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("tools_and_utilities"))).register(out -> {

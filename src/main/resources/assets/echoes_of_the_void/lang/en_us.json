@@ -17,5 +17,8 @@
   "block.echoes_of_the_void.deep_shale": "Abyssal Shale",
   "block.echoes_of_the_void.strandstone": "Strandstone",
   "block.echoes_of_the_void.frost_opal": "Frost Opal",
-  "block.echoes_of_the_void.tideglass": "Tideglass"
+  "block.echoes_of_the_void.tideglass": "Tideglass",
+  "block.echoes_of_the_void.budding_opal": "Budding Frost Opal",
+  "block.echoes_of_the_void.gravitite": "Gravitite",
+  "item.echoes_of_the_void.gravitite_shard": "Gravitite Shard"
 }
