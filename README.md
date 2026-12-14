@@ -1,7 +1,17 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.3.3-dev változatban hajógyárat találhatsz az Inverted Peaks vidékén, és feláramlást kérhetsz az emlékbálnától. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+A 0.3.4-dev változatban újra átélheted az első sárkánygyőzelmet, a bálna hátán töltésjelző segít emelést kérni, és két új, békés szellemlénnyel találkozhatsz az Inverted Peaks vidékén. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+
+## Az első sárkánygyőzelem · ismételhető próba
+
+A [Play.bat](Play.bat) **9-es** pontja minden alkalommal a győzelem előtti állapotból indít. A sárkány a kilátó előtt lebeg, egy életponttal. Mind a tíz kristály eltűnt. Az Echo Lens és az elytra rajtad van, a Quick Charge III-as nyílpuska töltve, a másik kezedben 64 rakéta. Minden rakétában hét tűzijátékcsillag van, a repülési idő 1. A sárkány törzsét célozd. A szárnyvég találata túl messze lehet a testtől.
+
+Maradj a kilátón a halálanimáció végéig. A kapu megnyílásától számítva kb. 3,2 másodperc alatt emelkedik fel a spirál. Utána 5 másodperc alatt fut körbe a gyűrű egy irányban, majd 6 másodperc alatt nyílnak ki az ágak a külső szigetek felé. A kör közeli szakaszához nézz hátra is. Az F1 elrejti a kezelőfelületet.
+
+Normál nehézség, megtartott felszerelés, kikapcsolt esési sérülés. A lencse minden világban véd az Endermanek tekintet miatti haragjától, szabadon hagyja a látómezőt. A már feldühített lényeket nem békíti meg. A kilátóra az `/execute in minecraft:the_end run tp @s -88.5 114 24.5 -90 0` paranccsal térhetsz vissza.
+
+A sablon a `run-dragon/template` könyvtárban marad. Minden indítás új `run-dragon/saves/FirstVictory-…` mentést hoz létre, így a korábbi próbák is megmaradnak. Ezek idővel sok helyet foglalhatnak. Az 5-ös menüpont továbbra is a győzelem utáni, tartós repülési próba.
 
 ## Inverted Peaks · negyedik játékpróba
 
@@ -16,7 +26,11 @@ A harmadik és a negyedik próba rajthelyére az `/execute in minecraft:the_end 
 
 Az égindán tartsd nyomva a Space-t. A peremre kapaszkodó indák tetején lépj a szikla felé. A boltozatról lógó szálak végén nézz körül, mielőtt elengeded őket.
 
-A bálna hátának közepére érkezz felülről. A hátán ülve regenerálódsz. Ha emelést szeretnél kérni, tartsd nyomva egy másodpercig az ugrás gombját (alapból Space). A lencsén át láthatod az új termik születését. Ha nincs elég szabad hely, kicsit később kérheted újra.
+A két új lakót a korábbi hegyvidéki mentésekben is megtalálhatod. Érdemes gyalog körülnézni a magas fennsíkokon és a fedett üregekben is. Békés módban, bekapcsolt lénymegjelenéssel is előjönnek.
+
+A bálna hátának közepére érkezz felülről. A hátán ülve regenerálódsz. A jelző mutatja, mikor kérhetsz emelést. Tartsd nyomva az ugrást (alapból Space) 1,2 másodpercig. Korai felengedéskor a csík kiürül. Teljes töltésnél automatikusan elhangzik a válasz, a csík felvillan és a bálna elindul. A lencsén át láthatod az új termiket. Ha a bálna előtt nincs elég hely, engedd fel a gombot és kicsit később próbáld újra.
+
+Egy utazás alatt egyszer kérhetsz sikeresen emelést. A következőhöz újra fel kell szállnod, és az előző sikeres kérés óta három percnek kell eltelnie a világban. A várakozás játékosonként számít, másik bálnára szállva és újranyitás után is.
 
 A bálna nagyjából 17,5 másodperc alatt úszik oda. Amíg rajta maradsz, köröz a feláramlásban. A Shift megnyomásával szállhatsz le róla. Legyen rajtad elytra, és amikor zuhanni kezdesz, nyisd ki a Space-szel. Engedd fel a Shiftet, hogy működjön az emelés. A termik egy ideig tovább él, később fokozatosan elcsendesedik.
 
@@ -80,7 +94,7 @@ A [Play.bat](Play.bat) menüjében válaszd a 7-est. A konzol maradjon nyitva. A
 1. Nézz vízszintesen a világító sáv mentén, sétálj le a peremről, majd zuhanás közben nyomj egy Space-t. A Shift + Space a csizmáé maradt.
 2. Célozd meg a fölfelé futó szalagok közös tengelyét. A ferde termik közepét emelkedés közben is kövesd. A teljes szélességükben szabad void fölötti termikek Y=0-ról indulnak, a többiek Y=12-ről. Az alsó határon az emelés még nulla. A következő 20 blokkban erősödik, Y=200 fölött fokozatosan gyengül és Y=235-nél elfogy. A széleken is gyengébb. Ha messze a következő termik, gyűjts magasságot egy széles ívvel. Fentről messzebbre látszanak a szalagok is.
 3. A vízszintes szalagok közé bárhol berepülhetsz. Fordulj a fények mozgásának irányába, nézz vízszintesen és kövesd a kanyarokat. A teljes erejű sodrás közepén megtartod a magasságod. Oldalt bármikor kisorolhatsz. A Shiftet nyomva tartva mindkét fajta rásegítést elengedheted.
-4. Az Echo Lens csak láthatóvá teszi a szelet. A sisak helyére kerül. A recept felső sora három Sky Silk, az alatta lévő üveg, endergyöngy, üveg.
+4. Az Echo Lens láthatóvá teszi a szelet, a repülés erejét nem módosítja. A sisak helyére kerül. A recept felső sora három Sky Silk, az alatta lévő üveg, endergyöngy, üveg.
 
 | A szalagok színe | Mit látsz? |
 |---|---|
@@ -121,7 +135,9 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\dev.ps1 desktop` | Ugyanez a helyi asztali profil modjaival |
 | `.\dev.ps1 vivecraft` | Ugyanez a helyi Vivecraft-profil modjaival, headset nélkül |
 | `.\dev.ps1 play` | Külön fejlesztői kliens kézi játékpróbához a `run/` könyvtárban |
-| `.\Play.bat` | A nyolc saját próbavilág közös menüje, a 0 kilép |
+| `.\Play.bat` | Nyolc tartós próba és az ismételhető első győzelem, a 0 kilép |
+| `.\gradlew.bat -PclientTests -Pdragon prepareDragon` | Az első győzelem ellenőrzése és a játék előtti sablon elkészítése |
+| `.\gradlew.bat -PclientTests -Pspirits runClientGameTest` | Természetes találkozások a fennsíkon és a barlangban |
 | `.\gradlew.bat -PclientTests -Pyard prepareYard` | A negyedik hegyvidéki próba előkészítése |
 | `.\gradlew.bat -PclientTests -Pwhale runClientGameTest` | A szellembálna és az indamászás külön próbája |
 | `.\gradlew.bat -PclientTests -Pcrystals runClientGameTest` | Kristálynövekedés és szüret elkülönített világban |

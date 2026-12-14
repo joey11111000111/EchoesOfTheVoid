@@ -69,3 +69,15 @@ A helyi termelés adjon építőanyagot egyre nagyobb tervekhez. Az aktív felá
 - Mi volt az első építményed, amit akkor is megtartanál, ha már minden felszerelésed meglenne?
 - Mikor választottad utoljára a repülést két működő kapu között, és miért?
 - Ha ma semmi ritkát nem találhatnál, lenne kedved egy estét az Endben tölteni?
+
+## Az Apályjáró · vitaindító
+
+*2026. december 14. Tamás ötlete a csak itt idézhető, szárazföldi ellenfél és az egyedi jutalom. Az alábbi részletek alkotói javaslatok, még nincsenek játékban.*
+
+A hegy oldalában, ahol a régi vízvonal keresztezi a száraz barlangot, hatalmas páros lábnyomok vezetnek egy kőmedencéhez. Az egyik oldalfalon folytatódnak. Ott lehetne megszólaltatni a medencét a fennsíkon elhullajtott agancsággal, egy levedlett páncéllemezzel, Gravitite-szilánkkal és endergyönggyel. A két békés lakót érdemes volna megfigyelni és életben hagyni. A medence az utolsó tárgy behelyezése után külön érintésre ébredne, hogy a játékos dönthessen a kezdésről.
+
+Egy hatlábú, zátonnyal benőtt óriás áll fel a kőből. Mindig van talaj a lába alatt, még akkor is, amikor a falon át a mennyezetre lép. Minden lépés előtt feldereng a következő lábnyom, majd egy gyűrű fut végig a kövön. Átugorható. Egy-egy dobbanás után az ősi vízszint magasságában pár másodpercre megáll a zuhanás. Aki elkapja ezt a pillanatot, oldalról elérheti a páncél alatti nyílásokat. Az előző körökben megtanult mozdulat már a harc közben is jutalmat ad. A gyalogos út legyen végig járható, a medence maradjon zárt és ne sérüljenek az építmények.
+
+**Jutalomnak egyetlen garantált, máshonnan elérhetetlen Apálymagot javaslok.** A Wind Spire gyűrűjébe illesztve rögzítene egy lebegési szintet. A saját építkezéseden ott hagyhatnád a lábad alatt a régi tenger felszínét. Oldalazva körberakhatnád a híd alját, majd egy guggolással áttörhetnéd a láthatatlan víztükröt. A lencse vékony hullámrajzot mutatna a határon. A mag kivehető és áthelyezhető lenne, üzemanyag nélkül. Az alap szélszív receptjét megőrizném, hogy a közönséges kikötők és kristályfarmok bővítéséhez ne kelljen újra megküzdeni az őrzővel. Ez a Sky Anchor korábbi ötletének helyhez kötött változata.
+
+Az első prototípus kérdése az, hogy a magasság megtartása a híd alatt tényleg felszabadítja-e az építőt, és elég jól látható-e, hol ér véget a biztonságos sáv. Ha igen, erre érdemes felépíteni a találkozást.

@@ -149,3 +149,15 @@ Az első zene lassúsága, csellója és az elmúlás érzése volt közelebb a 
 Tamás a léptéket, a dekorációt, a mászható indákat, a lencsés látványt és az íves hidat is szeretné megtartani. A zene mély szólamai, tempója és hangulata beváltak. Még gondolkodik a magas dallamon, addig a harmadik változat marad. A képeken a két oldalstég szögletessége és a kisebb szigetek üres oldala látszik. Ide egy félkész hajót, működő hajógyárra utaló építményeket és a kis szigeteken kevés díszítést kért.
 
 Az emlékbálna alig tért el attól, amilyennek elképzelte. A Shiftes leválás után tapasztalt átesés illik a szellemlényhez. Tamás azt szeretné, hogy a bálna kérésre saját termiket hozzon létre, 15–20 másodperc alatt ússzon oda, majd az utassal körözzön benne. A személyesség és a hátralévő élettartam miatt a közelben lévő másik áramlat mellett is érdemes újat kelteni. A szárny javítása a regenerálódás helyett még felvetés. A void fölött szabadon álló termikek egészen a void pereméről indulhatnának.
+
+## 2026. december 14. · A negyedik hegyvidéki bejárás után
+
+> Az majdnem mögöttem jelent meg. És a bálna rengeteg idő alatt fordul irányba.
+
+Tamás a bálna emelését már kipróbálta. A célpontot ezentúl a bálna előtti sávban keressük, hogy megmaradjon a nagy állat lassú mozgása. Az ugrást tartva legyen ideje a játékosnak meggondolni magát. A megtelt csík azonnal indítsa az emelést. A három perc és az 1,2 másodperces töltés az első kipróbálandó értékek.
+
+> És a fordított hegyes biome egy kicsit még túl élettelen. Ezt most szó szerint értve.
+
+Két különböző méretű és ritmusú, szelíd lakót kapott a hegyvidék. Az idézhető őrző egyelőre [ötlet](VISION.md#az-apályjáró--vitaindító). A következő bejáráson érdemes megfigyelni, elég gyakran akad-e találkozás, és maradnak-e csendes helyek.
+
+Az első győzelem látványát Tamás még nem látta. A kért sorrendet külön próbából lehet megítélni. A korábbi sárkánygyőzelem utáni világ ugyanúgy használható tovább.
