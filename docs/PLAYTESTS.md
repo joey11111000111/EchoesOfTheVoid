@@ -137,3 +137,9 @@ A választott D változatban a körre öt kivezető és öt visszavezető ág cs
 Tamásnak bevált a lépték, a szintkülönbség és a sziklán átfutó Void Stream. A barlang és az átrepülőkapu túl szabályos, a híd személytelen, a fennsík felülről üres volt. A zene is hagyott ilyen hiányérzetet. Az új tájon fontos szempont, hogy megmaradjon a csend és az építkezésre hívó üres tér. A kristályoknál az ametiszt sarjadását és a cseppkő hosszú, csúcsba futó alakját képzeli el. A további növekedéshez feláramlást, a szürethez saját nyersanyagot szeretne.
 
 A második próba ugyanonnan indul, hogy könnyű legyen összehasonlítani az elsővel. A legfontosabb visszajelzés az lesz, akadt-e olyan hely, ahol Tamás magától időzött, vagy ahová szívesen visszatérne.
+
+## 2026. december 14. · Inverted Peaks · 0.3.1-dev
+
+Tamás a második bejárást határozott javulásnak érezte. Az egyetlen nagy hegy kis kísérőivel még nem adta meg a kívánt léptéket. Több eltérő alakú és magasságú nagy tömeg, ívesebb hidak, tagoltabb falak és sötétzöld, mászható indák felé indultunk tovább. A feláramlások ritkábbnak tűntek, ezért ellenőriztük az eloszlásukat. Jöhet az első bálna és egyetlen indító a sok külön fájl helyett.
+
+Az első zene lassúsága, csellója és az elmúlás érzése volt közelebb a célhoz. Ami hiányzott, az egy magasabb, halk dallam, a korábbi életekből ismerős otthon és a hála érzése. A következő próbán külön figyeljünk rá, hogy megmarad-e ez a személyesség több bejárás után is.

@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class PeakTrial {
     static final boolean RANGE=Boolean.getBoolean("echoes.rangeTrial");
     static final String END="execute in minecraft:the_end run ";
-    static final String START=END+"tp @a -1661.5 116 6780.5 -20 1";
+    static final String START=END+(RANGE?"tp @a -1591.5 138 6709.5 0 5":"tp @a -1661.5 116 6780.5 -20 1");
     static void run(ClientGameTestContext context) {
         WindFieldTest.main(new String[0]);
         TestWorldSave save;
@@ -37,7 +37,7 @@ final class PeakTrial {
             context.waitFor(c->c.level!=null && c.level.dimension()==Level.END && c.player!=null,1200);
             context.runOnClient(c->{
                 c.options.hideGui=true;
-                c.options.renderDistance().set(16);
+                c.options.renderDistance().set(RANGE?22:16);
                 c.options.broadcastOptions();
             });
             context.waitTicks(245);
@@ -48,16 +48,27 @@ final class PeakTrial {
                 System.out.println("Peak gate biome "+end.getBiome(center));
                 if (!end.getBiome(center).is(PeakFeature.KEY) || !end.isEmptyBlock(center)
                         || end.isEmptyBlock(center.above(56))) throw new AssertionError("Natural gate missing");
-                boolean deck=false;
-                for(int y=70;y<=84;y++)
-                    if(end.getBlockState(new BlockPos(-1493,y,6882)).is(Blocks.END_STONE_BRICKS)) deck=true;
-                if(!deck)throw new AssertionError("Missing ancient bridge");
+                int paving=0;
+                for(int x=-1494;x<=-1468;x++) for(int y=70;y<=89;y++)
+                    if(end.getBlockState(new BlockPos(x,y,6882)).is(Blocks.END_STONE_BRICKS)) paving++;
+                if(paving==0) throw new AssertionError("Missing curved bridge");
                 int upper=end.getHeight(Heightmap.Types.WORLD_SURFACE,-1588,6991);
                 int lower=end.getHeight(Heightmap.Types.WORLD_SURFACE,-1493,6799);
                 System.out.println("Plateau heights "+upper+" / "+lower);
                 CrystalTrial.checkGrotto(end);
                 if(lower<55 || upper-lower<100 || upper-lower>150)
                     throw new AssertionError("Missing second island level");
+                if(RANGE) {
+                    // The permanent stream cuts across the centre of the northern crescent.
+                    for(int[] at:new int[][]{{-1816,6850},{-1350,6840},{-1804,7205},{-1415,7280},{-1752,6624}}) {
+                        var p=new BlockPos(at[0],110,at[1]);
+                        end.getChunkAt(p);
+                        int height=end.getHeight(Heightmap.Types.WORLD_SURFACE,p.getX(),p.getZ());
+                        System.out.println("Outer ridge "+p+" altitude "+height);
+                        if(!end.getBiome(p).is(PeakFeature.KEY) || height<90)
+                            throw new AssertionError("Missing outer ridge "+p);
+                    }
+                }
                 var lane=WindField.stream(-4,17,0);
                 for(int d=-110;d<=110;d+=3) for(int du=-24;du<=24;du+=4) for(int dy=-24;dy<=24;dy+=4) {
                     if(du*du+dy*dy>24*24) continue;
@@ -66,10 +77,10 @@ final class PeakTrial {
                     if(!end.isEmptyBlock(sample)) throw new AssertionError("Obstructed gate "+sample);
                 }
             });
-            server.runCommand(END+"tp @a -1545 78 6834 -27 -7");
+            server.runCommand(END+"tp @a -1545 113 6834 -27 13");
             context.waitTicks(96);
             context.takeScreenshot("harbour");
-            server.runCommand(END+"tp @a -1493.5 78 6848.5 0 3");
+            server.runCommand(END+"tp @a -1491.5 79 6843.5 -12 -3");
             context.waitTicks(45);
             context.takeScreenshot("deck");
             server.runCommand(END+"tp @a -1595 236 6892 4 25");
@@ -81,6 +92,14 @@ final class PeakTrial {
             server.runCommand(END+"tp @a -1662 85 6780 -23 -6");
             context.waitTicks(100);
             context.takeScreenshot("range");
+            if(RANGE) {
+                server.runCommand(END+"tp @a -1591 138 6709 0 5");
+                context.waitTicks(90);
+                context.takeScreenshot("sea");
+                server.runCommand(END+"tp @a -1670 95 6846 89 -9");
+                context.waitTicks(46);
+                context.takeScreenshot("cliff");
+            }
             fly(context,server,-4,17);
             server.runCommand("gamemode spectator @a");
             context.runOnClient(c->{c.options.renderDistance().set(6); c.options.broadcastOptions();});
@@ -89,10 +108,16 @@ final class PeakTrial {
             server.runCommand(START);
             context.waitFor(c->c.player.getZ()<6782 && c.player.isSpectator(),200);
             context.waitTicks(55);
-            server.runCommand(END+"fill -1665 115 6777 -1659 115 6782 echoes_of_the_void:strandstone");
-            server.runCommand(END+"fill -1662 115 6777 -1662 115 6782 echoes_of_the_void:tideglass");
-            server.runCommand(END+"spawnpoint @a -1662 116 6780 -20 1");
-            context.runOnClient(c->{c.options.renderDistance().set(16); c.options.broadcastOptions();});
+            if(RANGE) {
+                server.runCommand(END+"fill -1595 137 6706 -1589 137 6711 echoes_of_the_void:strandstone");
+                server.runCommand(END+"fill -1592 137 6706 -1592 137 6711 echoes_of_the_void:tideglass");
+                server.runCommand(END+"spawnpoint @a -1592 138 6709 0 5");
+            } else {
+                server.runCommand(END+"fill -1665 115 6777 -1659 115 6782 echoes_of_the_void:strandstone");
+                server.runCommand(END+"fill -1662 115 6777 -1662 115 6782 echoes_of_the_void:tideglass");
+                server.runCommand(END+"spawnpoint @a -1662 116 6780 -20 1");
+            }
+            context.runOnClient(c->{c.options.renderDistance().set(RANGE?22:16); c.options.broadcastOptions();});
             server.runCommand("give @a echoes_of_the_void:echo_lens");
             server.runCommand("item replace entity @a armor.feet with echoes_of_the_void:drift_boots");
             server.runCommand("item replace entity @a armor.chest with minecraft:elytra");
@@ -106,15 +131,16 @@ final class PeakTrial {
             }
             server.runCommand(START);
             server.runCommand("gamemode survival @a");
-            context.waitFor(c->!c.player.isSpectator() && c.player.onGround() && c.player.getY()==116,200);
-            context.waitTicks(220);
+            context.waitFor(c->!c.player.isSpectator() && c.player.onGround() && c.player.getY()==(RANGE?138:116),200);
+            context.waitTicks(RANGE?345:220);
             context.takeScreenshot("approach");
             context.runOnClient(c->c.options.hideGui=false);
         }
         try(var restored=save.open()){
             restored.getServer().runOnServer(s->{
                 var p=s.getPlayerList().getPlayers().getFirst();
-                if(p.level().dimension()!=Level.END || p.distanceToSqr(-1661.5,116,6780.5)>2
+                if(p.level().dimension()!=Level.END ||
+                        (RANGE?p.distanceToSqr(-1591.5,138,6709.5):p.distanceToSqr(-1661.5,116,6780.5))>2
                         || !p.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)
                         || p.getRespawnConfig()==null || !p.getRespawnConfig().forced())
                     throw new AssertionError("Lost flight start");

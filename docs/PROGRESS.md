@@ -2,7 +2,23 @@
 
 ## Legfrissebb állapot · 2026. december 14.
 
-**0.3.1-dev · Inverted Peaks, második játékpróba.** A [Play-Shore.bat](../Play-Shore.bat) a már előkészített `run-shore/saves/InvertedPeaksII` mentést nyitja. Az első próba mentése külön maradt. Ugyanaz a seed és az induló nézőpont, hogy a [visszajelzés](PLAYTESTS.md) után közvetlenül össze lehessen hasonlítani a terepet. A régi mentésben is az új zene szól. A [kezelés és a termesztési útmutató](../README.md) az indító mellett van.
+**0.3.2-dev · Inverted Peaks, harmadik játékpróba.** A [Play.bat](../Play.bat) 1-es menüpontja az előkészített `run-range/saves/InvertedPeaksIII` világot nyitja. A [kezelés és a korábbi mentések](../README.md) ugyanott találhatók. A 2-es és a 3-as a korábbi két hegyvidéki próba. A régi indítók nevei lent történeti hivatkozások. A korábbi próbák mentései a helyükön maradtak. A harmadik indulópont hátrébb és feljebb került, a 22 chunkos látótávolság együtt mutatja meg a belső tenger két partját.
+
+**Lépték és élet.** A [második bejárás](PLAYTESTS.md) után a biom sugara 394-ről 566 blokkra nőtt. Az öt további hegy eltérő arányokkal és sziklaprofillal épül. A szomszédos hegységek és állandó útvonalak előtt elvékonyodnak a külső gerincek. A híd vízszintesen kanyarodik, középen megemelkedik. Az egységes lila falat zátonykő, üledékrétegek és mászható éginda tagolja. Az első képeken túl sok szál takarta a hegyet, ezért ritkítottunk rajtuk. A peremre kapaszkodó indák tetején van lehetőség kilépni.
+
+**Feláramlások.** A Void Current képletében nincs biomfüggés. A 368 blokkos cellákban maradt a korábbi élettartam és változó dőlés. A második rajthelyhez a 1800. ütemnél Y=110-en két tengely esett 350 blokkon belül, 181 és 235 blokkra. A kőzet eltakarhatja vagy megszakíthatja a használható utat. A vízszintes időszakos streamek a nagyobb területre tekintettel szélesebb körzetben kerülhetnek a hegyek alá vagy fölé. A számuk változatlan.
+
+**Emlékbálna.** Az első változat egyes magas kapuk kikötői közelében jár körbe a régi vízszint alatt. A sávot a streamtől függő magasság és külön ellenőrzés választja el a sodrástól. A szerver kezeli az útvonalat és a leszállást. A mozgó háton az utazáshoz és a regenerációhoz ténylegesen utassá válik a játékos, Shift után öt másodpercig szabadon távozhat. Az eredeti átmeneti entitásra a játék nem engedett felszállni, így a bálna menthető és megőrzi az útvonalon elfoglalt helyét. A további interakciók a próba után mérlegelhetők.
+
+**Zene.** A *Soundings – Returning Tide* az első változat csellójára épül. A mély alap halkabb lett, a pengetett dallamot később magasabb vonós idézi fel. A kikötő rövid motívuma is megmaradt. A 156 másodperces saját szintetizált zene több részletét meghallgattuk. A dekódolt csúcs −5,1 dB. A régi zenével azonos szűrők mellett a 130 Hz-es aluláteresztő kimenetének átlagszintje 3,1 dB-lel csökkent, a 350 Hz-es felüláteresztőé 5,7 dB-lel nőtt.
+
+**Legutóbbi ellenőrzés.** Sikeres `build -PclientTests -Prange prepareRange` és `-PclientTests -Pwhale runClientGameTest`. A 2612-es seeden a központi felszín és a kikötő Y=195 és 77. Az öt külső mintapont Y=153, 205, 139, 203, 94. A magas és mély áthaladás végén Y=108,56 és 40,05. A 6400 cellás ellenőrzés 6371 termiket, 408 állandó és 524 időszakos streamet adott. Az első látványt, a kikötőt, a sziklafalat és a mozgó bálnát kliensképeken ellenőriztük. A külön próbában működött a ráérkezés, a regeneráció, az utazás, a leszállás és a 100 ütem alatt 11,26 blokkos mászás. A bálna útvonalán 120 ponton ellenőriztük az utas helyét. A két előző hegyvidéki mentés másolata betöltődött. Az új mentés másolatán halál után is a −1591,5 / 138 / 6709,5 ponton állt a játékos ép elytrával és csizmával. A menü mindegyik választását külön próbában ellenőriztük. A JAR-ban nincs tesztkód, mentés vagy privát jegyzet.
+
+**Korlátok és következő lépés.** A bálna kijelölt íven úszik. A ráérkezés rövid eséssel és nyitott elytrával is sikerült. A meredek, közeli megközelítést teszteltük. A nagy sebességű érkezés és az utazás közbeni kilépés még vizsgálandó. A régi és új chunkok határán a táj megtörhet. A több seed, a hosszabb távú terhelés, a többjátékos mód, a shader és a headset még vizsgálandó. A Fabric tesztkliens anizotropikus szűrési hibajelzése változatlan. A következő mérföldkő a bejárás után a lépték, a visszaemelkedési lehetőségek, a bálnával való találkozás és a dallam személyességének értékelése.
+
+### Előzmény · második hegyvidéki próba
+
+**0.3.1-dev · Inverted Peaks, második játékpróba.** A `Play-Shore.bat` a már előkészített `run-shore/saves/InvertedPeaksII` mentést nyitja. Az első próba mentése külön maradt. Ugyanaz a seed és az induló nézőpont, hogy a [visszajelzés](PLAYTESTS.md) után közvetlenül össze lehessen hasonlítani a terepet. A régi mentésben is az új zene szól. A [kezelés és a termesztési útmutató](../README.md) az indító mellett van.
 
 **A táj.** A méret és a repülés bevált, ezért a kapuban megtartottuk a szabad légsávot. A két fal, a mennyezet és a talaj eltérő rétegeket követ. A fennsíkon az egykori medrek mentén gyűlik össze az élet, a kiemelkedéseken marad hely házat építeni. Az első képek után ritkítottunk a növényeken. A hidakon az egykori használat nyomait és a megállásra alkalmas helyeket kerestük. A 152 másodperces saját *The Lights We Left* visszatérő zongoradallama a kikötőhöz kapcsolódik. Az első bejárás előtt a részleteket hagyjuk Tamásnak felfedezni.
 
@@ -16,7 +32,7 @@
 
 ### Előzmény · első hegyvidéki próba
 
-**0.3.0-dev · Inverted Peaks, első játékpróba.** A [Play-Peaks.bat](../Play-Peaks.bat) a külön, tartós `run-peaks/saves/InvertedPeaks` mentéshez tartozik. A [kezelés és a visszatérés](../README.md) az indító mellett olvasható. A két [hangulatkép](INVERTED-PEAKS.md) tervezési referencia marad. A játékbeli első látványt hagyjuk meg Tamásnak.
+**0.3.0-dev · Inverted Peaks, első játékpróba.** A `Play-Peaks.bat` a külön, tartós `run-peaks/saves/InvertedPeaks` mentéshez tartozik. A [kezelés és a visszatérés](../README.md) az indító mellett olvasható. A két [hangulatkép](INVERTED-PEAKS.md) tervezési referencia marad. A játékbeli első látványt hagyjuk meg Tamásnak.
 
 **Döntések.** Tamásnak tetszett a második kép és a zenei irány, a távoli szigetek formáját ismétlődőnek látta. Ezért a kísérőszigetek szélessége, dőlése, gerince és öblei változnak. A főgerincek közt átjáró, szoros és magasan nyíló ív is van. A generálás a világ magjából és az állandó szélből számol, csak a saját chunkjába ír. A helyet a közös széltérkép adja, hogy a kliensnek ne kelljen hozzá távoli terepet betöltenie. A középpontok a kezdőszigettől 4700 blokknál távolabb vannak. A teljes térség saját biomot kap a TheEndBiomeSource mixinjével, mert a hegység a vanilla felszín és az üresség határain is átér. A mixint verzióváltásnál ellenőrizni kell.
 
@@ -84,7 +100,7 @@
 
 ### A színváltás előtti állapot
 
-**0.2.10-dev · Eternal Current.** A [Play-Eternal.bat](../Play-Eternal.bat) külön próbamásolata a `run-eternal/saves/EternalCurrent` alatt van. A [kezelést és a rajthelyeket](../README.md), illetve [Tamás visszajelzéseit és a döntések indokait](PLAYTESTS.md) frissítettük. A régebbi világokban a platformok nem mozdulnak el. Az előző repülős rajt körül most szélcsend van, a platformról változatlanul elindulva szükség lehet rakétára.
+**0.2.10-dev · Eternal Current.** A `Play-Eternal.bat` külön próbamásolata a `run-eternal/saves/EternalCurrent` alatt van. A [kezelést és a rajthelyeket](../README.md), illetve [Tamás visszajelzéseit és a döntések indokait](PLAYTESTS.md) frissítettük. A régebbi világokban a platformok nem mozdulnak el. Az előző repülős rajt körül most szélcsend van, a platformról változatlanul elindulva szükség lehet rakétára.
 
 A sárkány első legyőzését a vanilla `hasPreviouslyKilledDragon` jelzi. A szerver a kialakulás kezdőidejét küldi át, a győzelmet nem tároljuk külön. A hálózat az újraidézés idején is megmarad. A 150 blokk sugarú, Y=96 magasságú körön felülről nézve az óramutató járásával egyező a sodrás. Öt útvonalpár csatlakozik hozzá érintőlegesen. A külső végpontok páronként 156 blokkra vannak egymástól. Az 1024 blokk sugarú belső téren kívül maradnak a többi stream teljes ívei és a dőlt termikek szélei is. A játékos építhet saját oszlopot a belső térben.
 
@@ -96,7 +112,7 @@ A sárkány első legyőzését a vanilla `hasPreviouslyKilledDragon` jelzi. A s
 
 ## Előző változat · 0.2.9-dev
 
-**0.2.9-dev · Wind Spire és új áramlatszínek.** A [Play-Spires.bat](../Play-Spires.bat) külön tartós próbája a `run-spires/saves/WindSpire` alatt van. A [README](../README.md) tartalmazza a mintákat, a recepteket, a kezelést és a visszatérést. A [játékpróba jegyzete](PLAYTESTS.md) őrzi Tamás visszajelzéseit és a döntések indokait.
+**0.2.9-dev · Wind Spire és új áramlatszínek.** A `Play-Spires.bat` külön tartós próbája a `run-spires/saves/WindSpire` alatt van. A [README](../README.md) tartalmazza a mintákat, a recepteket, a kezelést és a visszatérést. A [játékpróba jegyzete](PLAYTESTS.md) őrzi Tamás visszajelzéseit és a döntések indokait.
 
 A szélszív 4 játékütemenként ellenőrzi a legnagyobb teljes gyűrűt és a redstone-jelet. A csúcsmagasságot a tengely fölötti szabad tér korlátozza. A siklási rásegítés a játékos feje fölött is ellenőrzi az akadályt. A szerkezet újra felépíthető, a kristály és az aktiváláskor körbefutó fény lencse nélkül is látszik. A szalagokhoz minden dimenzióban lencse kell. Az ugrást és a légi lépést csak az épített oszlop erősíti. A teljes erejű oszlopban legalább 7 ütemnyi fékezés és eléggé lelassult esés után a szerver lenullázza a felhalmozott eséstávolságot. Gyenge jelenségnél a védelem lassabban épül fel.
 
@@ -154,7 +170,7 @@ A **0.2.6-dev** változatban a [játékpróba](PLAYTESTS.md) alapján Y=200-ig m
 
 ## Első Void Currents próba · 0.2.5-dev
 
-A **0.2.5-dev** első Void Currents próbája a [Play-Currents.bat](../Play-Currents.bat) fájllal indul. Saját, tartós mentés a `run-currents/saves/VoidCurrents` alatt. A kertet változatlanul hagytuk. Az előkészítés és a kézi játék lépései a [README-ben](../README.md) vannak.
+A **0.2.5-dev** első Void Currents próbája a `Play-Currents.bat` fájllal indul. Saját, tartós mentés a `run-currents/saves/VoidCurrents` alatt. A kertet változatlanul hagytuk. Az előkészítés és a kézi játék lépései a [README-ben](../README.md) vannak.
 
 Az Endben a központi térségen kívül 192 blokkonként kissé eltolt, 50–57 blokk sugarú áramlatok vannak Y=12 és 177 között. A helyük egyelőre minden világban azonos, így mentésmódosítás és távoli chunkok lekérése nélkül kipróbálható a mozgás. Sziget fölött is előfordulhatnak. Az emelés csak siklás közben működik, guggolással elengedhető. A vízszintes rásegítés a meglévő lendületet követi, hogy egyenes átrepüléssel is tovább lehessen jutni. Az Echo Lens önálló fejfelszerelésként mutatja a szalagokat. Így külön vizsgálható a tájékozódás és a repülés. A kopás változatlan. Az emelés a helyi kliensen fut, többjátékos használatra még nincs hitelesítve.
 
