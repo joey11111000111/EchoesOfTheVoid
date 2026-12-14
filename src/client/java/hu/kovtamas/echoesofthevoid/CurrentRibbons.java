@@ -18,8 +18,8 @@ final class CurrentRibbons {
 
     // One entry per strand. The moving highlights indicate direction on both branches.
     private static final int[] RING_COLORS = {
-            TURQUOISE, LILAC, TURQUOISE, MINT, TURQUOISE, LILAC,
-            TURQUOISE, LIME, TURQUOISE, LILAC, TURQUOISE, TURQUOISE
+            TURQUOISE, LILAC, mix(TURQUOISE,MINT,.42), MINT, TURQUOISE, mix(LIME,MINT,.45),
+            TURQUOISE, LIME, TURQUOISE, LILAC, mix(TURQUOISE,MINT,.42), MINT
     };
     private static final int[] BRANCH_COLORS = {
             mix(LILAC, VIOLET, 0.58), mix(TURQUOISE, VIOLET, 0.28), mix(TURQUOISE, VIOLET, 0.78),
@@ -82,15 +82,20 @@ final class CurrentRibbons {
             if (cx*cx + cz*cz > (range+36)*(range+36)) continue;
             double tx = Math.cos(point.heading()), tz = Math.sin(point.heading());
             double f = point.distance()/lane.length();
-            double fade = opacity * lane.envelope(point.distance(), age);
+            double fade = opacity * lane.opening(point.distance(), age);
             if (!lane.loop()) fade *= smooth(point.distance()/64);
+            double remaining=lane.length()-point.distance();
+            double harbour=lane.loop()?0:smooth(1-remaining/42);
+            double deck=lane.loop()?0:smooth((74-remaining)/40);
             for (int k = 0; k < count; k++) {
                 double phase = k*2*Math.PI/count;
                 double twist = phase + 2*Math.PI*f*(lane.loop() ? 1 : 1.5) - ticks*0.008*direction;
                 double radius = lane.radius()*(0.52 + 0.15*(k%3));
+                radius += (24.8-radius)*harbour;
                 double side = radius*Math.cos(twist);
                 double x = cx-tz*side, z = cz+tx*side;
-                double y = EternalCurrent.Y-camera.y + radius*Math.sin(twist);
+                double vertical = radius*Math.sin(twist);
+                double y = EternalCurrent.Y-camera.y + vertical + deck*Math.max(0,-4.6-vertical);
                 double distance = Math.sqrt(x*x+y*y+z*z);
                 double wave = 0.5 + 0.5*Math.cos(2*Math.PI*12*f - ticks*0.18*direction + phase);
                 double alpha = fade * smooth((range-distance)/85) * smooth(distance/32)

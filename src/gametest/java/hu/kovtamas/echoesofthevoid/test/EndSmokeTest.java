@@ -21,6 +21,10 @@ import net.minecraft.world.level.gamerules.GameRules;
 public final class EndSmokeTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (Boolean.getBoolean("echoes.harbours")) {
+            hu.kovtamas.echoesofthevoid.HarbourTrial.run(context);
+            return;
+        }
         if (Boolean.getBoolean("echoes.shipwright")) {
             hu.kovtamas.echoesofthevoid.ShipwrightTrial.run(context);
             return;

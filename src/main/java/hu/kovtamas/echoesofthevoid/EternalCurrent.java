@@ -22,12 +22,16 @@ public final class EternalCurrent {
         public double length() { return points.getLast().distance; }
         double radius() { return loop ? RING_HALF_WIDTH : BRANCH_HALF_WIDTH; }
 
-        double envelope(double d, long age) {
+        double opening(double d, long age) {
             long elapsed = age - HEART_TICKS;
             if (elapsed <= 0) return 0;
             if (loop) return WindField.smooth((elapsed*(length()+60)/LAP_TICKS - d)/60);
-            return WindField.smooth(((elapsed-LAP_TICKS)*(length()+95)/BRANCH_TICKS - d)/95)
-                    * WindField.smooth((length()-d)/60);
+            return WindField.smooth(((elapsed-LAP_TICKS)*(length()+95)/BRANCH_TICKS - d)/95);
+        }
+
+        double envelope(double d, long age) {
+            // The light reaches the arch, while the push gently releases a landing glider.
+            return opening(d,age)*(loop ? 1 : WindField.smooth((length()-d)/60));
         }
 
         Push sample(double x, double y, double z, double vx, double vz, long age, Push best) {

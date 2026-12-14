@@ -46,6 +46,7 @@ record DragonWind(long start, Optional<BlockPos> portal) implements CustomPacket
     }
 
     static void register() {
+        EternalHarbours.register();
         PayloadTypeRegistry.clientboundPlay().register(TYPE,
                 StreamCodec.composite(ByteBufCodecs.LONG, DragonWind::start,
                         ByteBufCodecs.optional(BlockPos.STREAM_CODEC), DragonWind::portal, DragonWind::new));
@@ -65,6 +66,7 @@ record DragonWind(long start, Optional<BlockPos> portal) implements CustomPacket
                 if (pos != null) WindSpire.activatePortal(level, pos, wind.start);
             }
             states.put(level, wind);
+            if(wind!=LOCKED) EternalHarbours.tick(level);
             for (var player : level.players()) {
                 if (notified.get(player) == wind || !ServerPlayNetworking.canSend(player, TYPE)) continue;
                 ServerPlayNetworking.send(player, wind);
