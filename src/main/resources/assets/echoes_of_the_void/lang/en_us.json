@@ -35,6 +35,8 @@
   "entity.echoes_of_the_void.tide_roe": "Tide Roe",
   "entity.echoes_of_the_void.bell_crab": "Bell Crab",
   "entity.echoes_of_the_void.echo_whale": "Echo Whale",
+  "echoes_of_the_void.whale.title": "Whale lift",
+  "echoes_of_the_void.whale.limit": "Once per ride, every 3 minutes.",
   "echoes_of_the_void.whale.call": "Hold %s for lift",
   "echoes_of_the_void.whale.answered": "The whale answered",
   "echoes_of_the_void.whale.used": "Lift used on this ride",

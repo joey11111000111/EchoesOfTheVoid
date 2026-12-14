@@ -44,7 +44,7 @@ public final class EchoWhale extends Entity {
     private double phase;
     private UUID leaving;
     private int releaseUntil;
-    static final int CHARGE = 24, USED = CHARGE+1, BLOCKED = CHARGE+2;
+    static final int CHARGE = 24, BLOCKED = CHARGE+1, USED = CHARGE+2;
     static final int REST = 3*60*20;
     static final AttachmentType<Long> NEXT_CALL = AttachmentRegistry.create(GardenContent.id("next_whale_call"),
             builder -> builder.persistent(Codec.LONG).copyOnDeath());
@@ -155,14 +155,18 @@ public final class EchoWhale extends Entity {
     }
 
     // The journey itself spends this ride's call. A new mount still checks the player's saved clock.
-    // Negative HUD values are seconds left, so an idle rider only needs one update per second.
-    int callState() { return entityData.get(CALL); }
+    // Keep the remaining seconds visible even on the spent ride. No per-tick timer packets.
+    int callState() { return min(USED,entityData.get(CALL)); }
+    int restSeconds() {
+        int state=entityData.get(CALL);
+        return state>=USED ? state-USED : max(0,-state);
+    }
 
     private void updateCall(ServerLevel end, ServerPlayer rider) {
         long now=end.getGameTime();
         long remaining=rider.getAttachedOrElse(NEXT_CALL,0L)-now;
         if(journey!=null) {
-            entityData.set(CALL,journeyTick<24 ? CHARGE : USED);
+            entityData.set(CALL,journeyTick<24 ? CHARGE : USED+(int)max(0,(remaining+19)/20));
         } else if(remaining>0) {
             entityData.set(CALL,-(int)((remaining+19)/20));
         } else if(!rider.getLastClientInput().jump()) {

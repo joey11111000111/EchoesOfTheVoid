@@ -35,6 +35,8 @@
   "entity.echoes_of_the_void.tide_roe": "Dagályőz",
   "entity.echoes_of_the_void.bell_crab": "Harangrák",
   "entity.echoes_of_the_void.echo_whale": "Emlékbálna",
+  "echoes_of_the_void.whale.title": "Bálnaemelés",
+  "echoes_of_the_void.whale.limit": "Utanként egyszer, 3 percenként.",
   "echoes_of_the_void.whale.call": "Emelés • %s nyomva tartása",
   "echoes_of_the_void.whale.answered": "A bálna válaszolt",
   "echoes_of_the_void.whale.used": "Erre az útra már kértél emelést",

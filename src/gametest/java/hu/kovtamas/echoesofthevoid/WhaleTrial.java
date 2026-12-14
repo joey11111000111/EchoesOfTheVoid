@@ -70,6 +70,21 @@ public final class WhaleTrial {
                 m.gui.getChat().clearMessages(false);
                 m.player.setXRot(-5);
             });
+            c.waitTicks(50);
+            c.takeScreenshot("ready");
+            c.runOnClient(m -> m.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(m.player)));
+            c.waitTicks(4);
+            var mouse=c.computeOnClient(m -> {
+                var bounds=(hu.kovtamas.echoesofthevoid.client.mixin.InventoryBounds)m.screen;
+                int scale=m.getWindow().getGuiScale();
+                return new int[]{(bounds.echoesLeft()+bounds.echoesWidth()+18)*scale,(bounds.echoesTop()+49)*scale};
+            });
+            c.getInput().setCursorPos(mouse[0],mouse[1]);
+            c.waitTicks(5);
+            c.runOnClient(m -> System.out.println("Hint hover "+m.mouseHandler.getScaledXPos(m.getWindow())+" "+m.mouseHandler.getScaledYPos(m.getWindow())));
+            c.takeScreenshot("lift_hint");
+            c.runOnClient(m -> m.screen.onClose());
+            c.waitTicks(5);
             c.getInput().holdKeyFor(o->o.keyJump,10);
             c.waitTicks(6);
             c.runOnClient(m->{
@@ -94,6 +109,10 @@ public final class WhaleTrial {
             c.getInput().releaseKey(o->o.keyJump);
             c.waitFor(m->((EchoWhale)m.player.getVehicle()).callState()==EchoWhale.USED,10);
             c.waitTicks(16);
+            c.runOnClient(m -> {
+                if(((EchoWhale)m.player.getVehicle()).restSeconds()<170)throw new AssertionError("Missing timer");
+            });
+            c.takeScreenshot("spent");
             var gift=new WindTides.Tide[1];
             c.runOnClient(m->{
                 var winds=WindTides.active(m.level).stream().filter(WindTides.Tide::gift).toList();
