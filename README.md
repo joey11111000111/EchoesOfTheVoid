@@ -1,7 +1,18 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.3.4-dev változatban újra átélheted az első sárkánygyőzelmet, a bálna hátán töltésjelző segít emelést kérni, és két új, békés szellemlénnyel találkozhatsz az Inverted Peaks vidékén. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+A 0.3.5-dev változatban a hajógyár szellemeinél megjavíttathatod az elytrát. Az őz és a rák járása a megtett távolságot követi, a lencse a szem elé kerül. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+
+## Receptkönyv és Echo Lens
+
+A [Play.bat](Play.bat) mind a kilenc próbájában belépéskor megkapod a mod mind a hét munkapados receptjét, korábban elkezdett világban is. Nyisd ki a munkapadnál a zöld könyvet. Ha csak az alapanyagokból éppen elkészíthető tárgyakat látod, kapcsold ki a szűrőt. A normál világok receptfeloldása változatlan.
+
+A visszhanglencséhez (Echo Lens) két egymás melletti csillagnádból (Star Reed) készíts egy égselymet (Sky Silk). Ismételd meg még kétszer, majd töltsd ki a munkapad két sorát.
+
+| Bal | Közép | Jobb |
+| --- | --- | --- |
+| Égselyem | Égselyem | Égselyem |
+| Üvegblokk | Endergyöngy | Üvegblokk |
 
 ## Az első sárkánygyőzelem · ismételhető próba
 
@@ -20,6 +31,15 @@ Indítsd el a [Play.bat](Play.bat) fájlt, majd nyomd meg az **1**-et. A negyedi
 Az elytra és a csizma már rajtad van. A lencse a gyorselérési sávban vár, hogy először szabadon láthasd a tájat. Sétálj le a peremről, majd nyomj egy Space-t. A szélhez vedd fel a lencsét a sisak helyére. A mély sodrásokból kilépve kevés magasságod marad, legyen kéznél rakéta. Békés túlélő mód, megtartott felszerelés, kikapcsolt esési sérülés. A void továbbra is halálos.
 
 A harmadik és a negyedik próba rajthelyére az `/execute in minecraft:the_end run tp @s -1591.5 138 6709.5 0 5` paranccsal térhetsz vissza. A két régebbi világban a cél `-1661.5 116 6780.5 -20 1`. A *Soundings – Returning Tide* szünetekkel szól. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. Külön is meghallgatható a `/playsound echoes_of_the_void:music.soundings music @s` paranccsal.
+
+<details>
+<summary>Hajógyár és elytrajavítás</summary>
+
+Az 1-es próbában keresd a félkész hajót és a mellette futó pallókat. Jobb kattintás egy hajóácsra megmutatja a javítás árát és az elytra tartósságát. Egy gravititszilánkért (Gravitite Shard) teljesen helyreállítja a szárnyat. A neve és a varázslatai megmaradnak. Csak a megerősítéskor fizetsz.
+
+Ha több pár van nálad, vedd a fő kezedbe azt, amelyiket javíttatnád. Egyébként a sérült, viselt elytrát ajánlja fel először. A szilánkot a függő kristály csúcsáról gyűjtheted. Gyors próbához használható a `/give @s echoes_of_the_void:gravitite_shard` parancs is.
+
+</details>
 
 <details>
 <summary>Mászás és a szellembálna</summary>
@@ -55,7 +75,7 @@ Normál játékban az első sárkánygyőzelem után alakul ki a hálózat. A k�
 
 ## Heart of the Void · a hazatérő kapu
 
-A Wind Spire ennek az ősi emelésnek a működését utánozza. A Heart of the Void csak nyitott hazatérő kapunál működik, amíg a sárkány halott. Az újraidézés kezdetén elcsendesedik, a kör és az ágak megmaradnak. A tojást nyugodtan elviheted.
+A Wind Spire ennek az ősi emelésnek a működését utánozza. A Heart of the Void csak nyitott hazatérő kapunál működik, amíg a sárkány halott. Az újraidézés kezdetén elcsendesedik, a kör és az ágak megmaradnak. Minden későbbi győzelemkor csak a középső spirál épül fel újra. A tojást nyugodtan elviheted.
 
 A kapu mellett ugorj fel, a csúcsponton nyisd ki az elytrát, és körözz a 20 blokk sugarú, 100 blokk magas emelésben. Az Echo Lens láthatóvá teszi a mélylilából levendulán át türkizbe váltó spirált. A felfelé futó fényhullám közben is egyenletesen emelkedhetsz.
 
@@ -137,7 +157,9 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\dev.ps1 play` | Külön fejlesztői kliens kézi játékpróbához a `run/` könyvtárban |
 | `.\Play.bat` | Nyolc tartós próba és az ismételhető első győzelem, a 0 kilép |
 | `.\gradlew.bat -PclientTests -Pdragon prepareDragon` | Az első győzelem ellenőrzése és a játék előtti sablon elkészítése |
-| `.\gradlew.bat -PclientTests -Pspirits runClientGameTest` | Természetes találkozások a fennsíkon és a barlangban |
+| `.\gradlew.bat -PclientTests -Pspirits runClientGameTest` | Járás, lencse és receptkönyv a hegyvidéken |
+| `.\gradlew.bat -PclientTests -Pshipwright runClientGameTest` | Hajóácsok, javítás, megszakítás és újratöltés |
+| `.\gradlew.bat -PclientTests -Prematch runClientGameTest` | A sárkány újraidézése és a második győzelem |
 | `.\gradlew.bat -PclientTests -Pyard prepareYard` | A negyedik hegyvidéki próba előkészítése |
 | `.\gradlew.bat -PclientTests -Pwhale runClientGameTest` | A szellembálna és az indamászás külön próbája |
 | `.\gradlew.bat -PclientTests -Pcrystals runClientGameTest` | Kristálynövekedés és szüret elkülönített világban |

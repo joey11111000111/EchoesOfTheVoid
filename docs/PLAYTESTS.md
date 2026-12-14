@@ -161,3 +161,13 @@ Tamás a bálna emelését már kipróbálta. A célpontot ezentúl a bálna el�
 Két különböző méretű és ritmusú, szelíd lakót kapott a hegyvidék. Az idézhető őrző egyelőre [ötlet](VISION.md#az-apályjáró--vitaindító). A következő bejáráson érdemes megfigyelni, elég gyakran akad-e találkozás, és maradnak-e csendes helyek.
 
 Az első győzelem látványát Tamás még nem látta. A kért sorrendet külön próbából lehet megítélni. A korábbi sárkánygyőzelem utáni világ ugyanúgy használható tovább.
+
+## 2026. december 14. · Visszatérés a hegyvidékre
+
+> A sárkány első megölése után tetszik amit láttam.
+
+Az első megjelenés sorrendjét megtartjuk. Az újraidézésnél a külső utaknak végig járhatóknak kell maradniuk.
+
+> Értem hogy spirit animal, de rendesen járjon, a lábaival.
+
+Tamásnak mindkét állat megjelenése tetszett. A képeken forduláskor az őz türkiz háta alól előbukkant a test sötét felső lapja. A leltárban a lencse a fej tetején látszott. Az Endermanek elleni védelem működött. A következő bejáráson a talajfogást, a fordulás közbeni felületeket és a hajóácsok ajánlatát érdemes megfigyelni.
