@@ -1,6 +1,6 @@
 {
   "required": true,
   "package": "hu.kovtamas.echoesofthevoid.client.mixin",
-  "client": ["LocalPlayerMixin", "InventoryBounds"],
+  "client": ["LocalPlayerMixin", "InventoryBounds", "WidowMusicMixin"],
   "injectors": { "defaultRequire": 1 }
 }

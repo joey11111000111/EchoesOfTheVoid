@@ -57,6 +57,7 @@ A harmadik és a negyedik próba rajthelyére az `/execute in minecraft:the_end 
 
 - *What the Sea Remembers* (új) – `/playsound echoes_of_the_void:music.sea_memory music @s`
 - *Soundings – Returning Tide* (eredeti) – `/playsound echoes_of_the_void:music.soundings music @s`
+- *The Drowned Waltz* (az Özvegy harca alatt automatikusan indul) – `/playsound echoes_of_the_void:music.drowned_waltz music @s`
 
 <details>
 <summary>Hajógyár és elytrajavítás</summary>
@@ -208,4 +209,4 @@ Tartós tesztvilág a `run/saves/` alá kerülhet. A normál Minecraft-profilok 
 
 Ha a próba mentése még hiányzik, az indító előbb lefuttatja a kiválasztott világ előkészítését. Ez új világot hoz létre, bejárja, újranyitja, ellenőrzi a felszerelést és a szabályokat, majd az első indításhoz lemásolja. Létező próbamappát nem ír felül. A mentést és a többi modot a Git nem tárolja.
 
-Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/widow.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/reef.mjs`, a `node tools/soundings.mjs`, a `node tools/sea-memory.mjs` és a `node tools/shore-song.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.
+Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/widow.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/reef.mjs`, a `node tools/soundings.mjs`, a `node tools/sea-memory.mjs`, a `node tools/drowned-waltz.mjs` és a `node tools/shore-song.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.

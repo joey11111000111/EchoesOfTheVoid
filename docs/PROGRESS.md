@@ -2,6 +2,10 @@
 
 ## Legfrissebb állapot · 2026. december 15.
 
+**Inverted Peaks · két új zene.** Tamás próbáján a nehézség bevált, de elytrával könnyű elhagyni a harcteret. A harc határain most nem változtattunk. A magas dallam súlya miatt a *What the Sea Remembers* az eredeti cselló és tempó felett új, felfelé ugró és félhangot visszalépő témát kapott. A *Returning Tide* eredeti hangfájlja és hangeseménye megmaradt. Az Özvegynek eddig nem volt önálló zenéje. A *The Drowned Waltz* a közös dallamkezdetet váltakozó lüktetéssel, dobokkal és szintetizált kórussal idézi fel. A kliens a játék saját zenelejátszójában vált, így a tájzene nem szól alatta. Egy rövid kirepülés alatt a már elkezdett darab folytatódhat, amíg az Özvegy aktív.
+
+**Ellenőrzés és következő próba.** Az offline `jar` fordítás sikerült. A két új OGG dekódolható, részleteiket meghallgattuk. A tájzene 156 másodperc, −17,4 LUFS, a harci zene 120 másodperc, −17,6 LUFS. Tamás kérésére játékindításos teszt nem futott. Még ellenőrizendő a váltás idézéskor és a harc végén, a hosszabb harc alatti ismétlés és a hangerő a játékhangok mellett. A [README](../README.md) tartalmazza mindhárom meghallgatási parancsot.
+
 **W próba · íj és nyilak.** Tamás kérésére Power V-ös íj került a 6-os gyorshelyre, két 64-es köteg nyíl a leltár első sorába. A korábbi kiosztást és a már elkezdett meneteket megőriztük. A külön `run-widow/template-bow` sablon miatt a korábban elkészített próba mellett is az új felszereléssel indul a W. A `-PclientTests -Pwidow prepareWidow` sikeres volt, az újranyitás után az íjat, a varázslatot és mindkét köteget is ellenőriztük. A `copyWidowTrial` elkülönített célmappába másolt játékosadata egyezett az ellenőrzött sablonéval. A harc hangolása változatlan. Az íjjal elérhető tényleges nehézség a következő játékpróbán értékelhető.
 
 **0.4.0-dev · A mélység özvegye és az első győzelem előtti szélcsend.** A [Play.bat](../Play.bat) W menüpontja előkészített, győzelem utáni, normál nehézségű túlélővilágot másol. A [kezelés és a rajthely](../README.md) a README elején van. A korábbi [átadó](INVERTED-PEAKS-BOSS.md) történeti javaslat. Tamás még nem játszotta a mostani változatot.
