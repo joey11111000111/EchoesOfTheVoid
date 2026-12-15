@@ -33,18 +33,24 @@ final class WidowRenderer {
         if(mc.player==null || mc.level==null) return;
         var bosses=mc.level.getEntitiesOfClass(Widow.class,mc.player.getBoundingBox().inflate(150),
                 w->w.getType()==Widow.BODY && w.origin().getY()>0);
-        var columns=WindSpire.columns(mc.level);
-        if(bosses.isEmpty() && columns.isEmpty()) return;
+        var fields=EbbCore.fields(mc.level);
+        boolean lens=mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(GardenContent.LENS);
+        if(bosses.isEmpty() && (!lens || fields.isEmpty())) return;
         float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var g=new WidowRenderer(c,mc.level.getGameTime()+partial);
         for(var w:bosses) g.widow(w,w.getPosition(partial).add(0,1.05,0));
-        for(var column:columns) if(EchoSurface.anchored(mc.level,column)) {
-            var o=Vec3.atBottomCenterOf(column.pos()).add(0,4,0);
-            g.ring(o,column.radius(),.12,MINT,180);
-            g.ring(o,column.radius()-.4,.04,ICE,140);
-            if(mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(GardenContent.LENS))
-                g.sea(o,column.radius(),.36);
-        }
+        if(lens) fields.forEach((pos,r)->{
+            var o=Vec3.atBottomCenterOf(pos).add(0,1.015,0);
+            if(g.eye.distanceToSqr(o)>128*128) return;
+            g.ring(o,r-.06,.06,MINT,84);
+            for(int i=0;i<32;i++){
+                double a=i*PI/16;
+                var p=o.add(polar(a,r-.22));
+                var d=polar(a,.19);
+                var b=polar(a+PI/2,.055);
+                g.quad(p.subtract(d),p.add(b),p.add(d),p.subtract(b),ICE,114);
+            }
+        });
         c.bufferSource().endBatch(RenderTypes.debugQuads());
     }
     private WidowRenderer(LevelRenderContext c,double time) {

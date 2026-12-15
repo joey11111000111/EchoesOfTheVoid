@@ -18,6 +18,7 @@ public final class EchoesClient implements ClientModInitializer {
         WhaleHud.register();
         SpiritRenderer.register();
         MendingScreen.register();
+        hu.kovtamas.echoesofthevoid.EbbScreen.register();
         EchoesOfTheVoid.LOGGER.info("Echoes of the Void client initialized");
     }
 }

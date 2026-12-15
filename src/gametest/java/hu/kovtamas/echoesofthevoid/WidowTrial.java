@@ -189,29 +189,24 @@ public final class WidowTrial {
                     throw new AssertionError("Reward on reload");
                 System.out.println("One protected reward after reload");
                 var anchor=O.above(3);
-                for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++) if(Math.max(Math.abs(i),Math.abs(j))==2)
-                    end.setBlockAndUpdate(anchor.offset(i,0,j),AETHERSTONE.defaultBlockState());
-                end.setBlockAndUpdate(anchor,HEART.defaultBlockState());
-                var core=p.getInventory().getItem(0);
-                ((GaleHeart)HEART).useItemOn(core,end.getBlockState(anchor),end,anchor,p,
-                        net.minecraft.world.InteractionHand.MAIN_HAND,null);
-                if(!core.isEmpty() || !end.getBlockState(anchor).getValue(GaleHeart.ANCHORED))
-                    throw new AssertionError("Failed to mount the core");
+                end.setBlockAndUpdate(anchor,EBB.defaultBlockState());
+                var tank=(EbbCore.Reservoir)end.getBlockEntity(anchor);
+                tank.setItem(8,new ItemStack(SHARD,2));
+                tank.data[0]=1;
                 p.teleportTo(O.getX()+5.5,O.getY()+12,O.getZ()+.5);
             });
-            c.waitFor(m->m.player.onGround() && m.player.getY()==O.getY()+7,140);
+            c.waitFor(m->m.player.onGround() && m.player.getY()==O.getY()+4,140);
             c.takeScreenshot("anchor");
             c.getInput().holdKeyFor(o->o.keyShift,12);
-            c.waitFor(m->m.player.getY()<O.getY()+6,80);
+            c.waitFor(m->m.player.getY()<O.getY()+3.95,80);
             restored.getServer().runOnServer(s->{
                 var end=s.getLevel(Level.END);
                 var p=end.players().getFirst();
                 var anchor=O.above(3);
-                ((GaleHeart)HEART).useItemOn(ItemStack.EMPTY,end.getBlockState(anchor),end,anchor,p,
-                        net.minecraft.world.InteractionHand.MAIN_HAND,null);
-                if(p.getInventory().countItem(CORE)!=1 || end.getBlockState(anchor).getValue(GaleHeart.ANCHORED))
-                    throw new AssertionError("Failed to retrieve the core");
-                System.out.println("Anchor installed, supported, released and retrieved");
+                var tank=(EbbCore.Reservoir)end.getBlockEntity(anchor);
+                if(tank.countItem(SHARD)!=1 || end.getBlockState(anchor).getValue(EbbCore.FIELD)!=1)
+                    throw new AssertionError("Ebb fuel or radius");
+                end.destroyBlock(anchor,true);
                 end.setBlockAndUpdate(B,BASIN.defaultBlockState().setValue(TidalBasin.OFFERINGS,15));
                 p.teleportTo(B.getX()+.5,82,B.getZ()-2.5);
                 TidalBasin.use(end,B,p,ItemStack.EMPTY);

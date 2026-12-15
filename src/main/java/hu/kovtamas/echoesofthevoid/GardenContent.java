@@ -38,7 +38,16 @@ final class GardenContent {
     static final Item SHARD = item("gravitite_shard",Item::new,new Item.Properties());
     static final Item ANTLER = item("tide_antler",Item::new,new Item.Properties());
     static final Item SHELL = item("bell_plate",Item::new,new Item.Properties());
-    static final Item CORE = item("ebb_core",Item::new,new Item.Properties().stacksTo(1));
+    static final Block EBB = Registry.register(BuiltInRegistries.BLOCK,id("ebb_core"),
+            new EbbCore(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK,id("ebb_core")))
+            .strength(2,1200).pushReaction(PushReaction.BLOCK).sound(SoundType.AMETHYST)
+            .lightLevel(s->s.getValue(EbbCore.FIELD)>0 ? 12 : 4)));
+    static final Item CORE = item("ebb_core",p->new BlockItem(EBB,p),
+            new Item.Properties().stacksTo(1).useBlockDescriptionPrefix());
+    static final BlockEntityType<EbbCore.Reservoir> RESERVOIR = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+            id("ebb_core"), FabricBlockEntityTypeBuilder.create(EbbCore.Reservoir::new,EBB).build());
+    static final SoundEvent WHALE_REPLY = Registry.register(BuiltInRegistries.SOUND_EVENT,
+            id("whale.reply"), SoundEvent.createVariableRangeEvent(id("whale.reply")));
     static final Block BASIN = block("tidal_basin",TidalBasin::new,BlockBehaviour.Properties.of()
             .strength(-1,3600000).pushReaction(PushReaction.BLOCK).sound(SoundType.AMETHYST)
             .lightLevel(s -> s.getValue(TidalBasin.OFFERINGS)==0 ? 8 : 15));
@@ -123,6 +132,7 @@ final class GardenContent {
                 "music.sea_memory"}) {
             Registry.register(BuiltInRegistries.SOUND_EVENT, id(path), SoundEvent.createVariableRangeEvent(id(path)));
         }
+        EbbMenu.register();
         AirStep.register();
         WindSpire.register();
         DragonWind.register();
@@ -138,6 +148,7 @@ final class GardenContent {
             for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL, AETHERSTONE, HEART,
                     SHALE, DEEP, STRAND, OPAL, GLASS, SEED_OPAL, BELL, LANTERN, KELP, REEF}) out.accept(block);
             out.accept(SHARD);
+            out.accept(EBB);
         });
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("tools_and_utilities"))).register(out -> {

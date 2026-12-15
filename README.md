@@ -18,7 +18,11 @@ Halál után ugyanabban a világban ismét megérintheted a medencét. A készle
 
 Újonnan generált Inverted Peaks területen keresd a medencét a világos kőgyűrűk közepén. Üres főkézzel kattints jobb gombbal egy dagályőzre és egy harangrákra. Egy állat egy játéknap után ad újra tárgyat. Az agancságat, a levedlett lemezt, a gravititszilánkot és egy endergyöngyöt tetszőleges sorrendben helyezd be jobb gombbal. A következő kattintásra indul a harc. Békés módban az Özvegy alszik.
 
-A győzelem után jobb kattintással veheted ki az Apálymagot. Ha nincs szabad helyed, a medencében marad. Illeszd a szélszívbe jobb gombbal. A működő Wind Spire sugarában a szélszív teteje fölött három blokkal járható felület fogja meg a lefelé lépő vagy zuhanó játékost. Hagyj legalább öt blokk szabad helyet a szélszív fölött. A guggolás átenged a felületen, üres főkézzel jobb kattintva visszaveheted a magot.
+A győzelem után jobb kattintással veheted ki az Apálymagot. Ha nincs szabad helyed, a medencében marad. A korábbi mentésben szélszívbe illesztett mag üres kézzel, jobb kattintással visszavehető.
+
+Tedd le az Apálymagot az építkezés szintjére, és kattints rá jobb gombbal. A kilenc rekeszbe Shift+kattintással is betehetsz gravititszilánkokat. Válassz 8, 16 vagy 32 blokkos sugarat. Egy szilánk rendre 120, 60 vagy 30 másodpercig elég. A Ki gomb szünetelteti a fogyasztást, a betöltött területen aktív mag akkor is fogyaszt, ha nincs rajta játékos. A menü mutatja a hátralévő időt.
+
+A blokk tetejével egy szintben kör alakú járófelület tart meg. A fejeden viselt Echo Lens halványan kirajzolja a peremét. **Guggoláskor átesel rajta, elytrás siklás közben sem fog meg.** Ha kifogy a töltet, megszűnik a felület. Kibányászáskor a mag és a tartalék szilánkok kiesnek, a már megkezdett szilánk maradéka elvész.
 
 </details>
 
@@ -209,4 +213,4 @@ Tartós tesztvilág a `run/saves/` alá kerülhet. A normál Minecraft-profilok 
 
 Ha a próba mentése még hiányzik, az indító előbb lefuttatja a kiválasztott világ előkészítését. Ez új világot hoz létre, bejárja, újranyitja, ellenőrzi a felszerelést és a szabályokat, majd az első indításhoz lemásolja. Létező próbamappát nem ír felül. A mentést és a többi modot a Git nem tárolja.
 
-Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/widow.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/reef.mjs`, a `node tools/soundings.mjs`, a `node tools/sea-memory.mjs`, a `node tools/drowned-waltz.mjs` és a `node tools/shore-song.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.
+Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/widow.mjs`, a `node tools/ebb.mjs`, a `node tools/whale-reply.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/reef.mjs`, a `node tools/soundings.mjs`, a `node tools/sea-memory.mjs`, a `node tools/drowned-waltz.mjs` és a `node tools/shore-song.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.

@@ -5,12 +5,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class EchoSurface {
-    static boolean anchored(Level level, WindSpire.Column c) {
-        if (!c.hasCore() || c.height()<5) return false;
-        var state=level.getBlockState(c.pos());
-        return state.is(GardenContent.HEART) && state.getValue(GaleHeart.ANCHORED);
-    }
-
     // Only clip the downward part of an already collision-resolved movement.
     // The sea never places water blocks and permits travel upwards from below.
     public static Vec3 land(Player player,Vec3 motion) {
@@ -24,10 +18,11 @@ public final class EchoSurface {
                 floor=w.center().y-Widow.DEPTH;
             }
         }
-        if(!player.isShiftKeyDown() && !player.isFallFlying()) for(var c:WindSpire.columns(level)) {
-            double h=c.pos().getY()+4;
-            if(y>=h && y+motion.y<=h && Math.hypot(player.getX()-c.pos().getX()-.5,
-                    player.getZ()-c.pos().getZ()-.5)<=c.radius() && anchored(level,c)) floor=Math.max(floor,h);
+        if(!player.isShiftKeyDown() && !player.isFallFlying()) for(var entry:EbbCore.fields(level).entrySet()) {
+            var pos=entry.getKey();
+            double h=pos.getY()+1;
+            if(y>=h && y+motion.y<=h && Math.hypot(player.getX()-pos.getX()-.5,
+                    player.getZ()-pos.getZ()-.5)<=entry.getValue()) floor=Math.max(floor,h);
         }
         if(y<floor || y+motion.y>floor) return motion;
         player.resetFallDistance();

@@ -40,15 +40,14 @@ final class GaleHeart extends BaseEntityBlock {
     @Override protected net.minecraft.world.InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack,
             BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
             net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
-        boolean installed=state.getValue(ANCHORED);
-        if(!player.mayBuild() || (installed ? !stack.isEmpty() : !stack.is(GardenContent.CORE)))
+        // Only allow recovery of rewards mounted in older saves.
+        if(!state.getValue(ANCHORED) || !player.mayBuild() || !stack.isEmpty())
             return super.useItemOn(stack,state,level,pos,player,hand,hit);
         if(!level.isClientSide()) {
-            if(installed && !player.addItem(new net.minecraft.world.item.ItemStack(GardenContent.CORE)))
+            if(!player.addItem(new net.minecraft.world.item.ItemStack(GardenContent.CORE)))
                 return net.minecraft.world.InteractionResult.FAIL;
-            if(!installed) stack.consume(1,player);
-            level.setBlock(pos,state.setValue(ANCHORED,!installed),UPDATE_ALL);
-            level.playSound(null,pos,GardenContent.CHIME,net.minecraft.sounds.SoundSource.BLOCKS,1,installed?.75f:1.5f);
+            level.setBlock(pos,state.setValue(ANCHORED,false),UPDATE_ALL);
+            level.playSound(null,pos,GardenContent.CHIME,net.minecraft.sounds.SoundSource.BLOCKS,1,.75f);
         }
         return net.minecraft.world.InteractionResult.SUCCESS;
     }

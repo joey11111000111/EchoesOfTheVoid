@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "field=0": {
+      "model": "echoes_of_the_void:block/ebb_core"
+    },
+    "field=1": {
+      "model": "echoes_of_the_void:block/ebb_awake"
+    },
+    "field=2": {
+      "model": "echoes_of_the_void:block/ebb_awake"
+    },
+    "field=3": {
+      "model": "echoes_of_the_void:block/ebb_awake"
+    }
+  }
+}
