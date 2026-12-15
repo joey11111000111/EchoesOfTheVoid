@@ -17,7 +17,8 @@ def worldName = [Widow:'Deep Widow', Dragon:'First Victory', Yard:'Inverted Peak
 def previewDir = 'run-' + trial.toLowerCase(Locale.ROOT)
 // A new loadout needs a fresh template even on machines with the first trial installed.
 def templateDir = previewDir + (widow ? '/template-bow' : '/template')
-def previewName = worldName.replace(' ', '')
+def reward = widow && providers.gradleProperty('reward').isPresent()
+def previewName = reward ? 'EbbReward' : worldName.replace(' ', '')
 if (replayable && providers.gradleProperty('gardenPreview').isPresent()) {
     // Each run gets a new directory, even if the previous attempt ended before the fight.
     previewName += '-' + UUID.randomUUID().toString()
@@ -39,6 +40,7 @@ loom {
         runs.client {
             runDir previewDir
             vmArg "-Dechoes.previewWorld=${previewName}"
+            if (reward) vmArg "-Dechoes.rewardPreview=true"
             programArgs '--quickPlaySingleplayer', previewName, '--username', 'Player0',
                     '--width', '1280', '--height', '720'
         }

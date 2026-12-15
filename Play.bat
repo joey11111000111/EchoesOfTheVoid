@@ -16,9 +16,11 @@ echo    7    Void Currents
 echo    8    Whispering Gardens
 echo    9    Elso sarkanygyozelem   * mindig uj *
 echo    W    A melyseg ozvegye   * mindig uj *
+echo    R    Gyozelem utan - Apalymag es 64 gravititszilank   * mindig uj *
 echo    0    Kilepes
 echo.
-choice /C 1234567890W /N /M "Melyik vilagba indulsz? "
+choice /C 1234567890WR /N /M "Melyik vilagba indulsz? "
+if errorlevel 12 (call :widow -Preward & goto done)
 if errorlevel 11 (call :widow & goto done)
 if errorlevel 10 exit /b 0
 if errorlevel 9 (call :dragon & goto done)
@@ -41,7 +43,7 @@ if not exist "run-widow\template-bow\level.dat" (
     call gradlew.bat -PclientTests -Pwidow prepareWidow
     if errorlevel 1 exit /b 1
 )
-call gradlew.bat --offline -PgardenPreview -Pwidow runClient
+call gradlew.bat --offline -PgardenPreview -Pwidow %1 runClient
 exit /b %errorlevel%
 
 :dragon
