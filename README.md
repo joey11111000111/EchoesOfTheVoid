@@ -1,11 +1,34 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.3.6-dev változatban az Eternal Current külső végpontjain kör alakú kikötők várnak. A bálna hátán egy kis ikon jelzi, mikor kérhetsz emelést. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+A 0.4.0-dev változatban megidézhető A mélység özvegye. Az Eternal Current külső végpontjain kör alakú kikötők várnak. A bálna hátán egy kis ikon jelzi, mikor kérhetsz emelést. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+
+## A mélység özvegye · első játékpróba
+
+Indítsd el a [Play.bat](Play.bat) fájlt és nyomd meg a **W** billentyűt. A szerkezet már készen áll. A célkereszt alatt lévő türkiz közepű blokkra kattints jobb gombbal, amikor indulhat a harc. Ha eltávolodtál, a rajthelyre az `/execute in minecraft:the_end run tp @s -1720.5 82 7080.5 0 29` paranccsal térhetsz vissza.
+
+A próbában normál nehézségű túlélő mód, bekapcsolt esési sérülés, megtartott felszerelés és kikapcsolt természetes mobmegjelenés vár. A szigeten a sárkányt egyszer már legyőztük. Mind a négy gyémántpáncéldarabon Protection IV van. A pajzs a másik kézben, a két Sharpness V-ös gyémántfegyver, a 64 aranyrépa, a 16 endergyöngy és az első 64 repülési rakéta a gyorselérési sávban van. Az elytrát és a második 64 rakétát a leltár első sorában találod. A repülés választható. A lencsét bátran otthon hagyhatod.
+
+**A víz csak a küzdőtér alatt véd.** A harc alatt látod a határát. Ha beleesel, kis idő múlva visszajutsz a medencéhez. A védelem a győzelem után még tíz másodpercig tart. A külső void veszélyes marad. Kilépés előtt állj szilárd talajra. A harc megszakításakor a felajánlások megmaradnak, az ellenfél a következő idézéskor újra teljes életerővel indul.
+
+Halál után ugyanabban a világban ismét megérintheted a medencét. A készleteid fogynak és a tárgyaid kopnak. A **W** minden új indításkor friss másolatot készít a `run-widow/template` sablonból, így azonos felszereléssel is újrakezdheted. A korábbi menetek megmaradnak a `run-widow/saves` könyvtárban.
+
+<details>
+<summary>Megidézés másik világban és a jutalom használata</summary>
+
+Újonnan generált Inverted Peaks területen keresd a medencét a világos kőgyűrűk közepén. Üres főkézzel kattints jobb gombbal egy dagályőzre és egy harangrákra. Egy állat egy játéknap után ad újra tárgyat. Az agancságat, a levedlett lemezt, a gravititszilánkot és egy endergyöngyöt tetszőleges sorrendben helyezd be jobb gombbal. A következő kattintásra indul a harc. Békés módban az Özvegy alszik.
+
+A győzelem után jobb kattintással veheted ki az Apálymagot. Ha nincs szabad helyed, a medencében marad. Illeszd a szélszívbe jobb gombbal. A működő Wind Spire sugarában a szélszív teteje fölött három blokkal járható felület fogja meg a lefelé lépő vagy zuhanó játékost. Hagyj legalább öt blokk szabad helyet a szélszív fölött. A guggolás átenged a felületen, üres főkézzel jobb kattintva visszaveheted a magot.
+
+</details>
+
+## Szélcsend az első sárkánygyőzelem előtt
+
+Az End teljes területén az első győzelem oldja fel a természetes Void Currenteket és minden állandó és időszakos Void Streamet. Saját Wind Spire és bálnától kért emelés előtte is működik. Az újraidézés nem zárja vissza a természetes szeleket. Régi, győzelem előtti világban csak rakétatartalékkal indulj el a peremről, akkor is, ha korábban ugyanott volt szél. A már létező mentéseket az indító nem módosítja. Az 5-ös próba eleve győzelem utáni.
 
 ## Receptkönyv és Echo Lens
 
-A [Play.bat](Play.bat) mind a kilenc próbájában belépéskor megkapod a mod mind a hét munkapados receptjét, korábban elkezdett világban is. Nyisd ki a munkapadnál a zöld könyvet. Ha csak az alapanyagokból éppen elkészíthető tárgyakat látod, kapcsold ki a szűrőt. A normál világok receptfeloldása változatlan.
+A [Play.bat](Play.bat) mind a tíz próbájában belépéskor megkapod a mod mind a hét munkapados receptjét, korábban elkezdett világban is. Nyisd ki a munkapadnál a zöld könyvet. Ha csak az alapanyagokból éppen elkészíthető tárgyakat látod, kapcsold ki a szűrőt. A normál világok receptfeloldása változatlan.
 
 A visszhanglencséhez (Echo Lens) két egymás melletti csillagnádból (Star Reed) készíts egy égselymet (Sky Silk). Ismételd meg még kétszer, majd töltsd ki a munkapad két sorát.
 
@@ -161,7 +184,9 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\dev.ps1 desktop` | Ugyanez a helyi asztali profil modjaival |
 | `.\dev.ps1 vivecraft` | Ugyanez a helyi Vivecraft-profil modjaival, headset nélkül |
 | `.\dev.ps1 play` | Külön fejlesztői kliens kézi játékpróbához a `run/` könyvtárban |
-| `.\Play.bat` | Nyolc tartós próba és az ismételhető első győzelem, a 0 kilép |
+| `.\Play.bat` | Nyolc tartós próba, 9 az első győzelem, W az Özvegy, 0 kilép |
+| `.\gradlew.bat -PclientTests -Pwidow prepareWidow` | Az Özvegy ellenőrzése és a próbavilág előkészítése |
+| `.\gradlew.bat -PclientTests -Pmigration runClientGameTest` | A helyben elérhető tesztvilágok másolatainak betöltése |
 | `.\gradlew.bat -PclientTests -Pdragon prepareDragon` | Az első győzelem ellenőrzése és a játék előtti sablon elkészítése |
 | `.\gradlew.bat -PclientTests -Pspirits runClientGameTest` | Járás, lencse és receptkönyv a hegyvidéken |
 | `.\gradlew.bat -PclientTests -Pshipwright runClientGameTest` | Hajóácsok, javítás, megszakítás és újratöltés |
@@ -180,4 +205,4 @@ Tartós tesztvilág a `run/saves/` alá kerülhet. A normál Minecraft-profilok 
 
 Ha a próba mentése még hiányzik, az indító előbb lefuttatja a kiválasztott világ előkészítését. Ez új világot hoz létre, bejárja, újranyitja, ellenőrzi a felszerelést és a szabályokat, majd az első indításhoz lemásolja. Létező próbamappát nem ír felül. A mentést és a többi modot a Git nem tárolja.
 
-Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/reef.mjs`, a `node tools/soundings.mjs` és a `node tools/shore-song.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.
+Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/widow.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/reef.mjs`, a `node tools/soundings.mjs` és a `node tools/shore-song.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.

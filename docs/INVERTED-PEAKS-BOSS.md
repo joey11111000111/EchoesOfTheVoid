@@ -2,6 +2,8 @@
 
 Átadó új beszélgetéshez · 2026. december 15. · Echoes of the Void 0.3.6-dev
 
+**Frissítés · 0.4.0-dev.** Tamás a fátylas, hatlábú, mélytengeri változatot választotta. A mélység özvegye első játszható változatát és az indokokat a [haladási jegyzet](PROGRESS.md) tartalmazza. Az alábbi szöveg az ötletelés előtti, történeti átadó.
+
 **A boss még ötlet.** A „reversed peaks” a projektben Inverted Peaks néven szerepel. Tamás kreatív ötletelést kért, a részletes tervet még nem véglegesítettük. A boss, a megidézés kellékei és az egyedi jutalom még nincsenek játékban.
 
 ## Mit szeretne Tamás?
