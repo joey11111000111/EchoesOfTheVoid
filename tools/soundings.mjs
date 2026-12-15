@@ -52,7 +52,7 @@ function render(name, seconds, peak, compose) {
         {input:Buffer.from(a.buffer)})
     if(enc.status!==0)throw enc.error||new Error(String(enc.stderr))
 }
-if(!process.argv.includes('--score'))render('hollow_tide',55,.099,(note,a)=>{
+if(import.meta.main && !process.argv.includes('--score'))render('hollow_tide',55,.099,(note,a)=>{
     for(let ch=0;ch<2;ch++){
         let f=0,g=0,h=0
         for(let k=ch;k<a.length;k+=2){
@@ -65,7 +65,7 @@ if(!process.argv.includes('--score'))render('hollow_tide',55,.099,(note,a)=>{
     note(34,45,13,.022,.47,'pipe',-1)
 })
 
-render('soundings',156,.56,n=>{
+export function returningTideBass(n) {
     // A minor, Fmaj7, C, G, Dm9. Leave the low fifth out when the cello is present.
     const chords=[[0,33,48,59],[13,29,45,52],[28,36,52,62],[50,31,46,57],
         [63,26,41,52],[76,29,45,55],[96,36,52,62],[109,31,47,57],[121,33,48,59],
@@ -80,6 +80,10 @@ render('soundings',156,.56,n=>{
         [30,50,10,2],[36,48,9,.5],[53,46,8,-4],[58,53,9,-1],[65,52,10,.5],[73,50,9,1],
         [80,45,10,-1],[97,55,10,-3],[105,62,7,-.5],[110,59,9,1],[117,55,9,1],[124,52,12,-.5],
         [136,55,10,.12],[141,52,10,-.04]])n(start,key,len,.245,-.21,'bow',bend)
+}
+
+if(import.meta.main) render('soundings',156,.56,n=>{
+    returningTideBass(n)
     const home=[[0,69,2.4],[1.85,74,1.3],[2.65,76,3.8],[5.7,71,2.2],[7.38,69,4.4]]
     const echo=[[0,72,2.2],[1.58,76,1.7],[2.67,79,3.1],[5,76,2.7],[7.02,74,4.3]]
     function play(at,line,amp,voice='harp',pace=1,transpose=0){

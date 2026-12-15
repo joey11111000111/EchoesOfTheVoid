@@ -117,7 +117,8 @@ final class GardenContent {
     }
 
     static void initialize() {
-        for (String path : new String[]{"garden.wind", "music.tidelight", "peaks.wind", "music.soundings"}) {
+        for (String path : new String[]{"garden.wind", "music.tidelight", "peaks.wind", "music.soundings",
+                "music.sea_memory"}) {
             Registry.register(BuiltInRegistries.SOUND_EVENT, id(path), SoundEvent.createVariableRangeEvent(id(path)));
         }
         AirStep.register();

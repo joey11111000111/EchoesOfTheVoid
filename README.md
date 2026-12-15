@@ -53,7 +53,10 @@ Indítsd el a [Play.bat](Play.bat) fájlt, majd nyomd meg az **1**-et. A negyedi
 
 Az elytra és a csizma már rajtad van. A lencse a gyorselérési sávban vár, hogy először szabadon láthasd a tájat. Sétálj le a peremről, majd nyomj egy Space-t. A szélhez vedd fel a lencsét a sisak helyére. A mély sodrásokból kilépve kevés magasságod marad, legyen kéznél rakéta. Békés túlélő mód, megtartott felszerelés, kikapcsolt esési sérülés. A void továbbra is halálos.
 
-A harmadik és a negyedik próba rajthelyére az `/execute in minecraft:the_end run tp @s -1591.5 138 6709.5 0 5` paranccsal térhetsz vissza. A két régebbi világban a cél `-1661.5 116 6780.5 -20 1`. A *Soundings – Returning Tide* szünetekkel szól. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. Külön is meghallgatható a `/playsound echoes_of_the_void:music.soundings music @s` paranccsal.
+A harmadik és a negyedik próba rajthelyére az `/execute in minecraft:the_end run tp @s -1591.5 138 6709.5 0 5` paranccsal térhetsz vissza. A két régebbi világban a cél `-1661.5 116 6780.5 -20 1`. A *What the Sea Remembers* szünetekkel szól. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. A két változat külön is meghallgatható.
+
+- *What the Sea Remembers* (új) – `/playsound echoes_of_the_void:music.sea_memory music @s`
+- *Soundings – Returning Tide* (eredeti) – `/playsound echoes_of_the_void:music.soundings music @s`
 
 <details>
 <summary>Hajógyár és elytrajavítás</summary>
@@ -205,4 +208,4 @@ Tartós tesztvilág a `run/saves/` alá kerülhet. A normál Minecraft-profilok 
 
 Ha a próba mentése még hiányzik, az indító előbb lefuttatja a kiválasztott világ előkészítését. Ez új világot hoz létre, bejárja, újranyitja, ellenőrzi a felszerelést és a szabályokat, majd az első indításhoz lemásolja. Létező próbamappát nem ír felül. A mentést és a többi modot a Git nem tárolja.
 
-Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/widow.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/reef.mjs`, a `node tools/soundings.mjs` és a `node tools/shore-song.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.
+Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/widow.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/reef.mjs`, a `node tools/soundings.mjs`, a `node tools/sea-memory.mjs` és a `node tools/shore-song.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A normál fordításhoz egyik eszköz sem szükséges.

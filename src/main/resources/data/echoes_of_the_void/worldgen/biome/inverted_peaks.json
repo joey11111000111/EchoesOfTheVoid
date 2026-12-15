@@ -2,7 +2,7 @@
   "attributes": {
     "minecraft:audio/ambient_sounds": {"loop": "echoes_of_the_void:peaks.wind"},
     "minecraft:audio/background_music": {
-      "default": {"sound": "echoes_of_the_void:music.soundings", "min_delay": 1900, "max_delay": 5400, "replace_current_music": true}
+      "default": {"sound": "echoes_of_the_void:music.sea_memory", "min_delay": 1900, "max_delay": 5400, "replace_current_music": true}
     },
     "minecraft:visual/fog_color": "#402754",
     "minecraft:visual/ambient_light_color": "#6d618b"
