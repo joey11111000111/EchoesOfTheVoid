@@ -1,7 +1,7 @@
 # Echoes of the Void
 
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
-A 0.3.5-dev változatban a hajógyár szellemeinél megjavíttathatod az elytrát. Az őz és a rák járása a megtett távolságot követi, a lencse a szem elé kerül. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
+A 0.3.6-dev változatban az Eternal Current külső végpontjain kör alakú kikötők várnak. A bálna hátán egy kis ikon jelzi, mikor kérhetsz emelést. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
 
 ## Receptkönyv és Echo Lens
 
@@ -48,7 +48,9 @@ Az égindán tartsd nyomva a Space-t. A peremre kapaszkodó indák tetején lép
 
 A két új lakót a korábbi hegyvidéki mentésekben is megtalálhatod. Érdemes gyalog körülnézni a magas fennsíkokon és a fedett üregekben is. Békés módban, bekapcsolt lénymegjelenéssel is előjönnek.
 
-A bálna hátának közepére érkezz felülről. A hátán ülve regenerálódsz. A jelző mutatja, mikor kérhetsz emelést. Tartsd nyomva az ugrást (alapból Space) 1,2 másodpercig. Korai felengedéskor a csík kiürül. Teljes töltésnél automatikusan elhangzik a válasz, a csík felvillan és a bálna elindul. A lencsén át láthatod az új termiket. Ha a bálna előtt nincs elég hely, engedd fel a gombot és kicsit később próbáld újra.
+A bálna hátának közepére érkezz felülről. A hátán ülve regenerálódsz. A regenerálódás mellett színes farokúszó jelzi, hogy kérhetsz emelést. A szürke ikonon a hátralévő másodperceket látod. A leltárban vidd az egeret a farokúszóra a rövid súgóért.
+
+Tartsd nyomva az ugrást (alapból Space) 1,2 másodpercig. A vékony csík töltéskor jelenik meg, korai felengedéskor eltűnik. Teljes töltésnél automatikusan elhangzik a válasz, a csík felvillan és a bálna elindul. A lencsén át láthatod az új termiket. Ha a bálna előtt nincs elég hely, engedd fel a gombot és kicsit később próbáld újra.
 
 Egy utazás alatt egyszer kérhetsz sikeresen emelést. A következőhöz újra fel kell szállnod, és az előző sikeres kérés óta három percnek kell eltelnie a világban. A várakozás játékosonként számít, másik bálnára szállva és újranyitás után is.
 
@@ -71,7 +73,11 @@ A közelben maradva a kristály véletlenszerű időközönként egy blokkal ny�
 
 A [Play.bat](Play.bat) 5-ös menüpontjában már megvolt az első győzelem. A fénycsík mentén sétálj le a peremről, nyiss szárnyat és nézz vízszintesen. Ha a körön maradnál, folyamatosan kanyarodj jobbra. Kifelé a balra leváló ibolyás szálak ívét kövesd. A visszaúthoz a szomszédos, ellenkező irányú ágat keresd. A platformra az `/execute in minecraft:the_end run tp @s 150.5 106 0.5 0 0` paranccsal térhetsz vissza.
 
-Normál játékban az első sárkánygyőzelem után alakul ki a hálózat. A későbbi újraidézéskor is megmarad. A kör sugara 150 blokk, a sodrás 36 blokk széles. A kör és az ágak középvonala Y=100 magasságban fut. A három útvonalpár tengelyei 120°-onként követik egymást. A külső végek nagyjából 1100 blokkra vannak a középponttól, egymástól páronként 156 blokkra. Nem minden végpont alatt van szárazföld. Az 1024 blokk sugarú belső térben nincsenek véletlenszerű termikek és streamek. Saját Wind Spire-t itt is építhetsz.
+Normál játékban az első sárkánygyőzelem után alakul ki a hálózat. A későbbi újraidézéskor is megmarad. A kör sugara 150 blokk, a sodrás 36 blokk széles. A kör és az ágak középvonala Y=100 magasságban fut. A három útvonalpár tengelyei 120°-onként követik egymást. A külső végek nagyjából 1100 blokkra vannak a középponttól, egymástól páronként 156 blokkra. A kör mentazöld és türkiz árnyalatai segítenek elkülöníteni a gyűrűt az ibolyás ágaktól. Az 1024 blokk sugarú belső térben nincsenek véletlenszerű termikek és streamek. Saját Wind Spire-t itt is építhetsz.
+
+Az első győzelem után a hat külső végponton a terület betöltésekor egy-egy 69 blokk átmérőjű kikötő épül. A burkolat nyilai mutatják az irányt. Érkezéskor ereszkedj néhány blokkot, ha le szeretnél szállni. A hazatérő ág kikötőjében kövesd a nyilakat a peremig, sétálj le, nyisd ki az elytrát, és nézz vízszintesen. A két kikötő között nincs híd.
+
+A régebbi, már győztes világokban is megjelennek a kikötők. Az építés csak levegőt tölt ki, így meglévő építményeknél megszakadhat a minta. A később kibontott részeket a sárkány újbóli legyőzésekor sem építi vissza a játék. Az időszakos áramlatok végpontjai változatlanok.
 
 ## Heart of the Void · a hazatérő kapu
 
@@ -161,7 +167,8 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\gradlew.bat -PclientTests -Pshipwright runClientGameTest` | Hajóácsok, javítás, megszakítás és újratöltés |
 | `.\gradlew.bat -PclientTests -Prematch runClientGameTest` | A sárkány újraidézése és a második győzelem |
 | `.\gradlew.bat -PclientTests -Pyard prepareYard` | A negyedik hegyvidéki próba előkészítése |
-| `.\gradlew.bat -PclientTests -Pwhale runClientGameTest` | A szellembálna és az indamászás külön próbája |
+| `.\gradlew.bat -PclientTests -Pwhale runClientGameTest` | A szellembálna, az emelésjelző és az indamászás próbája |
+| `.\gradlew.bat -PclientTests -Pharbours runClientGameTest` | Első győzelem, hat kikötő, hazarepülés és újratöltés |
 | `.\gradlew.bat -PclientTests -Pcrystals runClientGameTest` | Kristálynövekedés és szüret elkülönített világban |
 
 Más rendszeren Java 25-tel a fordítás `./gradlew build`, a grafikus próba `./gradlew -PclientTests runClientGameTest`.

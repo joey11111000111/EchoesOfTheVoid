@@ -1,6 +1,22 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 14.
+## Legfrissebb állapot · 2026. december 15.
+
+**0.3.6-dev · Az Eternal Current kikötői és a bálna jelzése.** A [Play.bat](../Play.bat) 5-ös pontja már győztes világ, a 9-es az első győzelem előtti állapot, az 1-es a hegyvidék. A [kezelés](../README.md) és a [játékosi tapasztalatok](PLAYTESTS.md) frissültek.
+
+**Kör és kikötők.** A türkiz gyűrű több mentazöld és sárgászöld szálat kapott, hogy könnyebb legyen megkülönböztetni a leváló ibolyás ágaktól. A sodrás változatlan. Az utolsó szakaszon a fény az ívig ér, miközben az erő fokozatosan elengedi a sikló játékost. A hat külső ághoz hat külön kikötő tartozik, mert az ellentétes irányú utak végei 156 blokkra vannak egymástól. Mindegyiknek 69 blokk átmérőjű kör alapja van, az Y=94-es padlóba rakott nyilak a haladási irányt jelzik. A középvonal szabadon átrepülhető. A természetes, időszakos áramlatokat ez nem érinti.
+
+**Mentés.** A vanilla első győzelme oldja fel az építést. Az akkor betöltött részek és a később meglátogatott végpontok azonos módon készülnek el, ütemenként legfeljebb három chunkban. Így nem kell a sárkány halálakor távoli terepet betölteni. A régebbi győztes világokban is működik. Csak levegőt töltünk ki, az ott álló játékosnak is helyet hagyunk. A kész jelzés magával a chunkkal mentődik, hogy a sárkány újraidézése és a terület újranyitása megőrizze a játékos átalakításait.
+
+**Bálna.** Az állandó feliratot és az üres csíkot egy színes vagy szürke farokúszó váltja a regenerálódás mellett. A szám a hátralévő másodperceket mutatja. A várakozás letelte után is szürke marad az ikon, ha ezen az úton már kértünk emelést. A leltárban a rövid súgó az effektoszlopot követi. A keskeny töltésjelző az ugrás nyomva tartásakor jelenik meg, a teljes töltés felvillan és megszólal. Az egy út és három perc korlát változatlan.
+
+**Legutóbbi ellenőrzés.** December 14-én a `-Pwhale` klienspróbában ellenőriztük az ikont, az egérrel előhívható súgót, a töltést, a számlálót, az újrafelszállást és a várakozás mentését. A `-Pharbours` próbában a győzelem előtt üres volt a végpont, utána mind a hat kikötő elkészült. Az előre lerakott blokk megmaradt. Az egyik hazatérő ág pereméről rakéta nélkül sikerült elindulni. A bontási próba először betöltetlen területre küldött parancsot. A javított próba ellenőrizte a tényleges bontást és az üres helyet újratöltés után is.
+
+Mind a nyolc tartós próba és a sárkányos sablon megnyílt külön másolaton. Ugyanazon a végponton a FirstVictory másolatán levegő, az EternalCurrent másolatán árapályüveg volt. December 15-én ismét sikeres volt a `build -PclientTests compileGametestJava`. A 0.3.6-dev JAR tartalmazza a kikötőket és mindkét ikont. Tesztkód, mentés és privát jegyzet nem került bele.
+
+**Korlátok és következő lépés.** Egyjátékos Fabric, egy seed, shader és headset nélkül. A hat helyszínen a középvonalat ellenőriztük, a felszállást egy kikötőnél próbáltuk ki. Korábbi építmény megszakíthatja a burkolatot, mert a meglévő blokkokat meghagyjuk. A következő bejárásnál a kör színéről, a leszállásról és a bálna jelzésének feltűnőségéről kérjünk visszajelzést. A szellemboss tervezése külön beszélgetésben folytatódik.
+
+### Előzmény · a hajógyár lakói, járás és receptkönyv
 
 **0.3.5-dev · A hajógyár lakói, járás és receptkönyv.** A [Play.bat](../Play.bat) meglévő mentései használhatók. A [kezelés és a lencse receptje](../README.md) és a [játékosi tapasztalatok](PLAYTESTS.md) frissültek.
 

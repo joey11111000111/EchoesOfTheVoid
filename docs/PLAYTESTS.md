@@ -171,3 +171,13 @@ Az első megjelenés sorrendjét megtartjuk. Az újraidézésnél a külső utak
 > Értem hogy spirit animal, de rendesen járjon, a lábaival.
 
 Tamásnak mindkét állat megjelenése tetszett. A képeken forduláskor az őz türkiz háta alól előbukkant a test sötét felső lapja. A leltárban a lencse a fej tetején látszott. Az Endermanek elleni védelem működött. A következő bejáráson a talajfogást, a fordulás közbeni felületeket és a hajóácsok ajánlatát érdemes megfigyelni.
+
+## 2026. december 14. · A külső végpontok és a bálna jelzése
+
+> Plusz furcsállom, hogy a külső szigeteknél ezek az áramlatok aztán tényleg a semmiből erednek, és a semmibe tartanak.
+
+Tamás a gyűrűt kicsit fiatalabb termiknek képzelte el. A mentazöld szálak az elágazásoknál adnak támpontot. A külső végeknél a szalagokat egy-egy kör alakú építmény fogadja. Érdemes megnézni, közeledéskor mennyire egyértelmű a leszállóhely és a hazafelé induló irány.
+
+> Viszont túlságosan szem előtt van. Túl domináns. A csík se kell amíg nem nyomtam le a space bar-t.
+
+A bálna állandó felirata helyett a regenerálódás mellé került a farokúszó. A rövid súgó a leltárból érhető el. A következő bejáráson azt érdemes figyelni, hogy a tájat nézve is elég feltűnő-e a töltés vége.
