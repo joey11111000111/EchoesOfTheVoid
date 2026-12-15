@@ -49,6 +49,11 @@ json(assets+'models/block/gale_heart_lit',{parent:'minecraft:block/cube_bottom_t
 json(assets+'blockstates/gale_heart',{variants:{
     'tier=0':{model:heart},'tier=1':{model:heart+'_lit'},
     'tier=2':{model:heart+'_lit'},'tier=3':{model:heart+'_lit'}}})
+json('src/main/resources/data/echoes_of_the_void/loot_table/blocks/gale_heart',{type:'minecraft:block',pools:[
+    {rolls:1,conditions:[{condition:'minecraft:survives_explosion'}],entries:[{type:'minecraft:item',name:ns+'gale_heart'}]},
+    {rolls:1,conditions:[{condition:'minecraft:block_state_property',block:ns+'gale_heart',properties:{anchored:'true'}}],
+        entries:[{type:'minecraft:item',name:ns+'ebb_core'}]}
+]})
 recipe('aetherstone',{N:ns+'nacre',E:'minecraft:end_stone'}, ['NE','EN'],ns+'nacre',4)
 recipe('gale_heart',{S:ns+'sky_silk',T:ns+'tide_pearl',P:'minecraft:purpur_block'},
     ['STS','TPT','STS'],ns+'tide_pearl')

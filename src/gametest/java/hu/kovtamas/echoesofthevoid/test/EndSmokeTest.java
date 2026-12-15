@@ -21,6 +21,10 @@ import net.minecraft.world.level.gamerules.GameRules;
 public final class EndSmokeTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (System.getProperty("echoes.migration")!=null) {
+            MigrationTrial.run(context);
+            return;
+        }
         if (Boolean.getBoolean("echoes.widow")) {
             hu.kovtamas.echoesofthevoid.WidowTrial.run(context);
             return;

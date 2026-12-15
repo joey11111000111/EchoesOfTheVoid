@@ -96,13 +96,21 @@ public final class WidowTrial {
             c.takeScreenshot("awakening");
             c.waitTicks(54);
             c.takeScreenshot("approach");
-            c.waitTicks(36);
+            // A grounded player should be able to hit the planted foot with a normal client click.
+            c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.action()==Widow.Move.STAB
+                    && w.time()>=29 && w.time()<40).size()==1,60);
+            c.runOnClient(m->{m.player.setXRot(10); m.player.setYRot(0);});
+            c.waitTicks(2);
+            c.getInput().holdKeyFor(o->o.keyAttack,1);
+            c.waitTicks(4);
             server.runOnServer(s->{
                 var end=s.getLevel(Level.END);
                 var w=boss(end);
                 var p=end.players().getFirst();
                 System.out.println("After attack "+w.action()+" "+w.time()+" health "+p.getHealth()+" position "+p.position());
                 if(p.getHealth()>=20 || end.getEntitiesOfClass(Widow.class,AREA).size()!=8)throw new AssertionError("Body parts");
+                System.out.println("Melee contact "+w.getHealth()+" joint "+w.marked());
+                if(w.getHealth()>=380 || w.marked()<0)throw new AssertionError("Unreachable bright joint");
                 p.setHealth(20);
                 p.teleportTo(O.getX()+29.5,91,O.getZ()+.5);
             });
@@ -119,8 +127,9 @@ public final class WidowTrial {
                 if(!p.isAlive()) throw new AssertionError("Void");
                 System.out.println("Rescued "+p.position()+" hp "+p.getHealth());
                 var leg=end.getEntitiesOfClass(Widow.class,AREA,e->e.getType()==Widow.LEG).getFirst();
+                float before=w.getHealth();
                 p.attack(leg);
-                if(w.getHealth()>=380)
+                if(w.getHealth()>=before)
                     throw new AssertionError("Lost joint damage");
                 w.setHealth(200);
                 p.setHealth(20);
@@ -199,6 +208,19 @@ public final class WidowTrial {
                 if(p.getInventory().countItem(CORE)!=1 || end.getBlockState(anchor).getValue(GaleHeart.ANCHORED))
                     throw new AssertionError("Failed to retrieve the core");
                 System.out.println("Anchor installed, supported, released and retrieved");
+                end.setBlockAndUpdate(B,BASIN.defaultBlockState().setValue(TidalBasin.OFFERINGS,15));
+                p.teleportTo(B.getX()+.5,82,B.getZ()-2.5);
+                TidalBasin.use(end,B,p,ItemStack.EMPTY);
+                if(Widow.summon(end,B))throw new AssertionError("Duplicate invocation");
+                p.kill(end);
+            });
+            c.waitTicks(12);
+            restored.getServer().runOnServer(s->{
+                var end=s.getLevel(Level.END);
+                if(!end.getEntitiesOfClass(Widow.class,AREA).isEmpty()
+                        || end.getBlockState(B).getValue(TidalBasin.OFFERINGS)!=15 || !Widow.summon(end,B))
+                    throw new AssertionError("Retry after death");
+                System.out.println("No duplicate summon, retry still available after defeat");
             });
         }
     }

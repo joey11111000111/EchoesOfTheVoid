@@ -88,6 +88,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
 
     tasks.named('runClientGameTest') {
         systemProperty 'echoes.widow', widow.toString()
+        if (providers.gradleProperty('migration').isPresent()) systemProperty 'echoes.migration', file('.').absolutePath
         systemProperty 'echoes.harbours', providers.gradleProperty('harbours').isPresent().toString()
         systemProperty 'echoes.shipwright', providers.gradleProperty('shipwright').isPresent().toString()
         systemProperty 'echoes.rematch', providers.gradleProperty('rematch').isPresent().toString()
