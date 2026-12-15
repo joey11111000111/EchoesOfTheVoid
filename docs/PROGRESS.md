@@ -16,6 +16,8 @@ Mind a nyolc tartós próba és a sárkányos sablon megnyílt külön másolato
 
 **Korlátok és következő lépés.** Egyjátékos Fabric, egy seed, shader és headset nélkül. A hat helyszínen a középvonalat ellenőriztük, a felszállást egy kikötőnél próbáltuk ki. Korábbi építmény megszakíthatja a burkolatot, mert a meglévő blokkokat meghagyjuk. A következő bejárásnál a kör színéről, a leszállásról és a bálna jelzésének feltűnőségéről kérjünk visszajelzést. A szellemboss tervezése külön beszélgetésben folytatódik.
 
+**[Az Inverted Peaks szellembossa · átadó az új beszélgetéshez](INVERTED-PEAKS-BOSS.md)** külön jelöli Tamás felvetéseit és a még nyitott javaslatokat. Az első tervezési kérdés a jutalom szerepe a Wind Spire építésében.
+
 ### Előzmény · a hajógyár lakói, járás és receptkönyv
 
 **0.3.5-dev · A hajógyár lakói, járás és receptkönyv.** A [Play.bat](../Play.bat) meglévő mentései használhatók. A [kezelés és a lencse receptje](../README.md) és a [játékosi tapasztalatok](PLAYTESTS.md) frissültek.
@@ -278,7 +280,7 @@ A `.\dev.ps1 test` az eldobott tárgy emelkedését, az érintésre világító 
 
 ### Első játékpróba – átadás
 
-**A 2. szakasz elkészült az első játékosi visszajelzéshez.** Az [indító](../Play-Gardens.bat) a külön, tartós, csak Fabric API-t és a projektet használó fejlesztői példányt nyitja meg. A [README](../README.md) tartalmazza a kezelést és a visszatérési parancsot. A helyi példányt létrehoztuk, ténylegesen elindítottuk az indítóval, és ellenőriztük a betöltött pozíciót. A `run-gardens/saves/WhisperingGardens` mentés a játékosé, ne írd felül. A mentés és a beállítások a Gitből kimaradnak. Új klónban az indító elkészíti az első példányt.
+**A 2. szakasz elkészült az első játékosi visszajelzéshez.** A korábbi Play-Gardens.bat helyét a [Play.bat](../Play.bat) 8-as pontja vette át. Az indító a külön, tartós, csak Fabric API-t és a projektet használó fejlesztői példányt nyitja meg. A [README](../README.md) tartalmazza a kezelést és a visszatérési parancsot. A helyi példányt létrehoztuk, ténylegesen elindítottuk az indítóval, és ellenőriztük a betöltött pozíciót. A `run-gardens/saves/WhisperingGardens` mentés a játékosé, ne írd felül. A mentés és a beállítások a Gitből kimaradnak. Új klónban az indító elkészíti az első példányt.
 
 - **Utolsó ellenőrzés.** Sikeres build és klienspróba a tiszta környezetben, valamint az asztali és Vivecraft-profil JAR-jaival. A teszt ellenőrzi a normál ugrást, a légi lépést, a növény fényét, az áramlatot tárggyal és játékossal, a süllyedést, a szárnynyitást, a dimenzióváltást, egy természetes kertet és az újranyitott mentést. Az indítóhoz használt egyszeri ellenőrző segéd csak a tesztfolyamatban volt aktív. Nincs a modcsomagban vagy az indítóban. Az eredeti profilok és játékosi világok változatlanok.
 - **Próba és survival.** A csizma alapból fel van véve, az elytra a második helyen van. A békés mód, a kerti újjáéledés, a megtartott felszerelés és az esési sérülés kikapcsolása csak a próbamentésre érvényes. Így a kísérletezés gyors. A végleges survival egyensúlyra ebből még nem lehet következtetni. A normál recept két csillagnádból egy égselyem, két égselyem és két bőr a csizma. A csizma egy légi lépést ad páncélvédelem nélkül.
