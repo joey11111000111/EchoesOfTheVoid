@@ -52,6 +52,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
 
     private static final class Plan {
         final PeakRoutes.Range range;
+        final BlockPos sanctuary;
         final ArrayList<Island> islands = new ArrayList<>();
         final ArrayList<Spur> spurs = new ArrayList<>();
         final double phase, width, reach, plateau, side, shore;
@@ -61,6 +62,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
 
         Plan(PeakRoutes.Range r, long worldSeed) {
             range = r;
+            sanctuary = WidowReef.center(r);
             seed = worldSeed ^ r.salt();
             var rand = new SplittableRandom(seed);
             phase = rand.nextDouble(2*PI);
@@ -122,6 +124,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
             double u=side*(px*lane.dz()-pz*lane.dx()), v=px*lane.dx()+pz*lane.dz();
             double fine=noise(x,z,4), mid=noise(x,z,13), broad=noise(x,z,32);
             double grit=2*fine+4*mid+7*broad;
+            if (WidowReef.build(chunk,pos,sanctuary,x,z,grit)) return;
             double stream=lane.across(x,z)-lane.offset(lane.along(x,z));
             boolean passage = abs(stream)<lane.radius()+10 && abs(v)<lane.length()/2+12;
             // Erode vanilla ground gradually at the rim, preserving other mods' blocks.

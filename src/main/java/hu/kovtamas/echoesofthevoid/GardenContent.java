@@ -36,6 +36,12 @@ final class GardenContent {
                     .lightLevel(s -> s.getValue(Gravitite.PART)==0 ? 14 : 10)
                     .setId(ResourceKey.create(Registries.BLOCK, id("gravitite")))));
     static final Item SHARD = item("gravitite_shard",Item::new,new Item.Properties());
+    static final Item ANTLER = item("tide_antler",Item::new,new Item.Properties());
+    static final Item SHELL = item("bell_plate",Item::new,new Item.Properties());
+    static final Item CORE = item("ebb_core",Item::new,new Item.Properties().stacksTo(1));
+    static final Block BASIN = block("tidal_basin",TidalBasin::new,BlockBehaviour.Properties.of()
+            .strength(-1,3600000).pushReaction(PushReaction.BLOCK).sound(SoundType.AMETHYST)
+            .lightLevel(s -> s.getValue(TidalBasin.OFFERINGS)==0 ? 8 : 15));
     static final SoundEvent CHIME = Registry.register(BuiltInRegistries.SOUND_EVENT,
             id("harbour.chime"),SoundEvent.createVariableRangeEvent(id("harbour.chime")));
     static final Block LANTERN = block("harbour_light",HarbourLight::new,BlockBehaviour.Properties.of()
@@ -122,6 +128,7 @@ final class GardenContent {
         PeakFeature.register();
         EchoWhale.register();
         PeakSpirit.register();
+        Widow.register();
         Shipwright.register();
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("natural_blocks"))).register(out -> {

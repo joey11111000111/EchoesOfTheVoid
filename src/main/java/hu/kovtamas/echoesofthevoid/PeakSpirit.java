@@ -41,6 +41,28 @@ final class PeakSpirit extends PathfinderMob {
 
     boolean roe() { return getType() == ROE; }
 
+    // A naturally shed piece can be gathered again after one Minecraft day.
+    private long nextShed;
+    @Override protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        if (hand!=net.minecraft.world.InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty())
+            return super.mobInteract(player,hand);
+        if (!level().isClientSide() && level().getGameTime()>=nextShed &&
+                player.addItem(new net.minecraft.world.item.ItemStack(roe()?ANTLER:SHELL))) {
+            nextShed=level().getGameTime()+24000;
+            playSound(CHIME,.7f,roe()?1.25f:.84f);
+        }
+        return net.minecraft.world.InteractionResult.SUCCESS;
+    }
+
+    @Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        out.putLong("next_shed",nextShed);
+    }
+    @Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
+        super.readAdditionalSaveData(in);
+        nextShed=in.getLongOr("next_shed",0);
+    }
+
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 1.3));

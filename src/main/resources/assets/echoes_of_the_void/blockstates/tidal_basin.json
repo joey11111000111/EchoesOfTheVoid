@@ -1,0 +1,55 @@
+{
+  "variants": {
+    "offerings=0": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=1": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=2": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=3": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=4": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=5": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=6": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=7": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=8": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=9": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=10": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=11": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=12": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=13": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=14": {
+      "model": "echoes_of_the_void:block/tidal_basin"
+    },
+    "offerings=15": {
+      "model": "echoes_of_the_void:block/tidal_ready"
+    },
+    "offerings=16": {
+      "model": "echoes_of_the_void:block/tidal_prize"
+    }
+  }
+}

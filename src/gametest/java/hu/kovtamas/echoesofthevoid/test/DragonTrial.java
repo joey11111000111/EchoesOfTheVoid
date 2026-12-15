@@ -27,7 +27,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-final class DragonTrial {
+public final class DragonTrial {
     private static final String END = "execute in minecraft:the_end run ";
     private static final AABB ARENA = new AABB(-80, 0, -80, 80, 200, 80);
 
@@ -168,7 +168,7 @@ final class DragonTrial {
         }
     }
 
-    private static void snapshot(Path source, Path destination) {
+    public static void snapshot(Path source, Path destination) {
         try (var files = Files.walk(source)) {
             for (var file : files.toList()) {
                 if (file.endsWith("session.lock")) continue;

@@ -15,9 +15,11 @@ echo    6    Wind Spire
 echo    7    Void Currents
 echo    8    Whispering Gardens
 echo    9    Elso sarkanygyozelem   * mindig uj *
+echo    W    A melyseg ozvegye   * mindig uj *
 echo    0    Kilepes
 echo.
-choice /C 1234567890 /N /M "Melyik vilagba indulsz? "
+choice /C 1234567890W /N /M "Melyik vilagba indulsz? "
+if errorlevel 11 (call :widow & goto done)
 if errorlevel 10 exit /b 0
 if errorlevel 9 (call :dragon & goto done)
 if errorlevel 8 (call :launch gardens WhisperingGardens Gardens & goto done)
@@ -33,6 +35,14 @@ if not errorlevel 1 exit /b 0
 echo A proba nem indult el. A korabbi mentest nem irja felul az elokeszites.
 pause
 exit /b 1
+
+:widow
+if not exist "run-widow\template\level.dat" (
+    call gradlew.bat -PclientTests -Pwidow prepareWidow
+    if errorlevel 1 exit /b 1
+)
+call gradlew.bat --offline -PgardenPreview -Pwidow runClient
+exit /b %errorlevel%
 
 :dragon
 if not exist "run-dragon\template\level.dat" (

@@ -42,6 +42,7 @@ public final class SpiritRenderer<T extends Entity> extends EntityRenderer<T, Sp
     }
 
     public static void register() {
+        WidowRenderer.register();
         EntityRenderers.register(PeakSpirit.ROE, SpiritRenderer::new);
         EntityRenderers.register(PeakSpirit.CRAB, SpiritRenderer::new);
         EntityRenderers.register(Shipwright.TYPE, SpiritRenderer::new);
