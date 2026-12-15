@@ -102,14 +102,16 @@ public final class WidowTrial {
                 var w=boss(end);
                 var p=end.players().getFirst();
                 System.out.println("After attack "+w.action()+" "+w.time()+" health "+p.getHealth()+" position "+p.position());
-                if(end.getEntitiesOfClass(Widow.class,AREA).size()!=8)throw new AssertionError("Body parts");
+                if(p.getHealth()>=20 || end.getEntitiesOfClass(Widow.class,AREA).size()!=8)throw new AssertionError("Body parts");
                 p.setHealth(20);
                 p.teleportTo(O.getX()+29.5,91,O.getZ()+.5);
             });
             c.runOnClient(m->{m.player.setYRot(90);m.player.setXRot(34);});
-            c.waitFor(m->m.player.getY()<71,100);
+            c.waitFor(m->m.player.getY()<=70.01,100);
+            c.waitTicks(5);
             c.takeScreenshot("catch");
             c.waitFor(m->m.player.getY()>=82 && m.player.getX()<O.getX()+4,90);
+            c.runOnClient(m->{m.player.setYRot(0);m.player.setXRot(-9);});
             server.runOnServer(s->{
                 var end=s.getLevel(Level.END);
                 var w=boss(end);
@@ -117,7 +119,8 @@ public final class WidowTrial {
                 if(!p.isAlive()) throw new AssertionError("Void");
                 System.out.println("Rescued "+p.position()+" hp "+p.getHealth());
                 var leg=end.getEntitiesOfClass(Widow.class,AREA,e->e.getType()==Widow.LEG).getFirst();
-                if(!leg.hurtServer(end,p.damageSources().playerAttack(p),10) || w.getHealth()>=380)
+                p.attack(leg);
+                if(w.getHealth()>=380)
                     throw new AssertionError("Lost joint damage");
                 w.setHealth(200);
                 p.setHealth(20);
@@ -130,10 +133,25 @@ public final class WidowTrial {
                 var p=end.players().getFirst();
                 if(!w.hurtServer(end,p.damageSources().playerAttack(p),22) || w.action()!=Widow.Move.FALL)
                     throw new AssertionError("Heart hit");
-                w.setHealth(20);
             });
             c.waitTicks(30);
             c.takeScreenshot("fall");
+            // Watch the ground route through the second phase. Keep the stationary test subject alive.
+            boolean climbed=false;
+            for(int count=0;count<64;count++) {
+                c.waitTicks(10);
+                server.runOnServer(s->s.getLevel(Level.END).players().getFirst().setHealth(20));
+                if(server.computeOnServer(s->boss(s.getLevel(Level.END)).wall()>.96f)) {
+                    c.takeScreenshot("climb");
+                    climbed=true;
+                    break;
+                }
+            }
+            if(!climbed)throw new AssertionError("Wall not reached");
+            server.runOnServer(s->boss(s.getLevel(Level.END)).setHealth(120));
+            c.waitFor(m->!m.level.getEntitiesOfClass(Widow.class,AREA,w->w.action()==Widow.Move.FLOOD).isEmpty(),240);
+            c.waitTicks(28);
+            server.runOnServer(s->boss(s.getLevel(Level.END)).setHealth(20));
             server.runOnServer(s->{
                 var end=s.getLevel(Level.END);
                 var p=end.players().getFirst();
@@ -157,6 +175,30 @@ public final class WidowTrial {
                 if(p.getInventory().countItem(CORE)!=1 || end.getBlockState(B).getValue(TidalBasin.OFFERINGS)!=0)
                     throw new AssertionError("Reward on reload");
                 System.out.println("One protected reward after reload");
+                var anchor=O.above(3);
+                for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++) if(Math.max(Math.abs(i),Math.abs(j))==2)
+                    end.setBlockAndUpdate(anchor.offset(i,0,j),AETHERSTONE.defaultBlockState());
+                end.setBlockAndUpdate(anchor,HEART.defaultBlockState());
+                var core=p.getInventory().getItem(0);
+                ((GaleHeart)HEART).useItemOn(core,end.getBlockState(anchor),end,anchor,p,
+                        net.minecraft.world.InteractionHand.MAIN_HAND,null);
+                if(!core.isEmpty() || !end.getBlockState(anchor).getValue(GaleHeart.ANCHORED))
+                    throw new AssertionError("Failed to mount the core");
+                p.teleportTo(O.getX()+5.5,O.getY()+12,O.getZ()+.5);
+            });
+            c.waitFor(m->m.player.onGround() && m.player.getY()==O.getY()+7,140);
+            c.takeScreenshot("anchor");
+            c.getInput().holdKeyFor(o->o.keyShift,12);
+            c.waitFor(m->m.player.getY()<O.getY()+6,80);
+            restored.getServer().runOnServer(s->{
+                var end=s.getLevel(Level.END);
+                var p=end.players().getFirst();
+                var anchor=O.above(3);
+                ((GaleHeart)HEART).useItemOn(ItemStack.EMPTY,end.getBlockState(anchor),end,anchor,p,
+                        net.minecraft.world.InteractionHand.MAIN_HAND,null);
+                if(p.getInventory().countItem(CORE)!=1 || end.getBlockState(anchor).getValue(GaleHeart.ANCHORED))
+                    throw new AssertionError("Failed to retrieve the core");
+                System.out.println("Anchor installed, supported, released and retrieved");
             });
         }
     }

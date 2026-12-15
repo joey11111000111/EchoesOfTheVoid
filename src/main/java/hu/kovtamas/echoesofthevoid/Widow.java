@@ -219,8 +219,8 @@ final class Widow extends PathfinderMob {
             return;
         }
         if(isRemoved())return;
-        entityData.set(AGE,++age);
         if(finished()) {
+            entityData.set(AGE,++age);
             for(var p:end.players()) if(inside(p)) rescue(end,p);
             if(age>200) discard();
             return;
@@ -230,9 +230,12 @@ final class Widow extends PathfinderMob {
         var targets=end.players().stream().filter(this::inside).filter(p->!p.isCreative()).toList();
         for(var p:List.copyOf(bar.getPlayers())) if(!targets.contains(p)) bar.removePlayer(p);
         if(targets.isEmpty()) {
-            if(++absent>=100) discard();
+            // Death and the respawn screen must not leave a live attack at the checkpoint.
+            if(end.players().stream().anyMatch(p -> !p.isAlive() && p.position().distanceTo(center())<60)
+                    || ++absent>=100) discard();
             return;
         }
+        entityData.set(AGE,++age);
         absent=0;
         for(var p:targets) {
             bar.addPlayer(p);
@@ -285,7 +288,12 @@ final class Widow extends PathfinderMob {
         if(phase>lastPhase) {lastPhase=phase;start(Move.FLOOD,center());}
         else {
             int k=turn++%6;
-            if(phase>1 && k==4) start(Move.CLIMB,at);
+            if(at.subtract(heart()).horizontalDistance()>15 || abs(at.y-center().y)>7) {
+                // Reach distant ledges without stretching a physical leg across the whole arena.
+                start(Move.CLIMB,at);
+                if(k%2==1) start(Move.WAVE,position());
+            }
+            else if(phase>1 && k==4) start(Move.CLIMB,at);
             else if(phase>1 && k==2) start(Move.VEIL,at);
             else if(k==1 || k==5) start(Move.WAVE,position());
             else start(Move.STAB,at);
@@ -304,10 +312,12 @@ final class Widow extends PathfinderMob {
             case RISE -> { if(t>42) start(Move.WALK,center()); }
             case WALK -> {
                 double a=atan2(delta.x,delta.z);
+                a=angle()+clamp(atan2(sin(a-angle()),cos(a-angle())),-.137,.137);
                 entityData.set(FACING,(float)a);
                 double speed=.18+.035*phase;
                 var step=delta.normalize().scale(clamp(delta.length()-5.8,-speed,speed));
                 var next=position().add(step).subtract(center()).horizontal();
+                if(next.z>10 && abs(next.x)<17) next=new Vec3(next.x,0,10);
                 if(next.length()>21) next=next.normalize().scale(21);
                 setPos(center().add(next).add(0,4.35+.18*sin(t*.2),0));
                 if(t>46-9*phase && (delta.length()<10 || t>76)) select(target);
@@ -317,19 +327,21 @@ final class Widow extends PathfinderMob {
                     var q=aim();
                     playSound(SoundEvents.CONDUIT_ATTACK_TARGET,2,.62f);
                     end.sendParticles(ParticleTypes.END_ROD,q.x,q.y+.12,q.z,20,1,.13,1,.08);
-                    for(var p:players) if(p.position().distanceTo(q)<(t==24?2.75:3.1)) hit(end,p,t==24?26:19);
+                    for(var p:players) if(p.position().distanceTo(q)<(t==24?2.75:3.1)) hit(end,p,t==24?30:23);
                 }
                 if(t>(phase==3?62:49)) start(Move.WALK,center());
             }
             case WAVE -> {
                 if(t==25) playSound(SoundEvents.WARDEN_HEARTBEAT,2,.65f);
+                if(phase==3 && t==62) touched.clear();
+                double front=wave(phase==3 && t>=62?124-t:t);
                 for(var p:players) {
                     double r=p.position().subtract(aim()).horizontalDistance();
-                    double front=wave(t);
-                    if(phase==3 && t>=62) front=wave(124-t);
-                    if(t==62) touched.clear();
                     if(t>=25 && abs(r-front)<.76 && (p.onGround() || p.getY()<center().y+.8)
-                            && touched.add(p.getUUID())) hit(end,p,20);
+                            && touched.add(p.getUUID())) {
+                        // A pulse arrives through the ground. Jumping also works behind cover.
+                        p.hurtServer(end,damageSources().indirectMagic(this,this),12);
+                    }
                 }
                 if(t>(phase==3?99:75)) start(Move.WALK,center());
             }
@@ -339,7 +351,7 @@ final class Widow extends PathfinderMob {
                     double gap=abs(sin(1.5*(atan2(v.x,v.z)-veilAngle())));
                     if(t>26 && v.horizontalDistance()<26 && abs(v.y)<11 && (gap<.28 || v.horizontalDistance()<2)) {
                         p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS,16,1));
-                        if(t%15==0) hit(end,p,14);
+                        if(t%15==0) hit(end,p,21);
                     }
                 }
                 if(t>108) start(Move.WALK,center());
@@ -350,16 +362,25 @@ final class Widow extends PathfinderMob {
                 var base=center().add(0,4.35+6*f,12-3.4*f);
                 setPos(position().lerp(base,clamp(1./max(1,35-t),0,1)));
                 entityData.set(WALL,(float)f);
-                entityData.set(FACING,(float)(t<68?0:PI));
-                if(t==64) entityData.set(AIM,target.position().subtract(center()).toVector3f());
-                if(t==88 || t==120) for(var p:players) if(p.position().distanceTo(aim())<3.6) hit(end,p,t==88?25:18);
+                entityData.set(FACING,(float)(PI*clamp((t-58)/22.,0,1)));
+                if(t==64) {
+                    entityData.set(AIM,target.position().subtract(center()).toVector3f());
+                    playSound(CHIME,2,.61f);
+                }
+                if(t==88 || t==120) {
+                    var q=aim();
+                    end.sendParticles(ParticleTypes.END_ROD,q.x,q.y+.12,q.z,44,1,.65,1,.13);
+                    for(var p:players) if(p.position().distanceTo(q)<3.6)
+                        p.hurtServer(end,damageSources().indirectMagic(this,this),t==88?17:13);
+                }
                 if(t>133) start(Move.WALK,center());
             }
             case FLOOD -> {
                 if(t==12) playSound(SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE,2,.5f);
                 for(var p:players) if(p.getEyeY()<center().y+water()) {
                     p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS,12,0));
-                    if(t>=85 && t%20==5) p.hurtServer(end,damageSources().indirectMagic(this,this),7);
+                    if(t%4==0) end.sendParticles(ParticleTypes.BUBBLE_POP,p.getX(),p.getEyeY(),p.getZ(),8,1,.62,1,.02);
+                    if(t>=85 && t%20==5) p.hurtServer(end,damageSources().indirectMagic(this,this),9);
                 }
                 if(t>=164) collapse();
             }

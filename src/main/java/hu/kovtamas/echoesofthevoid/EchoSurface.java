@@ -17,7 +17,8 @@ public final class EchoSurface {
         if(motion.y>=0 || player.isSpectator() || player.isPassenger() || player.getAbilities().flying) return motion;
         var level=player.level();
         double floor=Double.NEGATIVE_INFINITY, y=player.getY();
-        if(level.dimension()==Level.END && y>=70 && y+motion.y<=70) {
+        int sea=WidowReef.SHORE-Widow.DEPTH;
+        if(level.dimension()==Level.END && y>=sea && y+motion.y<=sea) {
             for(var w:level.getEntitiesOfClass(Widow.class,player.getBoundingBox().inflate(70),
                     w->w.getType()==Widow.BODY && w.inside(player))) {
                 floor=w.center().y-Widow.DEPTH;

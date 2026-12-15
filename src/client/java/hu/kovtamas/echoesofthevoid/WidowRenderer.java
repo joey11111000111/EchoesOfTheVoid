@@ -77,7 +77,24 @@ final class WidowRenderer {
             var v=polar(b,r);
             quad(o,o.add(u),o.add(v),o,0x409fb7,(int)(69*intensity));
         }
-        for(int j=0;j<175;j++) {
+        // Broken crests are visible from the ledges as well as right above the surface.
+        for(int k=-14;k<=14;k++) {
+            double z=k*r/15+.42*sin(clock*.045+k);
+            double width=sqrt(max(0,r*r-z*z))*.99;
+            Vec3 prev=null;
+            for(int i=0;i<=56;i++) {
+                double x=width*(i/28.-1);
+                double a=x*.52+z*.8-clock*.049;
+                var p=o.add(x,.065+.042*cos(a),z+.54*sin(a)+.21*cos(a*1.77));
+                if(prev!=null) {
+                    double foam=.5+.5*cos(a*.71-i*.06+k);
+                    var v=new Vec3(0,.045,.055+.19*foam);
+                    quad(prev,p,p.add(v),prev.add(v),k%3==0?ICE:MINT,(int)(intensity*(15+108*foam*foam)));
+                }
+                prev=p;
+            }
+        }
+        for(int j=0;j<260;j++) {
             double z=sin(j*3.54)*r*.95, x=cos(j*8.15)*sqrt(r*r-z*z)*.89;
             double f=.5+.5*sin(j*9+clock*.065);
             var p=o.add(x+.55*sin(j+clock*.027),.045,z);
@@ -114,7 +131,15 @@ final class WidowRenderer {
         int t=w.time();
         var move=w.action();
         double alpha=w.finished()?clamp((200-t)/60.,.08,1):1;
-        sea(c.add(0,-Widow.DEPTH,0),Widow.RADIUS,alpha);
+        var seaFloor=c.add(0,-Widow.DEPTH,0);
+        sea(seaFloor,Widow.RADIUS,alpha);
+        if(eye.y-seaFloor.y<5) {
+            var splash=new Vec3(eye.x,seaFloor.y+.09,eye.z);
+            for(int i=0;i<4;i++) {
+                double f=(clock*.03+i*.25)%1;
+                ring(splash,.6+f*4,.09,MINT,(int)((1-f)*200));
+            }
+        }
         if(w.finished()) {
             var altar=Vec3.atCenterOf(WidowReef.basin(w.origin())).add(0,1.4,0);
             for(int i=0;i<65;i++) {
@@ -156,10 +181,12 @@ final class WidowRenderer {
             jewel(ankle,weak?.39:.215,gem);
             if(abs(foot.y-c.y)<.2 && w.wall()<.1) {
                 var o=foot.add(0,.055,0);
-                ring(o,.51,.085,ICE,228);
+                ring(o,.54,.14,ICE,250);
+                ring(o,.68,.38,MINT,78);
                 for(int k=0;k<3;k++){
                     double a=(clock*.032+i*.12+k/3.)%1;
-                    ring(o,.58+a*1.26,.072,gem,(int)(230*(1-a)));
+                    ring(o,.72+a*1.23,.14,gem,(int)(255*(1-a*.78)));
+                    ring(o.add(0,.035,0),.7+a*1.23,.069,ICE,(int)(240*(1-a)));
                 }
             }
         }
@@ -183,6 +210,24 @@ final class WidowRenderer {
         jewel(heart,.84+.1*sin(clock*.25),w.exposed()?0x8cfff8:0x317791);
         ring(heart,1+.12*sin(clock*.19),.08,MINT,w.exposed()?230:60);
         var face=w.face(heart);
+        // A scalloped veil fans out from the hood, in long independently drifting folds.
+        for(int j=0;j<14;j++) {
+            int side=(j%2==0?1:-1);
+            double a=1+j/2*.31;
+            Vec3 prev=null,tip=null;
+            for(int i=0;i<=18;i++) {
+                double u=i/18., wave=sin(clock*.082+j*.77-5*u);
+                double x=side*(1.9*sin(a)+u*(3.25+1.6*wave));
+                double y=.28+u*(wave*1.1-.63*(j%5))+sin(PI*u)*.85;
+                var p=face.add(f.offset(x,y,1.9*cos(a)-u*(9+3*cos(j))));
+                var q=p.add(f.offset(side*.35*(1-u),-(1-u)*(.87+u),.05));
+                if(i>0) {
+                    quad(prev,tip,q,p,j%4==0?0xcbbaff:0x9161db,(int)(143-90*u));
+                    quad(prev,prev.lerp(tip,.06),p.lerp(q,.06),p,0xefd4ff,193);
+                }
+                prev=p;tip=q;
+            }
+        }
         var top=face.add(f.up().scale(1.95));
         for(int i=0;i<24;i++) {
             double a=2*PI*i/24,b=a+PI/12;
@@ -200,7 +245,7 @@ final class WidowRenderer {
         }
         for(int i=-4;i<=4;i++) {
             double a=i*.19;
-            jewel(face.add(f.offset(sin(a)*1.37,-.34+.5*a*a,cos(a)*1.37)),.086,ICE);
+            jewel(face.add(f.offset(sin(a)*1.37,-.5+.81*a*a,cos(a)*1.37)),.086,ICE);
         }
     }
 
@@ -210,7 +255,7 @@ final class WidowRenderer {
         ring(p,r*left/30,.17,color,222);
         for(int j=0;j<10;j++) {
             var b=p.add(polar(j*PI/5,r));
-            rod(b,b.add(0,1.2,0),.058,0,color,194);
+            rod(b,b.add(0,2.1,0),.102,.015,color,219);
         }
     }
 
