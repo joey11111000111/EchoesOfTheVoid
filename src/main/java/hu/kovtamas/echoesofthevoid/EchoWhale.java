@@ -181,7 +181,7 @@ public final class EchoWhale extends Entity {
             journeyTick=0;
             rider.setAttached(NEXT_CALL,now+REST);
             entityData.set(CALL,CHARGE);
-            end.playSound(null,blockPosition(),GardenContent.WHALE_REPLY,SoundSource.NEUTRAL,1f,1f);
+            end.playSound(null,this,GardenContent.WHALE_REPLY,SoundSource.NEUTRAL,1f,1f);
             end.sendParticles(ParticleTypes.END_ROD,getX(),getY()+6,getZ(),24,2.5,.4,2.5,.034);
         } else if(request<CHARGE) entityData.set(CALL,request);
     }

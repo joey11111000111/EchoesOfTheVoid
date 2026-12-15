@@ -2,6 +2,8 @@
 
 ## Legfrissebb állapot · 2026. december 15.
 
+**A szellembálna új hangja.** Tamásnak túl fizikai volt a csobbanás, a hívást hosszabban, éterikusabban képzelte el. A 7,6 másodperces válaszban a mély, hajlított hangot lassan szétúszó, énekszerű felhangok kísérik. A hang a bálnát követi, hogy a lovas a lecsengést is hallja. A teljes felvételt meghallgattuk, dekódolt csúcsa −2,7 dB, az offline `jar` fordítás sikerült. Játékindítás nélkül a hangerő és a térbeli követés ellenőrzése a következő lovaglásra maradt.
+
 **Önálló Apálymag és bálnaválasz.** Tamás építkezéshez, külön torony és látható adagoló nélkül szeretné használni a jutalmat. Az azonos tárgyazonosítójú blokk tetején járható kör jön létre. Kilenc rekesze van, választható a kikapcsolás és három hatósugár. A 8/16/32 blokkhoz 120/60/30 másodperc tartozik szilánkonként. Csak a viselt lencse mutatja a vékony peremet, így középen szabad a látótér. A korábbi szélszívekből kivehető a régi jutalom. A bálna sikeres emelését külön szintetizált vízhang és mély válasz jelzi. A legutóbbi két zenét Tamás később újra szeretné gondolni, most változatlanok.
 
 **Ellenőrzés és következő próba.** Az offline `-PclientTests jar compileGametestJava` sikerült, a módosított JSON-fájlok olvashatók, a bálnahang 3,35 másodperces, csúcsa −3,4 dB. Tamás kérésére játékindítás nem történt. A menüt, fogyasztást, mentés utáni állapotot, lencsés peremet és a lovaglás közbeni hangerőt még játékban kell ellenőrizni. A [kezelés](../README.md) leírja a guggolás és a kifogyás hatását.
