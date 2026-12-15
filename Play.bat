@@ -37,7 +37,7 @@ pause
 exit /b 1
 
 :widow
-if not exist "run-widow\template\level.dat" (
+if not exist "run-widow\template-bow\level.dat" (
     call gradlew.bat -PclientTests -Pwidow prepareWidow
     if errorlevel 1 exit /b 1
 )

@@ -15,15 +15,17 @@ def replayable = dragon || widow
 def trial = widow ? 'Widow' : dragon ? 'Dragon' : yard ? 'Yard' : range ? 'Range' : shore ? 'Shore' : peaks ? 'Peaks' : eternal ? 'Eternal' : spires ? 'Spires' : currents ? 'Currents' : 'Gardens'
 def worldName = [Widow:'Deep Widow', Dragon:'First Victory', Yard:'Inverted Peaks IV', Range:'Inverted Peaks III', Shore:'Inverted Peaks II', Peaks:'Inverted Peaks', Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
 def previewDir = 'run-' + trial.toLowerCase(Locale.ROOT)
+// A new loadout needs a fresh template even on machines with the first trial installed.
+def templateDir = previewDir + (widow ? '/template-bow' : '/template')
 def previewName = worldName.replace(' ', '')
 if (replayable && providers.gradleProperty('gardenPreview').isPresent()) {
     // Each run gets a new directory, even if the previous attempt ended before the fight.
     previewName += '-' + UUID.randomUUID().toString()
     def replay = tasks.register("copy${trial}Trial", Copy) {
-        from("${previewDir}/template")
+        from(templateDir)
         into("${previewDir}/saves/${previewName}")
         doFirst {
-            if (!file("${previewDir}/template/level.dat").isFile()) throw new GradleException("Run prepare${trial} first")
+            if (!file("${templateDir}/level.dat").isFile()) throw new GradleException("Run prepare${trial} first")
         }
     }
     tasks.named('runClient') { dependsOn replay }
@@ -110,7 +112,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
     // The persistent copy lives outside build/ and is never synchronized back.
     tasks.register('prepare' + trial, Copy) {
         dependsOn 'runClientGameTest'
-        def destination = replayable ? file("${previewDir}/template") : file("${previewDir}/saves/${previewName}")
+        def destination = replayable ? file(templateDir) : file("${previewDir}/saves/${previewName}")
         onlyIf { !destination.exists() }
         from(layout.buildDirectory.dir('run/clientGameTest/' + (replayable ? 'template' : 'saves/' + worldName)))
         exclude 'session.lock'

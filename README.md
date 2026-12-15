@@ -7,11 +7,11 @@ A 0.4.0-dev változatban megidézhető A mélység özvegye. Az Eternal Current 
 
 Indítsd el a [Play.bat](Play.bat) fájlt és nyomd meg a **W** billentyűt. A szerkezet már készen áll. A célkereszt alatt lévő türkiz közepű blokkra kattints jobb gombbal, amikor indulhat a harc. Ha eltávolodtál, a rajthelyre az `/execute in minecraft:the_end run tp @s -1720.5 82 7080.5 0 29` paranccsal térhetsz vissza.
 
-A próbában normál nehézségű túlélő mód, bekapcsolt esési sérülés, megtartott felszerelés és kikapcsolt természetes mobmegjelenés vár. A szigeten a sárkányt egyszer már legyőztük. Mind a négy gyémántpáncéldarabon Protection IV van. A pajzs a másik kézben, a két Sharpness V-ös gyémántfegyver, a 64 aranyrépa, a 16 endergyöngy és az első 64 repülési rakéta a gyorselérési sávban van. Az elytrát és a második 64 rakétát a leltár első sorában találod. A repülés választható. A lencsét bátran otthon hagyhatod.
+A próbában normál nehézségű túlélő mód, bekapcsolt esési sérülés, megtartott felszerelés és kikapcsolt természetes mobmegjelenés vár. A szigeten a sárkányt egyszer már legyőztük. Mind a négy gyémántpáncéldarabon Protection IV van. A pajzs a másik kézben, a két Sharpness V-ös gyémántfegyver, a 64 aranyrépa, a 16 endergyöngy és az első 64 repülési rakéta a gyorselérési sávban van. A Power V-ös íj a 6-os gyorshelyre került. Az elytrát, a második 64 rakétát és a két 64-es köteg nyilat a leltár első sorában találod. A repülés választható. A lencsét bátran otthon hagyhatod.
 
 **A víz csak a küzdőtér alatt véd.** A harc alatt látod a határát. Ha beleesel, kis idő múlva visszajutsz a medencéhez. A védelem a győzelem után még tíz másodpercig tart. A külső void veszélyes marad. Kilépés előtt állj szilárd talajra. A harc megszakításakor a felajánlások megmaradnak, az ellenfél a következő idézéskor újra teljes életerővel indul.
 
-Halál után ugyanabban a világban ismét megérintheted a medencét. A készleteid fogynak és a tárgyaid kopnak. A **W** minden új indításkor friss másolatot készít a `run-widow/template` sablonból, így azonos felszereléssel is újrakezdheted. A korábbi menetek megmaradnak a `run-widow/saves` könyvtárban.
+Halál után ugyanabban a világban ismét megérintheted a medencét. A készleteid fogynak és a tárgyaid kopnak. A **W** minden új indításkor friss másolatot készít a `run-widow/template-bow` sablonból, így azonos felszereléssel is újrakezdheted. A korábbi menetek megmaradnak a `run-widow/saves` könyvtárban.
 
 <details>
 <summary>Megidézés másik világban és a jutalom használata</summary>

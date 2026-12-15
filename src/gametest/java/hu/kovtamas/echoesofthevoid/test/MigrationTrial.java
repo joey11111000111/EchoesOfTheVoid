@@ -14,7 +14,7 @@ final class MigrationTrial {
         for(String path : new String[]{"gardens/saves/WhisperingGardens","currents/saves/VoidCurrents",
                 "spires/saves/WindSpire","eternal/saves/EternalCurrent","peaks/saves/InvertedPeaks",
                 "shore/saves/InvertedPeaksII","range/saves/InvertedPeaksIII","yard/saves/InvertedPeaksIV",
-                "dragon/template","widow/template"}) {
+                "dragon/template","widow/template-bow"}) {
             var source=root.resolve("run-"+path);
             if(!Files.isRegularFile(source.resolve("level.dat")))continue;
             var dest=Path.of("saves","Migration-"+path.split("/")[0]).toAbsolutePath();

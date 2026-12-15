@@ -72,7 +72,11 @@ public final class WidowTrial {
                     stack.set(DataComponents.FIREWORKS,new Fireworks(1,List.of()));
                     p.getInventory().setItem(i,stack);
                 }
+                var bow=new ItemStack(Items.BOW);
+                bow.enchant(ench.getOrThrow(Enchantments.POWER),5);
+                p.getInventory().setItem(5,bow);
                 p.getInventory().setItem(9,new ItemStack(Items.ELYTRA));
+                for(int i:new int[]{11,12}) p.getInventory().setItem(i,new ItemStack(Items.ARROW,64));
                 p.getInventory().setSelectedSlot(0);
                 p.setHealth(20);
                 p.getFoodData().setFoodLevel(20);
@@ -236,6 +240,11 @@ public final class WidowTrial {
                 throw new AssertionError(slot);
         for(int i=0;i<2;i++) if(inv.getItem(i).getEnchantments().getLevel(ench.getOrThrow(Enchantments.SHARPNESS))!=5)
             throw new AssertionError("Sharpness");
+        var bow=inv.getItem(5);
+        if(!bow.is(Items.BOW) || bow.getEnchantments().getLevel(ench.getOrThrow(Enchantments.POWER))!=5)
+            throw new AssertionError("Power V bow");
+        for(int i:new int[]{11,12}) if(!inv.getItem(i).is(Items.ARROW) || inv.getItem(i).getCount()!=64)
+            throw new AssertionError("Arrow stack in slot "+i);
         if(inv.countItem(Items.FIREWORK_ROCKET)!=128 || inv.countItem(Items.ENDER_PEARL)!=16 ||
                 inv.countItem(Items.GOLDEN_CARROT)!=64 || !p.getOffhandItem().is(Items.SHIELD) ||
                 !inv.getItem(9).is(Items.ELYTRA) || !inv.getItem(1).is(Items.DIAMOND_SPEAR) || p.getRespawnConfig()==null)
