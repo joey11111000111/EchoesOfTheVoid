@@ -2,6 +2,10 @@
 
 ## Legfrissebb állapot · 2026. december 15.
 
+**R próba és a szellembálna távoli hívása.** A [Play.bat](../Play.bat) R pontja a W sablonból külön EbbReward másolatot nyit. Az első belépéskor a harcra kész medence átvehető jutalomra vált, a játékos 64 gravititszilánkot és a perem ellenőrzéséhez lencsét kap. Így a normál átvétel harc nélkül próbálható. A W és a sablon változatlan. Tamás a bálna hátterét gépiesnek, a hívást földinek érezte. A kilenc másodperces változatban a szabályos lebegést egymástól független, énekszerű hangfoszlányok váltották fel. A visszhang megelőzi a mély szólamot.
+
+**Ellenőrzés.** Az R beállításaival az offline `jar` sikerült, a `copyWidowTrial` feladatot csak `--dry-run` módban ellenőriztük. A teljes hangot meghallgattuk, az OGG csúcsa −2,6 dB. Játékindítás nem történt. A következő próbán az R első belépését, az átvételt és a bálna hangját kell ellenőrizni.
+
 **A szellembálna új hangja.** Tamásnak túl fizikai volt a csobbanás, a hívást hosszabban, éterikusabban képzelte el. A 7,6 másodperces válaszban a mély, hajlított hangot lassan szétúszó, énekszerű felhangok kísérik. A hang a bálnát követi, hogy a lovas a lecsengést is hallja. A teljes felvételt meghallgattuk, dekódolt csúcsa −2,7 dB, az offline `jar` fordítás sikerült. Játékindítás nélkül a hangerő és a térbeli követés ellenőrzése a következő lovaglásra maradt.
 
 **Önálló Apálymag és bálnaválasz.** Tamás építkezéshez, külön torony és látható adagoló nélkül szeretné használni a jutalmat. Az azonos tárgyazonosítójú blokk tetején járható kör jön létre. Kilenc rekesze van, választható a kikapcsolás és három hatósugár. A 8/16/32 blokkhoz 120/60/30 másodperc tartozik szilánkonként. Csak a viselt lencse mutatja a vékony peremet, így középen szabad a látótér. A korábbi szélszívekből kivehető a régi jutalom. A bálna sikeres emelését külön szintetizált vízhang és mély válasz jelzi. A legutóbbi két zenét Tamás később újra szeretné gondolni, most változatlanok.
