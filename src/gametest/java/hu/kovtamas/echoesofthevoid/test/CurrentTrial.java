@@ -22,12 +22,14 @@ final class CurrentTrial {
         }).create()) {
             save = world.getWorldSave();
             var server = world.getServer();
+            hu.kovtamas.echoesofthevoid.Victory.unlock(context,server);
             server.runCommand("difficulty peaceful");
             server.runCommand("gamerule minecraft:keep_inventory true");
             server.runCommand("gamerule minecraft:fall_damage false");
             server.runCommand("gamemode spectator @a");
             server.runCommand(END + "tp @a 2065.5 132 -897.5 180 0");
             context.waitFor(c -> c.level != null && c.level.dimension() == Level.END && c.player != null, 1200);
+            context.waitFor(c -> c.player.getX()>2000 && c.level.hasChunkAt(c.player.blockPosition()),600);
             world.getClientLevel().waitForChunksDownload();
             server.runCommand(END + "fill 2061 124 -901 2069 124 -893 echoes_of_the_void:nacre");
             server.runCommand(END + "fill 2065 124 -901 2065 124 -893 echoes_of_the_void:tide_pearl");

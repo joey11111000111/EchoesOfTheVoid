@@ -84,6 +84,9 @@ public final class CrystalTrial {
                 level.getBlockState(bud).useWithoutItem(level,p,
                         new BlockHitResult(Vec3.atCenterOf(bud),Direction.SOUTH,bud,false));
                 if (!level.getBlockState(bud).getValue(BlockStateProperties.LIT)) throw new AssertionError("No chime");
+            });
+            Victory.unlock(context,server);
+            server.runOnServer(s->{
                 checkThermal(s.getLevel(Level.END));
             });
             context.waitTicks(160);

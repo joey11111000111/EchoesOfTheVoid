@@ -15,7 +15,7 @@ public final class FlightWind {
     static List<WindField.Thermal> columns(Level level,Vec3 pos) {
         int i=WindField.cellX(pos.x),j=WindField.cellZ(pos.z);
         var result=new ArrayList<WindField.Thermal>();
-        for(int x=i-1;x<=i+1;x++)for(int z=j-1;z<=j+1;z++) {
+        if (DragonWind.unlocked(level)) for(int x=i-1;x<=i+1;x++)for(int z=j-1;z<=j+1;z++) {
             var t=WindField.thermal(x,z,level.getGameTime());
             if(t!=null)result.add(t);
         }
@@ -27,6 +27,13 @@ public final class FlightWind {
     static Nearby nearby(Level level,Vec3 pos) {
         long ticks=level.getGameTime();
         int i = WindField.cellX(pos.x), j = WindField.cellZ(pos.z);
+        // Keep the terrain/route calculation deterministic. Only sample active winds here.
+        if (!DragonWind.unlocked(level)) {
+            CACHE.remove();
+            var gifts = new ArrayList<WindField.Thermal>();
+            WindTides.apply(level,ticks,gifts);
+            return new Nearby(i,j,ticks,gifts,List.of());
+        }
         var cached = CACHE.get();
         if (cached != null && cached.ticks == ticks && cached.i == i && cached.j == j) return cached;
         var thermals = new ArrayList<WindField.Thermal>();

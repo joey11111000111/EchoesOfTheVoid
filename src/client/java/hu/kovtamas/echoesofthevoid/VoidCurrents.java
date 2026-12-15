@@ -8,21 +8,22 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class VoidCurrents {
-    private static DragonWind wind = DragonWind.LOCKED;
 
-    public static long age(long ticks) { return ticks - wind.start(); }
+
+    public static long age(long ticks) { return ticks - DragonWind.client.start(); }
 
     public static void register() {
         ClientPlayNetworking.registerGlobalReceiver(WindTides.Snapshot.TYPE,
                 (packet,context)->WindTides.receive(packet.entries()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->WindTides.receive(java.util.List.of()));
         ClientPlayNetworking.registerGlobalReceiver(DragonWind.TYPE, (packet, context) -> {
-            wind.portal().ifPresent(pos -> WindSpire.removePortal(context.player().level(), pos));
-            wind = packet;
+            DragonWind.client.portal().ifPresent(pos -> WindSpire.removePortal(context.player().level(), pos));
+            DragonWind.client = packet.start()==Long.MAX_VALUE ? DragonWind.LOCKED : packet;
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> wind = DragonWind.LOCKED);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> DragonWind.client = DragonWind.LOCKED);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Returning from another dimension creates a new client level, even on the same connection.
+            var wind = DragonWind.client;
             if (client.level != null && wind.portal().isPresent()) {
                 WindSpire.activatePortal(client.level, wind.portal().get(), wind.start());
             }

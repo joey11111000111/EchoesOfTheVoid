@@ -24,6 +24,12 @@ record DragonWind(long start, Optional<BlockPos> portal) implements CustomPacket
 
     @Override public Type<DragonWind> type() { return TYPE; }
 
+    static DragonWind client = LOCKED;
+
+    static boolean unlocked(Level level) {
+        return level instanceof ServerLevel end ? age(end) >= 0 : client != LOCKED;
+    }
+
     static long age(ServerLevel end) {
         return end.getGameTime() - states.getOrDefault(end, LOCKED).start;
     }

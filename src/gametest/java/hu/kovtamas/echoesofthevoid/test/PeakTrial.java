@@ -30,6 +30,7 @@ final class PeakTrial {
         }).create()) {
             save=world.getWorldSave();
             var server=world.getServer();
+            hu.kovtamas.echoesofthevoid.Victory.unlock(context,server);
             server.runCommand("difficulty peaceful");
             server.runCommand("gamerule minecraft:keep_inventory true");
             server.runCommand("gamerule minecraft:fall_damage false");

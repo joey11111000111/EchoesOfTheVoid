@@ -120,7 +120,7 @@ final class WindTides extends SavedData {
             if(end.dimension()!=Level.END || now%10!=0)return;
             var state=of(end);
             if(state.entries.removeIf(e->now>=e.end))state.setDirty();
-            for(var p:end.players())state.observe(end,p,now);
+            if(DragonWind.unlocked(end)) for(var p:end.players())state.observe(end,p,now);
             for(var p:end.players()){
                 var snap=new Snapshot(state.entries.stream().filter(e->(e.gift || e.floor==0)
                         && hypot(e.x-p.getX(),e.z-p.getZ())<700).toList());

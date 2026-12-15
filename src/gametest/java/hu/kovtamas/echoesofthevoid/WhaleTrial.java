@@ -118,6 +118,9 @@ public final class WhaleTrial {
                 var winds=WindTides.active(m.level).stream().filter(WindTides.Tide::gift).toList();
                 if(winds.size()!=1)throw new AssertionError("Expected one personal current, got "+winds);
                 var t=gift[0]=winds.getFirst();
+                var field=FlightWind.nearby(m.level,m.player.position());
+                if (field.thermals().size()!=1 || !field.streams().isEmpty() ||
+                        field.thermals().getFirst().x()!=t.x()) throw new AssertionError("Only whale lift before victory");
                 double d=Math.hypot(m.player.getX()-t.x(),m.player.getZ()-t.z());
                 System.out.println("Gift "+t+" distance "+d);
                 if(d<40 || d>68 || t.wind(m.level.getGameTime()).life().end()>=1)
