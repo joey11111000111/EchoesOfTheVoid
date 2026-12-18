@@ -1,6 +1,9 @@
 package hu.kovtamas.echoesofthevoid.test;
 
+import java.nio.file.Path;
 import java.util.Arrays;
+import hu.kovtamas.echoesofthevoid.SpireGallery;
+import net.fabricmc.fabric.impl.client.gametest.world.TestWorldSaveImpl;
 import hu.kovtamas.echoesofthevoid.MobilityTrial;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -243,6 +246,19 @@ final class SpireTrial {
     }
 
     static void run(ClientGameTestContext context) {
+        // Optional upgrade of the original 6 preview. Only the copy under build/ is opened.
+        String source = System.getProperty("echoes.galleryFrom");
+        if (source != null) {
+            var dest = Path.of("saves", "Wind Spire").toAbsolutePath();
+            DragonTrial.snapshot(Path.of(source), dest);
+            var copy = new TestWorldSaveImpl(context, dest);
+            try (var world = copy.open()) {
+                context.waitFor(c -> c.player != null && c.player.onGround() && c.level.dimension() == Level.OVERWORLD, 500);
+                gallery(context, world.getServer());
+            }
+            checkSave(context, copy);
+            return;
+        }
         TestWorldSave save;
         try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
             s.setName("Wind Spire");
@@ -363,12 +379,30 @@ final class SpireTrial {
             context.waitFor(c -> c.player.onGround() && !c.player.isSpectator() && c.player.getY() == 116);
             context.waitTicks(12);
             context.takeScreenshot("spire_arrival");
+            gallery(context, server);
             context.runOnClient(c -> c.options.hideGui = false);
         }
+        checkSave(context, save);
+    }
+
+    private static void gallery(ClientGameTestContext c, TestServerContext server) {
+        server.runOnServer(s -> SpireGallery.build(s.overworld()));
+        c.runOnClient(mc -> mc.options.hideGui = true);
+        server.runCommand("tp @a 8.5 116 64.5 0 -18");
+        c.waitFor(mc -> mc.player.getZ() > 64 && mc.level.hasChunkAt(new BlockPos(25, 134, 86)), 300);
+        c.waitTicks(45);
+        c.takeScreenshot("spire_gallery");
+        server.runCommand("tp @a 8.5 116 15.5 180 20");
+        c.waitFor(mc -> mc.player.getZ() < 16 && mc.player.onGround(), 100);
+        c.runOnClient(mc -> mc.options.hideGui = false);
+    }
+
+    private static void checkSave(ClientGameTestContext context, TestWorldSave save) {
         try (var restored = save.open()) {
             context.waitFor(c -> c.level.getBlockState(new BlockPos(8, 115, 8))
                     .getValueOrElse(BlockStateProperties.POWER, 0) == 15, 300);
             restored.getServer().runOnServer(s -> {
+                SpireGallery.check(s.overworld());
                 var player = s.getPlayerList().getPlayers().getFirst();
                 if (player.getRespawnConfig() == null || !player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)
                         || player.distanceToSqr(8.5, 116, 15.5) > 2) throw new AssertionError("Spire reload");

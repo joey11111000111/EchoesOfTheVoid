@@ -120,7 +120,9 @@ A kapu mellett ugorj fel, a csúcsponton nyisd ki az elytrát, és körözz a 20
 
 ## Wind Spire · saját feláramlás
 
-A [Play.bat](Play.bat) 6-os menüpontja a WindSpireUpdraft próbavilágot nyitja meg. A korábbi WindSpirePyramid mentés külön megmarad. A középső térből négy szinten érhetsz el erkélyeket. A kapcsoló a torony szívénél van. Induláskor a II. fokozatot viseled, az I., III. és a sima csizma a felszerelésedben van.
+A [Play.bat](Play.bat) 6-os menüpontja a WindSpireGallery próbavilágot nyitja meg. A WindSpireUpdraft és a WindSpirePyramid mentés külön megmarad. A középső térből négy szinten érhetsz el erkélyeket. A kapcsoló a torony szívénél van. Induláskor a II. fokozatot viseled, az I., III. és a sima csizma a felszerelésedben van.
+
+**[A három obeliszk](docs/wind-spire-gallery.png).** A kezdőhelyen fordulj meg, és kövesd a déli hidat. Balról jobbra A a tömör, B a bordázott, C a hasított obeliszk. A C nyílása szemből látszik legjobban. A koronák látszanak, a tornyok nem emelnek. Közös nézőpont: `/tp @s 8.5 116 64.5 0 -18`.
 
 **Drift Boots és Updraft.** A széljáró csizma nyitott szárny nélkül javítja a levegőbeli irányítást. A rásegítés a termikekben kétszeres, a csizma ott az esést is megfogja. A Wind Spire és a természetes termik csizma nélkül nem véd. Egyik sem ad ugrásbónuszt.
 
