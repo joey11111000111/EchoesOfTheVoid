@@ -24,7 +24,7 @@ A győzelem után jobb kattintással veheted ki az Éghorgonyt. Ha nincs szabad 
 
 Tedd le az Éghorgonyt, majd jobb kattintással nyisd meg a menüt. Tölts be gravititszilánkokat, válassz 8–64 blokkos oldalhosszt nyolcas lépésekben, majd hagyd jóvá. Az első feloldás annyi szilánkot kér, mint az oldalhossz. Később csak az eddigi legnagyobb méret fölötti különbséget fizeted. A kisebb méretek és a kikapcsolás ingyenesek. A horgony működés közben nem fogyaszt. Kibányászáskor a feloldások elvesznek, a fel nem használt szilánkok kiesnek. Régi üzemanyagos horgonyt újra be kell állítani.
 
-A kockában felszerelés nélkül is lebegsz. Space emel, Shift süllyeszt, elengedve megállsz. A nyitott elytrát a mező nem fékezi. A Visszhanglencse megmutatja a határokat. **Bármilyen redstone-jel kikapcsolja a lebegést**, a jel megszűnésekor visszatér a kiválasztott méret.
+A kockában felszerelés nélkül is lebegsz. Space emel, Shift süllyeszt, elengedve megállsz. A nyitott elytrát a mező nem fékezi. A Visszhanglencsén át halvány hullámok jelzik a határokat. Ha öt blokknál közelebb érsz valamelyikhez, a lábadhoz legközelebbi pontján körök futnak szét. **Bármilyen redstone-jel kikapcsolja a lebegést**, a jel megszűnésekor visszatér a kiválasztott méret.
 
 </details>
 

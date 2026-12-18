@@ -39,35 +39,85 @@ final class WidowRenderer {
         float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var g=new WidowRenderer(c,mc.level.getGameTime()+partial);
         for(var w:bosses) g.widow(w,w.getPosition(partial).add(0,1.05,0));
-        if(lens) fields.values().forEach(box->{
-            if(box.distanceToSqr(g.eye)>128*128) return;
-            Vec3[] axes={X,Y,new Vec3(0,0,1)};
-            var origin=new Vec3(box.minX,box.minY,box.minZ);
-            double size=box.getXsize();
-            // Trace all twelve edges and add faint guide lines on the six faces.
-            for(int i=0;i<3;i++){
-                var along=axes[i].scale(size);
-                var u=axes[(i+1)%3];
-                var v=axes[(i+2)%3];
-                for(double side:new double[]{0,size}){
-                    for(int offset=0;offset<=size;offset+=8){
-                        boolean edge=offset==0 || offset==size;
-                        var p=origin.add(u.scale(side)).add(v.scale(offset));
-                        g.guide(p,along,v,edge);
-                        p=origin.add(v.scale(side)).add(u.scale(offset));
-                        g.guide(p,along,u,edge);
-                    }
-                }
-            }
-        });
+        if(lens) {
+            var feet=mc.player.getPosition(partial);
+            fields.values().forEach(box->{
+                if(box.distanceToSqr(g.eye)>128*128) return;
+                var origin=new Vec3(box.minX,box.minY,box.minZ);
+                var z=new Vec3(0,0,1);
+                double size=box.getXsize();
+                g.anchorFaces(origin,X,Y,z,size,feet,0);
+                g.anchorFaces(origin,z,Y,X,size,feet,2);
+                g.anchorFaces(origin,X,z,Y,size,feet,4);
+            });
+        }
         c.bufferSource().endBatch(RenderTypes.debugQuads());
     }
-    private void guide(Vec3 start,Vec3 along,Vec3 transverse,boolean edge){
-        var half=transverse.scale(edge?.024:.009);
-        var a=start.subtract(half);
-        var b=start.add(half);
-        quad(a,b,b.add(along),a.add(along),MINT,edge?108:38);
-        quad(a,a.add(along),b.add(along),b,MINT,edge?108:38);
+
+    private void anchorFaces(Vec3 origin,Vec3 u,Vec3 v,Vec3 normal,double size,Vec3 feet,int seed) {
+        for(int side=0;side<2;side++) {
+            // Stay just inside the field so a flush wall doesn't flicker.
+            var base=origin.add(normal.scale(side==0?.015:size-.015));
+            var relative=feet.subtract(base);
+            double distance=abs(relative.dot(normal));
+            double time=clock*.025+seed+side;
+            int bands=(int)ceil(size/5);
+            double spacing=size/bands;
+            for(int i=0;i<bands;i++) {
+                double phase=time+i*2.4;
+                Vec3 last=null;
+                int opacity=0;
+                for(int j=0;j<=size*2;j++) {
+                    double x=j*.5;
+                    double wave=sin(x*.48+phase)+.42*sin(x*.93-time*1.3+i);
+                    double y=spacing*(i+.5+.22*wave);
+                    var point=base.add(u.scale(x)).add(v.scale(y));
+                    double foam=.5+.5*cos(x*.61-phase);
+                    int light=(int)((14+80*foam*foam)*min(1,min(x,size-x)));
+                    if(last!=null) {
+                        var crest=v.scale(.105);
+                        var wash=v.scale(-.38);
+                        ribbon(last,point,point.add(crest),last.add(crest),MINT,opacity,light);
+                        ribbon(last,point,point.add(wash),last.add(wash),0x419eb9,opacity/2,light/2);
+                    }
+                    last=point;
+                    opacity=light;
+                }
+            }
+            // A pair of fading wavefronts marks the nearest point to the player's feet.
+            if(distance>=5) continue;
+            double x=relative.dot(u), y=relative.dot(v);
+            if(x< -2 || y< -2 || x>size+2 || y>size+2) continue;
+            for(int k=0;k<2;k++) {
+                double age=(clock/84+k*.5)%1;
+                double radius=.35+age*2.5;
+                int light=(int)(125*(1-distance/5)*sin(PI*age));
+                Vec3 last=null;
+                Vec3 lastOuter=null;
+                int previousLight=0;
+                for(int j=0;j<=48;j++) {
+                    double angle=j*PI/24;
+                    double a=x+cos(angle)*radius, b=y+sin(angle)*radius;
+                    if(a<.14 || b<.14 || a>size-.14 || b>size-.14) {
+                        last=null;
+                        continue;
+                    }
+                    var radial=u.scale(cos(angle)).add(v.scale(sin(angle)));
+                    var point=base.add(u.scale(a)).add(v.scale(b));
+                    var outer=point.add(radial.scale(.12));
+                    int glow=(int)(light*(.72+.28*cos(3*angle-time)));
+                    if(last!=null) ribbon(last,point,outer,lastOuter,k==0?ICE:MINT,previousLight,glow);
+                    previousLight=glow;
+                    lastOuter=outer;
+                    last=point;
+                }
+            }
+        }
+    }
+
+    private void ribbon(Vec3 a,Vec3 b,Vec3 c,Vec3 d,int tint,int left,int right) {
+        vertex(a,tint,left); vertex(b,tint,right); vertex(c,tint,0); vertex(d,tint,0);
+        vertex(d,tint,0); vertex(c,tint,0); vertex(b,tint,right); vertex(a,tint,left);
     }
     private WidowRenderer(LevelRenderContext c,double time) {
         out=c.bufferSource().getBuffer(RenderTypes.debugQuads());

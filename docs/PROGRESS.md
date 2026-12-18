@@ -2,6 +2,12 @@
 
 ## Legfrissebb állapot · 2026. december 18.
 
+**Sky Anchor · Éghorgony.** Tamásnak az Ebb névről az „eb” jutott eszébe. A vízióban már szereplő Sky Anchor illik a helyhez kötött építkezéshez. A mentések miatt az azonosító továbbra is ebb_core. „A lebegési működés tetszik, jó lett.” A mozgás és a Wind Spire változatlan.
+
+**Lencsés határ.** „Ez most túl technikai, mintha bekapcsolnám a chunk borders nézetet.” A rács helyén mind a hat oldalon áttetsző hullámok futnak. A láb helyétől öt blokkon belül az Özvegy lépteit idéző fodrok erősödnek fel a határon, hogy építés közben észrevehető legyen a kilépés. Lencse nélkül továbbra is szabad a kilátás.
+
+**Utolsó ellenőrzés és következő lépés.** Egy elkülönített offline -PclientTests -Pspires runClientGameTest sikeres, újranyitással, a vásárlás, lebegés, süllyedés, redstone és bontás ellenőrzésével. A 32 blokkos tér két képén világos ég előtt gyenge volt a kontraszt és hézagos a kör. A javítás után a build és a compileGametestJava sikerült. A végleges árnyalatokat, a kis és nagy méretet, az Endet és a VR-t még látni kell. Az R próbában kérj visszajelzést Tamástól, hogy időben észreveszi-e a határt és mennyire zavarja építés közben.
+
 **[Obeliszkek a 6-os világban](wind-spire-gallery.png).** Tamás kérésére a működő piramis mellett mindhárom terv körbejárható. A Play.bat 6 most a WindSpireGallery mentést nyitja, amelyet az eredeti WindSpireUpdraft másolatából készítettünk. A kezdőhely mögül délre vezet a híd. A tornyok 17 blokkra vannak egymástól, a piramis szélterén kívül, működő emelés nélkül. A gyártás csak a gametest része, hogy a normál világok változatlanok maradjanak.
 
 **Ellenőrzés és következő lépés.** Egy kliensindítás, offline -PclientTests -Pspires -PgalleryFrom prepareSpires. Újranyitás után mind a 3194 blokk a terv szerinti állapotban maradt, az út szabad, a három koronás szív inaktív, a próba központi tornya teljes erővel működik. A közös nézőpontot és a visszaállított kezdőhelyet ellenőriztük. A C hasítéka a középső nézőpontból takarásban van, a saját betűjétől érdemes megnézni. Tamás visszajelzése alapján később lehet dönteni a sziluettről. A piramis működése most változatlan.

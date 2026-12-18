@@ -69,6 +69,15 @@ public final class MobilityTrial {
         c.takeScreenshot("ebb_menu");
         server.runOnServer(s->s.getPlayerList().getPlayers().getFirst().closeContainer());
         c.waitFor(mc->mc.screen==null,60);
+        server.runCommand("item replace entity @a armor.head with echoes_of_the_void:echo_lens");
+        c.waitTicks(8);
+        c.takeScreenshot("anchor_inside");
+        server.runCommand("tp @a 12.5 120 -3.5 180 24");
+        c.waitTicks(10);
+        c.takeScreenshot("anchor_near");
+        server.runCommand("tp @a 9.5 116 10.5 180 0");
+        server.runCommand("item replace entity @a armor.head with air");
+        c.waitTicks(8);
         input.holdKeyFor(o->o.keyJump,20);
         c.waitTicks(4);
         double height=c.computeOnClient(mc->mc.player.getY());
