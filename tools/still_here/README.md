@@ -1,6 +1,6 @@
 # Még itt vagyok
 
-Az Inverted Peaks önálló [első meghallgatási változata](../../music/meg-itt-vagyok.mp3). A dallamokat és az ütemek hosszát a `score.py`, az előadásmódot és a térhangzást a `render.py` tartalmazza. A játék erőforrásait egyik fájl sem módosítja.
+Az Inverted Peaks önálló [második meghallgatási változata](../../music/meg-itt-vagyok-ii.mp3). Az [első felvétel](../../music/meg-itt-vagyok.mp3) forrása a `c343c75` commitban maradt meg. A dallamokat és a hangok másodpercben megadott időzítését a `score.py`, az előadásmódot és a térhangzást a `render.py` tartalmazza. A játék erőforrásait egyik fájl sem módosítja.
 
 A cselló, a nagybőgő és a hárfa mintái a [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/), a francia csembaló hangjai a [Versilian Community Sample Library](https://github.com/sgossner/VCSL) CC0 gyűjteményéből származnak. Az első futtatás a szükséges hangokat a két gyűjtemény rögzített verziójából a `build/spark` alá tölti le. A következő futtatás ugyanazzal a kottával már offline is működik.
 
@@ -11,6 +11,6 @@ A projekt gyökeréből, külön Python 3.12 környezetben, FFmpeggel. Az export
 ```powershell
 python -m pip install numpy==2.3.5 scipy==1.18.1 soundfile==0.14.0
 python -B tools/still_here/render.py
-ffmpeg -i build/still_here.wav -metadata title="Még itt vagyok" -metadata album="Echoes of the Void • Inverted Peaks" -codec:a libmp3lame -b:a 320k build/meg-itt-vagyok.mp3
-ffmpeg -i build/still_here.wav -metadata title="Még itt vagyok" -metadata album="Echoes of the Void • Inverted Peaks" -codec:a flac -compression_level 8 build/meg-itt-vagyok.flac
+ffmpeg -i build/still_here_ii.wav -metadata title="Még itt vagyok II" -metadata album="Echoes of the Void • Inverted Peaks" -codec:a libmp3lame -b:a 320k build/meg-itt-vagyok-ii.mp3
+ffmpeg -i build/still_here_ii.wav -metadata title="Még itt vagyok II" -metadata album="Echoes of the Void • Inverted Peaks" -codec:a flac -compression_level 8 build/meg-itt-vagyok-ii.flac
 ```

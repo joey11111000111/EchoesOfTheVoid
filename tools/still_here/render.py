@@ -7,12 +7,12 @@ from urllib.request import urlopen
 import numpy as np
 from scipy import signal
 import soundfile as sf
-from score import CELLO, SPARK, HARP, HORIZON, SECONDS
+from score import CELLO, SPARK, HARP, HORIZON
 
 RATE = 44100
 LENGTH = 122
 CACHE = Path("build/spark")
-OUT = Path("build/still_here.wav")
+OUT = Path("build/still_here_ii.wav")
 RNG = np.random.default_rng(180612)
 TAU = np.pi * 2
 
@@ -85,25 +85,16 @@ def play(voice, key, time, offset=0, bend=0, strong=False):
     return np.interp(pos, np.arange(len(x)), x, right=0)
 
 
-def bars(part):
-    lines = [line for line in part.splitlines() if line.strip()]
-    assert len(lines) == len(SECONDS) - 1
-    for i, line in enumerate(lines):
-        yield SECONDS[i], SECONDS[i + 1] - SECONDS[i], line.split()
-
-
 def events(part):
-    notes = []
-    for start, duration, bar in bars(part):
-        for note in bar:
-            if note == ".":
-                continue
-            beat, pitch, *velocity = note.split("/")
-            t = start + float(beat) * duration / 4
-            notes.append((t, pitch, int(velocity[0]) / 100 if velocity else 0))
-    for (t, pitch, v), (end, *_) in zip(notes, notes[1:] + [(SECONDS[-1],)]):
-        if v:
-            yield t, midi(pitch), v, end - t
+    tokens = [token.split("/") for token in part.split()]
+    for token, following in zip(tokens, tokens[1:] + [[LENGTH]]):
+        start, pitch, *params = token
+        if pitch == "-":
+            continue
+        level, *expression = map(float, params)
+        length = float(following[0]) - float(start)
+        assert length > 0, token
+        yield float(start), midi(pitch), level / 100, length, *expression
 
 
 def track():
@@ -116,12 +107,12 @@ def put(bus, when, x, pan=0):
     bus[first:first + len(x)] += x[:, None] * np.sqrt([1 - pan, 1 + pan])
 
 
-def bow(bus, start, key, level, length, bass=False):
+def bow(bus, start, key, level, length, pressure=0, approach=0, *, bass=False):
     # Cross the bow slightly ahead of each pitch change. Use different stretches
     # of the live vibrato and let some of the stronger bow through at the crest.
-    lead, release = (.63, .93) if bass else (.135, min(.42, length * .31))
+    lead, release = (.63, .93) if bass else (.11, min(.24, length * .33))
     t = clock(length + lead + release)
-    attack = 1.45 if bass else min(.48, length * .34)
+    attack = 1.45 if bass else min(.32, length * .40)
     envelope = smooth(t / attack) * smooth((t[-1] - t) / (release + lead * .52))
     envelope *= .74 + .26 * np.sin(np.pi * (t / t[-1]) ** 1.35)
     bend = -.0016 * (1 - np.exp(-t / .155)) + .00017 * np.sin(5.1 * t)
@@ -132,6 +123,14 @@ def bow(bus, start, key, level, length, bass=False):
         # A soft octave shadow gives the deepest notes weight on small speakers.
         x += .27 * np.sin(TAU * 55 * 2 ** ((key + 12 - 33) / 12) * t)
     else:
+        # Crescendo into a held vowel, or let the bow give out gradually.
+        progress = smooth((t / t[-1] - .07) / .86)
+        envelope *= 1 + .01 * pressure * (progress - (.75 if pressure > 0 else .12))
+        if approach:
+            # Portamento starts during the previous note and settles in the first
+            # quarter second. Integrate the pitch curve into the playback clock.
+            glide = approach * (1 - smooth(t / .34))
+            bend = np.cumsum(2 ** (glide / 1200) - 1) / RATE
         x = play("cello", key, t, RNG.uniform(.63, 2.26), bend)
         y = play("cello", key, t, RNG.uniform(.38, 2.4), bend * .62, strong=True)
         x = band(x, 65, 3600)
@@ -141,8 +140,8 @@ def bow(bus, start, key, level, length, bass=False):
         # Keep the quieter turns close to the microphone.
         x = band(x, 53, 1150 + 3000 * level ** 2)
         x /= rms(x)
-    if not bass and key < 42:
-        envelope *= .86
+        if key < 42:
+            envelope *= .86
     put(bus, start - lead, x * level * envelope, .025 if bass else -.105)
 
 
@@ -160,6 +159,8 @@ def pluck(bus, start, key, level, length, melody):
             y = -y
         x = x * (.69 - .20 * close) + y * (.59 + .25 * close) * damp
         x /= rms(x[:samples(.32)])
+        # Let the short unstressed syllables fall away.
+        x *= .84 + .16 * smooth((length - .23) / .62)
         x *= (.94 - .20 * close) * smooth((t[-1] - t) / 1.1)
         if key in (70, 74, 77):
             x *= .92
@@ -171,11 +172,12 @@ def pluck(bus, start, key, level, length, melody):
 
 
 def voices(bus):
-    for start, duration, bar in bars(HORIZON):
-        root, *tones, strength = bar
+    for row in HORIZON.strip().splitlines():
+        onset, span, root, *tones, strength = row.split()
+        start, duration = float(onset), float(span)
         note, power = root.split("/")
         if note != ".":
-            bow(bus, start, midi(note), int(power) / 100, duration, True)
+            bow(bus, start, midi(note), int(power) / 100, duration, bass=True)
         for i, tone in enumerate(tones):
             f = 440 * 2 ** ((midi(tone) - 69) / 12)
             t = clock(duration + RNG.uniform(2.4, 4))
@@ -193,11 +195,11 @@ def voices(bus):
 
     # In the distance the resonance arrives before the string is touched.
     for end, note, duration, gain, pan in [
-        (5.95, "A4", 5.9, .12, .43), (14.08, "E5", 5.1, .16, -.64),
-        (26.1, "D5", 6.7, .19, .62), (34.66, "D5", 3.8, .13, -.42),
-        (52.54, "A5", 4.9, .17, .54), (67.7, "D5", 6.7, .17, -.5),
+        (4.26, "A4", 4.2, .12, .43), (14.78, "E5", 5.1, .16, -.64),
+        (27.84, "D5", 6.7, .19, .62), (36.49, "F5", 3.8, .13, -.42),
+        (50.83, "A5", 4.9, .17, .54), (67.7, "D5", 6.7, .17, -.5),
         (72.15, "A4", 5.3, .19, .52), (86.1, "A5", 6.9, .24, -.64),
-        (90, "G5", 4.7, .17, .61), (113.55, "D5", 6.2, .085, .54),
+        (88.54, "D5", 4.7, .17, .61), (113.55, "D5", 6.2, .085, .54),
     ]:
         t = clock(duration)
         rev = play("harp", midi(note), t * .5)[::-1]
@@ -208,7 +210,7 @@ def voices(bus):
     for onset, duration, note, gain, direction in [
         (.05, 8, "E5", .065, -1), (7.4, 8.6, "A5", .091, 1),
         (17, 15, "A5", .115, -1), (21, 10.6, "D5", .154, 1),
-        (43, 13, "C5", .082, 1), (54.5, 9.5, "E5", .113, -1),
+        (43, 13, "D5", .082, 1), (54.5, 9.5, "E5", .113, -1),
         (62.3, 10, "A5", .139, 1), (64, 11.6, "E5", .166, -1),
         (66, 7.5, "D6", .081, 1), (76, 11, "C5", .088, -1),
         (81, 13, "D5", .159, 1), (86, 9, "A5", .128, -1),
@@ -257,7 +259,7 @@ def render():
     send = (1 - .63 * smooth((t - 95) / 3) + .46 * smooth((t - 110) / 4))[:, None]
     near = strings + spark + harp
     far = sky * .60
-    room = space(near, 3.7, .022)
+    room = space(.89 * strings + spark + harp, 3.7, .022)
     void = space((.48 * near + far) * send, 9.6, .124)
     mix = near + far + .32 * room + .39 * void
     mix *= (1 - .18 * smooth((t - 95) / 3))[:, None]
@@ -266,7 +268,8 @@ def render():
     # Gentle peak rounding preserves the quiet dynamics of the final solo.
     assert np.isfinite(mix).all()
     mix = np.tanh(.111 * mix)
-    mix *= min(1.0, .86 / np.max(abs(mix)))
+    # Match the first recording's listening level for comparison.
+    mix *= min(10 ** (1.5 / 20), .86 / np.max(abs(mix)))
     sf.write(OUT, mix, RATE, subtype="PCM_24")
     print("Written", OUT, len(mix) / RATE, "seconds")
 
