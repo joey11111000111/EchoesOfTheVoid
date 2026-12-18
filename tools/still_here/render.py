@@ -216,7 +216,7 @@ def space(bus, decay, predelay):
     # A short diffusion stage and a long, darker tail with decorrelated reflections.
     t = clock(decay)
     mono = band(bus.mean(axis=1), 115, 6800).astype("float32")
-    wet = track()
+    wet = np.zeros_like(bus, dtype="float32")
     for channel in range(2):
         noise = RNG.normal(size=len(t))
         ir = (noise * np.exp(-13 * t / decay)

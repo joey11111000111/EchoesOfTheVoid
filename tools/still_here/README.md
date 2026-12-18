@@ -14,3 +14,13 @@ python -B tools/still_here/render.py
 ffmpeg -i build/still_here_iii.wav -metadata title="Még itt vagyok III" -metadata album="Echoes of the Void • Inverted Peaks" -codec:a libmp3lame -b:a 320k build/meg-itt-vagyok-iii.mp3
 ffmpeg -i build/still_here_iii.wav -metadata title="Még itt vagyok III" -metadata album="Echoes of the Void • Inverted Peaks" -codec:a flac -compression_level 8 build/meg-itt-vagyok-iii.flac
 ```
+
+## Hívás
+
+A [külön dallampróba](../../music/hivas.mp3) a közös hangszerekkel, saját kottából, kíséret nélkül készül. Az előző környezetben a következő parancsokkal állítható elő.
+
+```powershell
+python -B tools/still_here/call.py
+ffmpeg -i build/hivas.wav -metadata title="Hívás" -metadata album="Echoes of the Void • Inverted Peaks" -codec:a libmp3lame -b:a 320k build/hivas.mp3
+ffmpeg -i build/hivas.wav -metadata title="Hívás" -metadata album="Echoes of the Void • Inverted Peaks" -codec:a flac -compression_level 8 build/hivas.flac
+```

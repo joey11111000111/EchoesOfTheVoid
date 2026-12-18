@@ -2,6 +2,10 @@
 
 ## Legfrissebb állapot · 2026. december 18.
 
+**Inverted Peaks · [Hívás](../music/hivas.mp3) · külön dallampróba.** Mivel az első két felvétel Tamásnak hasonló élményt adott, a teljes harmadik darab mellé készült egy másik, 42 másodperces zenei ötlet. A cselló és a pengetett hang külön kíséret nélkül adja át egymásnak a dallamot. Így összehallgatható, hogy a kitartott emelkedést körülvevő gazdagabb harmóniák vagy a magukra hagyott szólamok állnak-e közelebb a keresett hangulathoz.
+
+**Ellenőrzés és következő lépés.** A rövid próbát végighallgattuk. A két új felvétel MP3 és FLAC formában dekódolható. A közös visszhangkezelés módosítása után mindkét újragenerált WAV mintánként egyezett a hozzá tartozó FLAC-kal. A játékban továbbra sincs változás. A következő lépéshez Tamás visszajelzése kell arról, melyik felvételben volt számára személyes pillanat.
+
 **Inverted Peaks · [Még itt vagyok III](../music/meg-itt-vagyok-iii.mp3).** A második változat Tamásnak kicsivel jobb volt, összességében mégis hasonló élményt adott. „Van benne néhány olyan lépés, tipikusan mélyről magasabbra, amiben már megcsillan valami szikra (pl a legelején).” Az első felugrás után a cselló tovább tartja a felső hangot, alatta megváltozik a harmónia. A pengetett dallam oktávugrásból indul, és önálló, ringó ritmust kap. A középrész más hangnembe tér ki, hogy a visszaérkezésnél újra súlya legyen a kezdő hangköznek. Az utolsó halk szóló után a cselló visszaidézi a nyitást.
 
 **Ellenőrzés és következő lépés.** Az új zenét végighallgattuk, majd a cselló magas belépéseinél ritkítottunk a pengetéseken. Az átdolgozott részeket újra meghallgattuk. A két 122 másodperces, 44,1 kHz-es sztereó export dekódolható. A FLAC mintánként egyezik a 24 bites WAV-val. Az MP3 hangossága −17,0 LUFS, valódi csúcsa −3,8 dBTP. A korábbi változatok és a játék változatlanok. A meghallgatás kérdése, hogy az első emelkedésen túl is megmarad-e a személyes hang.
