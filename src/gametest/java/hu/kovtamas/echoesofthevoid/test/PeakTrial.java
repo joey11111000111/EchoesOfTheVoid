@@ -144,7 +144,8 @@ final class PeakTrial {
             server.runCommand("item replace entity @a armor.chest with minecraft:elytra");
             for (String item:new String[]{"minecraft:firework_rocket 64","minecraft:diamond_pickaxe",
                     "echoes_of_the_void:strandstone 64","minecraft:crafting_table","minecraft:chest 2",
-                    "echoes_of_the_void:aetherstone 32","echoes_of_the_void:gale_heart","minecraft:firework_rocket 64"})
+                    "echoes_of_the_void:aetherstone 144","echoes_of_the_void:gale_heart",
+                    "echoes_of_the_void:gale_crystal","minecraft:firework_rocket 64"})
                 server.runCommand("give @a "+item);
             if(Boolean.getBoolean("echoes.shoreTrial")) {
                 server.runCommand("give @a echoes_of_the_void:budding_opal 3");

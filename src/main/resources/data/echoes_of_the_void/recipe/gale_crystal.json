@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": "echoes_of_the_void:gravitite_shard",
+    "T": "echoes_of_the_void:tide_pearl"
+  },
+  "pattern": [
+    " G ",
+    "GTG",
+    " G "
+  ],
+  "result": {
+    "id": "echoes_of_the_void:gale_crystal",
+    "count": 1
+  }
+}

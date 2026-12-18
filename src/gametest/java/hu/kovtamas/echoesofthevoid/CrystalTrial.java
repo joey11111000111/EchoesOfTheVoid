@@ -4,10 +4,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class CrystalTrial {
@@ -50,7 +52,7 @@ public final class CrystalTrial {
                 advance(level,bud,0);
             });
             server.runCommand("fill 6 200 6 10 200 10 echoes_of_the_void:aetherstone outline");
-            server.runCommand("setblock 8 200 8 echoes_of_the_void:gale_heart");
+            server.runCommand("setblock 8 200 8 echoes_of_the_void:gale_heart[mounted=true]");
             context.waitTicks(10);
             server.runOnServer(s->{
                 var level=s.overworld();
@@ -79,6 +81,15 @@ public final class CrystalTrial {
                 level.removeBlock(bud,false);
                 if(!level.isEmptyBlock(tip))throw new AssertionError("Unattached crystal");
                 System.out.println("Gravitite growth, pause, support, limit and harvest passed");
+                var heart = new BlockPos(8, 200, 8);
+                level.destroyBlock(heart, true);
+                var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(heart).inflate(2));
+                if (drops.stream().filter(e -> e.getItem().is(GardenContent.HEART.asItem()))
+                        .mapToInt(e -> e.getItem().getCount()).sum() != 1
+                        || drops.stream().filter(e -> e.getItem().is(GardenContent.GALE_CRYSTAL))
+                        .mapToInt(e -> e.getItem().getCount()).sum() != 1)
+                    throw new AssertionError("Mounted Gale Crystal drop");
+                System.out.println("Mounted Gale Crystal drops with its Gale Heart");
                 level.setBlockAndUpdate(bud,GardenContent.LANTERN.defaultBlockState());
                 if (level.getBlockState(bud).getValue(BlockStateProperties.LIT)) throw new AssertionError("Already lit");
                 level.getBlockState(bud).useWithoutItem(level,p,

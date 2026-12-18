@@ -1,5 +1,5 @@
 // Wind Spire blocks and crafting data, generated with the project's 16 px palette tools.
-import {sprite, block, recipe, assets, json, random} from './pixels.mjs'
+import {sprite, block, item, recipe, assets, json, random} from './pixels.mjs'
 
 const ns = 'echoes_of_the_void:'
 const stone = ['473d6b','615788','8172a3','a796c2','c8badb','eee6ed']
@@ -52,8 +52,22 @@ json(assets+'blockstates/gale_heart',{variants:{
 json('src/main/resources/data/echoes_of_the_void/loot_table/blocks/gale_heart',{type:'minecraft:block',pools:[
     {rolls:1,conditions:[{condition:'minecraft:survives_explosion'}],entries:[{type:'minecraft:item',name:ns+'gale_heart'}]},
     {rolls:1,conditions:[{condition:'minecraft:block_state_property',block:ns+'gale_heart',properties:{anchored:'true'}}],
-        entries:[{type:'minecraft:item',name:ns+'ebb_core'}]}
+        entries:[{type:'minecraft:item',name:ns+'ebb_core'}]},
+    {rolls:1,conditions:[{condition:'minecraft:block_state_property',block:ns+'gale_heart',properties:{mounted:'true'}},
+        {condition:'minecraft:survives_explosion'}],entries:[{type:'minecraft:item',name:ns+'gale_crystal'}]}
 ]})
 recipe('aetherstone',{N:ns+'nacre',E:'minecraft:end_stone'}, ['NE','EN'],ns+'nacre',4)
 recipe('gale_heart',{S:ns+'sky_silk',T:ns+'tide_pearl',P:'minecraft:purpur_block'},
     ['STS','TPT','STS'],ns+'tide_pearl')
+
+sprite('item/gale_crystal',(_,fill)=>fill((x,y)=>{
+    const dx=Math.abs(x-7.5), dy=Math.abs(y-7.5)
+    if(dx/4.5+dy/7.5>1) return
+    if(dx/4.5+dy/7.5>.78) return y<8?'d9e8fc':'75539a'
+    if(y<8 && x<8) return dx<1.6?'f1fdff':'9aebed'
+    if(y<8) return dx<1.6?'e8c9ff':'b68be4'
+    if(x<8) return dx<1.6?'b29bea':'728ac9'
+    return dx<1.6?'946bc8':'76569d'
+}))
+item('gale_crystal')
+recipe('gale_crystal',{G:ns+'gravitite_shard',T:ns+'tide_pearl'}, [' G ','GTG',' G '],ns+'gravitite_shard')

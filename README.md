@@ -120,9 +120,9 @@ A kapu mellett ugorj fel, a csúcsponton nyisd ki az elytrát, és körözz a 20
 
 ## Wind Spire · saját feláramlás
 
-A [Play.bat](Play.bat) 6-os menüpontja egy külön próbavilágot nyit meg. A nagy gyűrű készen áll, a szélszív mellett találod a kapcsolót. Nézz felfelé a lencsével. Ugrás után a csúcsponton nyomj újra Space-t a szárnynyitáshoz. A Shift + Space a széljáró csizmáé. A szalagok lencse nélkül láthatatlanok, a kristály és a gyűrű látható marad.
+A [Play.bat](Play.bat) 6-os menüpontja a WindSpirePyramid próbavilágot nyitja meg. A nagy szerkezet készen áll, a szélszív mellett találod a kapcsolót. Nézz felfelé a lencsével. Ugrás után a csúcsponton nyomj újra Space-t a szárnynyitáshoz. A Shift + Space a széljáró csizmáé. A szalagok lencse nélkül láthatatlanok, a felszerelt kristály és az építmény látható marad.
 
-**Építés.** A vízszintes négyzet négy oldalát rakd ki éterkőből (Aetherstone), a sarkok kihagyhatók. A szélszív (Gale Heart) pontosan középre kerüljön a gyűrűvel egy szintben. A padló többi részét rád bízza a játék. Az alábbi kis mintán az E az éterkő, az S a szélszív, a pont szabadon választható hely.
+**Építés.** A legfelső réteg egy 5×5-ös, éterkőből (Aetherstone) épített gyűrű. A szélszív (Gale Heart) pontosan középre kerüljön a gyűrűvel egy szintben. A sarkok és a szélszív körüli padló szabadon választhatók. Középre, a szélszívre szereld fel jobb kattintással a szélkristályt (Gale Crystal). Az alábbi kis mintán az E az éterkő, az S a szélszív, a pont szabadon választható hely.
 
 ```text
 .EEE.
@@ -132,17 +132,19 @@ E...E
 .EEE.
 ```
 
-| Külső méret | Éterkő | Sugár | Legnagyobb magasság |
+Innen lefelé bővíthető a szerkezet. A második szinthez közvetlenül a felső réteg alatt egy tömör 7×7-es éterkőalap kell, a harmadikhoz alatta egy tömör 9×9-es réteg. Mindkét alap négy sarka szabadon választható. A felső gyűrű akár a tereppel egy síkba süllyeszthető, a légoszlop a szélszív magasságából indul.
+
+| Külső méret | Éterkő (sarkok nélkül) | Sugár | Legnagyobb magasság |
 |---|---:|---:|---:|
 | 5×5 | 12 | 12 | 40 |
-| 7×7 | 20 | 28 | 100 |
-| 9×9 | 28 | 55 | 200 |
+| 7×7 | 57 | 28 | 100 |
+| 9×9 | 134 | 55 | 200 |
 
 A táblázat az Overworldre és az Endre vonatkozik. A Netherben szabad térben a három magasság 160, 180 és 200 blokk. A tető fölött az építési határ nem állítja meg a szelet. A középpont fölötti szilárd mennyezet mindenhol korlátozza az oszlopot.
 
-A legnagyobb teljes gyűrű működik. A szélszívre érkező redstone-jel 0-nál teljes erőt ad, 1–14 között fokozatosan gyengíti az emelést, 15-nél kikapcsolja. Az emelés a kapcsolást követi. A spirál megjelenése és eltűnése nagyjából három másodperc alatt halad végig alulról fölfelé. A blokkok újra felhasználhatók.
+A legnagyobb hiánytalan fokozat működik. A szélszívre érkező redstone-jel 0-nál teljes erőt ad, 1–14 között fokozatosan gyengíti az emelést, 15-nél kikapcsolja. Az emelés a kapcsolást követi. A spirál megjelenése és eltűnése nagyjából három másodperc alatt halad végig alulról fölfelé. A kristály üres kézzel jobb kattintva vagy a szélszív kibányászásával visszavehető. A régi, egyszintes nagy gyűrűk éterköveiből megépíthetők az új rétegek, és a működéshez a szélkristályt is fel kell szerelni.
 
-**Receptek.** Két gyöngyház és két End Stone egy 2×2-es sakktáblamintában négy éterkövet ad. A szélszívhez középre tegyél egy purpurblokkot, a sarkokba égselymet, a fennmaradó négy helyre árapálygyöngyöt.
+**Receptek.** Két gyöngyház és két End Stone egy 2×2-es sakktáblamintában négy éterkövet ad. A szélszívhez középre tegyél egy purpurblokkot, a sarkokba égselymet, a fennmaradó négy helyre árapálygyöngyöt. A szélkristályhoz egy árapálygyöngy köré négy gravititszilánkot rakj gyémánt alakban.
 
 **Zuhanás.** Nyitott elytra nélkül a Wind Spire erősíti az ugrást és a légi lépést, zuhanáskor fokozatosan fékez. A biztonságos érkezéshez idő kell a légoszlopban. Késői belépéskor még érhet sebzés. A kipróbálható mentésben az esési sérülés alapból ki van kapcsolva. A platformra az `/execute in minecraft:overworld run tp @s 8.5 116 15.5 180 20` paranccsal térhetsz vissza.
 
@@ -162,7 +164,7 @@ A [Play.bat](Play.bat) menüjében válaszd a 7-est. A konzol maradjon nyitva. A
 | Arany, borostyán és réz | A külső szigetek állandó streamje, 600–1800 blokk |
 | Türkiz és világoslila, néhány mentazöld és lime szállal | Az Eternal Current köre a sárkánysziget körül |
 | Ibolya és levendula, néhány kékes és türkiz szállal | A körhöz csatlakozó ágak mindkét irányban. A fények mozgása mutatja az irányt. |
-| Szabályos spirál | Wind Spire az Endben ametiszt–magenta, az Overworldben égkék–zafír, a Netherben vörös–narancs |
+| Szabályos spirál | Wind Spire az Endben türkiz–mentazöld, kevés lime szállal, az Overworldben égkék–zafír, a Netherben vörös–narancs |
 
 Az elhaló termikeken és streameken sötét hullámok futnak végig. Ha már van mentésed, a korábbi helyeden folytatod a játékot. A régi platform az új szélcsendes sávban áll. Innen az első győzelem előtt vigyél rakétát, vagy használd az Eternal Current külön próbáját.
 

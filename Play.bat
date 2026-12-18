@@ -26,7 +26,7 @@ if errorlevel 10 exit /b 0
 if errorlevel 9 (call :dragon & goto done)
 if errorlevel 8 (call :launch gardens WhisperingGardens Gardens & goto done)
 if errorlevel 7 (call :launch currents VoidCurrents Currents & goto done)
-if errorlevel 6 (call :launch spires WindSpire Spires & goto done)
+if errorlevel 6 (call :launch spires WindSpirePyramid Spires & goto done)
 if errorlevel 5 (call :launch eternal EternalCurrent Eternal & goto done)
 if errorlevel 4 (call :launch peaks InvertedPeaks Peaks & goto done)
 if errorlevel 3 (call :launch shore InvertedPeaksII Shore & goto done)

@@ -2,7 +2,9 @@ package hu.kovtamas.echoesofthevoid;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -15,6 +17,8 @@ public final class WindSpire {
     // Built spires follow loaded cores. The Heart follows the open exit portal.
     private static final ThreadLocal<Map<Level, Map<BlockPos, Column>>> ACTIVE =
             ThreadLocal.withInitial(WeakHashMap::new);
+    // Mounted crystals are visible even when their column is disabled or incomplete.
+    private static final Map<Level, Set<BlockPos>> CRYSTALS = new WeakHashMap<>();
 
     record Column(BlockPos pos, int tier, int height, double radius, double power, long activated) {
         boolean hasCore() { return tier > 0; }
@@ -29,6 +33,15 @@ public final class WindSpire {
 
     static Collection<Column> columns(Level level) {
         return ACTIVE.get().getOrDefault(level, Map.of()).values();
+    }
+
+    static Set<BlockPos> crystals(Level level) {
+        return CRYSTALS.getOrDefault(level, Set.of());
+    }
+
+    static void trackCrystal(Level level, BlockPos pos, boolean mounted) {
+        if (mounted) CRYSTALS.computeIfAbsent(level, key -> new HashSet<>()).add(pos);
+        else if (CRYSTALS.containsKey(level)) CRYSTALS.get(level).remove(pos);
     }
 
     static void activatePortal(Level level, BlockPos pos, long start) {

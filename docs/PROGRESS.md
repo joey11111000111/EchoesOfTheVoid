@@ -1,6 +1,16 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 15.
+## Legfrissebb állapot · 2026. december 18.
+
+**Wind Spire · lépcsőzetes alap és szélkristály.** Tamás három elrendezést próbált ki, a harmadik, beaconre emlékeztető, lekerekített sarkú piramisformát választotta. A tartós, nagy hatótávú feláramlás így érezhető beruházás. Minden fokozat felső része az 5×5-ös, 12 éterkőből álló gyűrű a szélszívvel. A második és harmadik fokozat ennek a szintje alá egy-egy tömör 7×7-es és 9×9-es réteget igényel, a négy sarok mindkettőn kihagyható. A minimális költség 12, 57, illetve 134 éterkő. A szél szabad útját a szélszív fölött vizsgáljuk, így a gyűrű talajszintbe süllyeszthető. A korábbi 40/100/200 blokkos emelési fokozatok megmaradtak.
+
+**Recept és látvány.** Tamás a négy Gravitite Shard gyémántmintájában középre rakott Tide Pearl receptet választotta. A szélkristályt (Gale Crystal) jobb kattintással szereljük fel, üres kézzel visszavehető és az építmény bontásával is visszajár. A szerkezet ezzel aktiválódik, és a kristály állapota a szélszívvel mentődik. A felszerelt kristály a kikapcsolt szerkezet fölött is lebeg. A szilánk új felhasználása a felfedezésnek és a későbbi kristálytermesztésnek ad további célt. Az End épített spiráljában a fiatal természetes termik türkiz, mentazöld és lime színei jelennek meg, mert Tamás szerint az ibolyás-magenta sáv nem illik a tájhoz. Az Overworld és Nether korábbi palettája érvényes.
+
+**Próba.** A `Play.bat` 6-os menüpontja külön WindSpirePyramid mentésben indul. Az eredeti WindSpire világ megőrzése miatt új nevet kapott. A leírás a [README](../README.md#wind-spire--saját-feláramlás) fejezetében található. A régi, egyszintes tornyok az új rétegek és kristály felszerelése után adják a megfelelő emelést.
+
+**Ellenőrzés és következő lépés.** Sikeres offline `jar compileGametestJava`, `-Pspires prepareSpires`, `-Pcrystals runClientGameTest` és `-Pmigration runClientGameTest`. Az első klienspróba észrevette, hogy az ismételt használat az üres másik kézen át kivette a kristályt. A javítás után a felszerelés egy tárgyat fogyasztott, az ismételt kattintás megőrizte a kristályt, és az üres kézzel végzett kivétel egy darabot adott vissza. Mindhárom dimenzió, a besüllyesztett szerkezet három fokozata, a hiányos alapréteg miatti visszaváltás, a redstone, a lezárt tengely, az ugrás, a leszállás, az elytra és az újranyitás működött. A kristályfarm próbáján a szélszív kibányászásakor a felszerelt kristály is visszajárt. Az End új palettáját képen ellenőriztük. A nyolc korábbi próbavilág és két sablon külön másolata megnyílt, a győzelmi állapot egyezett. A kiadási JAR-ban az új tárgy, recept és textúra szerepel, próbavilág vagy privát jegyzet nincs benne. A következő játékpróbán az End spiráljának színe és a maximális fokozat tényleges survival anyaggyűjtési ideje vár visszajelzésre. A 15–25 perces becslést ismert lelőhelyek feltételezésével adtuk, időmérés és headsetes próba nélkül.
+
+## Előzmény · 2026. december 15.
 
 **R próba és a szellembálna távoli hívása.** A [Play.bat](../Play.bat) R pontja a W sablonból külön EbbReward másolatot nyit. Az első belépéskor a harcra kész medence átvehető jutalomra vált, a játékos 64 gravititszilánkot és a perem ellenőrzéséhez lencsét kap. Így a normál átvétel harc nélkül próbálható. A W és a sablon változatlan. Tamás a bálna hátterét gépiesnek, a hívást földinek érezte. A kilenc másodperces változatban a szabályos lebegést egymástól független, énekszerű hangfoszlányok váltották fel. A visszhang megelőzi a mély szólamot.
 

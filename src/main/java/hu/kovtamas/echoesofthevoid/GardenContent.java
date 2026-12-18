@@ -88,6 +88,7 @@ final class GardenContent {
             .strength(1.6f).sound(SoundType.AMETHYST));
     static final Block HEART = block("gale_heart", GaleHeart::new, BlockBehaviour.Properties.of()
             .strength(2.0f).sound(SoundType.AMETHYST).lightLevel(state -> state.getValue(GaleHeart.POWER)));
+    static final Item GALE_CRYSTAL = item("gale_crystal", Item::new, new Item.Properties());
     static final BlockEntityType<GaleHeart.Core> SPIRE = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE, id("gale_heart"),
             FabricBlockEntityTypeBuilder.create(GaleHeart.Core::new, HEART).build());
@@ -148,6 +149,7 @@ final class GardenContent {
             for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL, AETHERSTONE, HEART,
                     SHALE, DEEP, STRAND, OPAL, GLASS, SEED_OPAL, BELL, LANTERN, KELP, REEF}) out.accept(block);
             out.accept(SHARD);
+            out.accept(GALE_CRYSTAL);
             out.accept(EBB);
         });
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,

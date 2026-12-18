@@ -2,6 +2,11 @@ package hu.kovtamas.echoesofthevoid;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -12,18 +17,21 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
 final class GaleHeart extends BaseEntityBlock {
     private static final MapCodec<GaleHeart> CODEC = simpleCodec(GaleHeart::new);
     static final IntegerProperty TIER = IntegerProperty.create("tier", 0, 3);
     static final IntegerProperty POWER = BlockStateProperties.POWER;
-    static final net.minecraft.world.level.block.state.properties.BooleanProperty ANCHORED =
-            net.minecraft.world.level.block.state.properties.BooleanProperty.create("anchored");
+    static final BooleanProperty ANCHORED = BooleanProperty.create("anchored");
+    static final BooleanProperty MOUNTED = BooleanProperty.create("mounted");
 
     GaleHeart(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(TIER, 0).setValue(POWER, 0).setValue(ANCHORED,false));
+        registerDefaultState(defaultBlockState().setValue(TIER, 0).setValue(POWER, 0)
+                .setValue(ANCHORED, false).setValue(MOUNTED, false));
     }
 
     @Override
@@ -34,22 +42,44 @@ final class GaleHeart extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(TIER, POWER, ANCHORED);
+        builder.add(TIER, POWER, ANCHORED, MOUNTED);
     }
 
-    @Override protected net.minecraft.world.InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack,
-            BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
-            net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
-        // Only allow recovery of rewards mounted in older saves.
-        if(!state.getValue(ANCHORED) || !player.mayBuild() || !stack.isEmpty())
-            return super.useItemOn(stack,state,level,pos,player,hand,hit);
-        if(!level.isClientSide()) {
-            if(!player.addItem(new net.minecraft.world.item.ItemStack(GardenContent.CORE)))
-                return net.minecraft.world.InteractionResult.FAIL;
-            level.setBlock(pos,state.setValue(ANCHORED,false),UPDATE_ALL);
-            level.playSound(null,pos,GardenContent.CHIME,net.minecraft.sounds.SoundSource.BLOCKS,1,.75f);
+    @Override protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
+            BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (player.mayBuild() && stack.is(GardenContent.GALE_CRYSTAL)) {
+            if (state.getValue(MOUNTED)) return InteractionResult.SUCCESS;
+            if (!level.isClientSide()) {
+                if (!level.setBlock(pos, state.setValue(MOUNTED, true), UPDATE_ALL)) return InteractionResult.FAIL;
+                stack.consume(1, player);
+                level.playSound(null, pos, GardenContent.CHIME, SoundSource.BLOCKS, 1, 1.15f);
+            }
+            return InteractionResult.SUCCESS;
         }
-        return net.minecraft.world.InteractionResult.SUCCESS;
+        if (hand == InteractionHand.MAIN_HAND && stack.isEmpty()) return recover(state, level, pos, player);
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            Player player, BlockHitResult hit) {
+        if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
+        return recover(state, level, pos, player);
+    }
+
+    private static InteractionResult recover(BlockState state, Level level, BlockPos pos, Player player) {
+        if (!player.mayBuild()) return InteractionResult.PASS;
+        // Previously mounted Ebb Cores are still recoverable.
+        boolean oldReward = state.getValue(ANCHORED);
+        if (!oldReward && !state.getValue(MOUNTED)) return InteractionResult.PASS;
+        if (!level.isClientSide()) {
+            var item = oldReward ? GardenContent.CORE : GardenContent.GALE_CRYSTAL;
+            if (!player.addItem(new ItemStack(item))) return InteractionResult.FAIL;
+            var next = oldReward ? state.setValue(ANCHORED, false)
+                    : state.setValue(MOUNTED, false).setValue(TIER, 0).setValue(POWER, 0);
+            level.setBlock(pos, next, UPDATE_ALL);
+            level.playSound(null, pos, GardenContent.CHIME, SoundSource.BLOCKS, 1, .75f);
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -69,22 +99,33 @@ final class GaleHeart extends BaseEntityBlock {
 
         @Override
         public void setRemoved() {
-            if (level != null) WindSpire.remove(level, worldPosition);
+            if (level != null) {
+                WindSpire.remove(level, worldPosition);
+                if (level.isClientSide()) WindSpire.trackCrystal(level, worldPosition, false);
+            }
             super.setRemoved();
         }
 
-        // All four sides except their corners. A larger complete ring wins.
+        // The upper ring is shared by every tier. The wider foundations lie below it.
         private static int tier(Level level, BlockPos center) {
-            rings: for (int r = 4; r >= 2; r--) {
-                for (int i = 1-r; i < r; i++) {
-                    if (!stone(level, center.offset(i, 0, r)) || !stone(level, center.offset(i, 0, -r))
-                            || !stone(level, center.offset(r, 0, i)) || !stone(level, center.offset(-r, 0, i))) {
-                        continue rings;
-                    }
+            for (int i = -1; i <= 1; i++) {
+                if (!stone(level, center.offset(i, 0, 2)) || !stone(level, center.offset(i, 0, -2))
+                        || !stone(level, center.offset(2, 0, i)) || !stone(level, center.offset(-2, 0, i))) {
+                    return 0;
                 }
-                return r - 1;
             }
-            return 0;
+            if (!foundation(level, center.below(), 3)) return 1;
+            return foundation(level, center.below(2), 4) ? 3 : 2;
+        }
+
+        private static boolean foundation(Level level, BlockPos center, int radius) {
+            for (int x = -radius; x <= radius; x++) {
+                for (int z = -radius; z <= radius; z++) {
+                    if (Math.abs(x) == radius && Math.abs(z) == radius) continue;
+                    if (!stone(level, center.offset(x, 0, z))) return false;
+                }
+            }
+            return true;
         }
 
         private static boolean stone(Level level, BlockPos pos) {
@@ -96,14 +137,17 @@ final class GaleHeart extends BaseEntityBlock {
             if (core.initialized && state == core.last && (time + pos.asLong()) % 4 != 0) return;
             if (!level.isClientSide()) {
                 int power = 15 - level.getBestNeighborSignal(pos);
-                int tier = power > 0 ? tier(level, pos) : 0;
+                int tier = power > 0 && state.getValue(MOUNTED) ? tier(level, pos) : 0;
                 var next = state.setValue(TIER, tier).setValue(POWER, tier == 0 ? 0 : power);
                 if (state != next) {
                     level.setBlock(pos, next, UPDATE_CLIENTS);
                     state = next;
                 }
             }
-            int tier = state.getValue(TIER);
+            boolean mounted = state.getValue(MOUNTED);
+            if (level.isClientSide() && (!core.initialized || state != core.last))
+                WindSpire.trackCrystal(level, pos, mounted);
+            int tier = mounted ? state.getValue(TIER) : 0;
             if (tier == 0) WindSpire.remove(level, pos);
             else {
                 if (!core.initialized || core.last.getValue(TIER) != tier) core.activated = time;

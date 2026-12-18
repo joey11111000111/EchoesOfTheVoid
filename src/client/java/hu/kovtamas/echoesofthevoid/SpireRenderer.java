@@ -52,6 +52,12 @@ final class SpireRenderer {
     };
     private static final int[] SKY = {0x68ecff, 0x426bff};
     private static final int[] EMBER = {0xff4326, 0xffa42c};
+    private static final int[] YOUNG_WIND = {
+            CurrentRibbons.TURQUOISE, CurrentRibbons.MINT,
+            CurrentRibbons.TURQUOISE, CurrentRibbons.mix(CurrentRibbons.MINT, CurrentRibbons.LIME, .5),
+            CurrentRibbons.TURQUOISE, CurrentRibbons.mix(CurrentRibbons.TURQUOISE, CurrentRibbons.MINT, .55),
+            CurrentRibbons.TURQUOISE, CurrentRibbons.MINT
+    };
 
     static void draw(VertexConsumer out, PoseStack.Pose pose, Wave wave, Vec3 camera, long ticks,
                      Level level, boolean lens) {
@@ -64,18 +70,15 @@ final class SpireRenderer {
             if (lens) drawHeart(out, pose, wave, cx, cy, cz, ticks, WindField.smooth((360-distance)/90));
             return;
         }
-        int[] palette = level.dimension() == Level.END ? END : level.dimension() == Level.NETHER ? EMBER : SKY;
-        // The crystal is part of the block. The lens reveals only the wind.
-        if ((wave.history & 1) != 0 && distance < 64 && Math.abs(cy) < 64) {
-            crystal(out, pose, cx, cy, cz, ticks, palette);
-            if (ticks - c.activated() < 45) flash(out, pose, cx, cy, cz, ticks - c.activated(), c.tier()+1, palette[0]);
-        }
+        int[] palette = level.dimension() == Level.END ? YOUNG_WIND : level.dimension() == Level.NETHER ? EMBER : SKY;
+        if ((wave.history & 1) != 0 && distance < 64 && Math.abs(cy) < 64 && ticks - c.activated() < 45)
+            flash(out, pose, cx, cy, cz, ticks - c.activated(), 2, palette[0]);
         if (!lens) return;
         double alpha = WindField.smooth((360-distance)/90) * (0.28 + 0.72*c.power());
         double time = ticks * (0.022 + 0.067*c.power());
         int steps = Math.max(32, c.height()/3);
         for (int k = 0; k < 8; k++) {
-            var strip = new CurrentRibbons.Strip(out, pose, palette[k%2]);
+            var strip = new CurrentRibbons.Strip(out, pose, palette[k%palette.length]);
             double radius = c.radius() * (k%2 == 0 ? 0.82 : 0.54);
             for (int n = 0; n <= steps; n++) {
                 double h = n / (double)steps;
@@ -90,6 +93,14 @@ final class SpireRenderer {
                 strip.point(x, y, z, -z*w, 0, x*w, a);
             }
         }
+    }
+
+    static void drawCrystal(VertexConsumer out, PoseStack.Pose pose, BlockPos pos, Vec3 camera, long ticks,
+                            Level level) {
+        double x = pos.getX() + .5 - camera.x, y = pos.getY() + 1 - camera.y, z = pos.getZ() + .5 - camera.z;
+        if (Math.hypot(x, z) >= 64 || Math.abs(y) >= 64) return;
+        int[] palette = level.dimension() == Level.END ? END : level.dimension() == Level.NETHER ? EMBER : SKY;
+        crystal(out, pose, x, y, z, ticks, palette);
     }
 
     private static void drawHeart(VertexConsumer out, PoseStack.Pose pose, Wave wave, double cx, double cy,

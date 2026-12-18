@@ -16,10 +16,12 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
 
 final class SpireTrial {
     private static final String HEART = "echoes_of_the_void:gale_heart";
     private static final String STONE = "echoes_of_the_void:aetherstone";
+    private static final String CRYSTAL = "echoes_of_the_void:gale_crystal";
     private final ClientGameTestContext context;
     private final TestServerContext server;
     private final int y;
@@ -50,14 +52,60 @@ final class SpireTrial {
         run("tp @a " + (x+0.5) + " " + height + " " + (z+0.5) + " 180 " + pitch);
     }
 
-    private void ring(int r) {
-        for (int i = 1-r; i < r; i++) {
-            set(8+i, 8-r, STONE);
-            set(8+i, 8+r, STONE);
-            set(8-r, 8+i, STONE);
-            set(8+r, 8+i, STONE);
+    private void pyramid(int tier) {
+        for (int i = -1; i <= 1; i++) {
+            set(8+i, 6, STONE);
+            set(8+i, 10, STONE);
+            set(6, 8+i, STONE);
+            set(10, 8+i, STONE);
         }
+        for (int layer = 1; layer < tier; layer++) {
+            int r = layer + 2, height = y - layer;
+            run("fill " + (8-r) + " " + height + " " + (8-r) + " " + (8+r) + " " + height + " " + (8+r) + " " + STONE);
+            for (int x : new int[]{8-r, 8+r}) for (int z : new int[]{8-r, 8+r})
+                run("setblock " + x + " " + height + " " + z + " minecraft:end_stone");
+        }
+    }
+
+    private void tier(int value) {
+        context.waitFor(c -> {
+            var state = c.level.getBlockState(center);
+            var property = state.getBlock().getStateDefinition().getProperty("tier");
+            return property != null && Integer.valueOf(value).equals(state.getValue(property));
+        }, 100);
+    }
+
+    private void interactWithCrystal() {
+        server.runCommand("gamemode survival @a");
+        tp(8, y+1, 10, 39);
+        context.waitFor(c -> c.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(center));
+        server.runCommand("item replace entity @a weapon.mainhand with " + CRYSTAL + " 2");
+        context.waitFor(c -> c.player.getMainHandItem().getCount() == 2);
+        context.getInput().holdKeyFor(o -> o.keyUse, 2);
         power(15);
+        tier(1);
+        if (context.computeOnClient(c -> c.player.getMainHandItem().getCount()) != 1)
+            throw new AssertionError("Crystal installation cost");
+        context.getInput().holdKeyFor(o -> o.keyUse, 2);
+        context.waitTicks(6);
+        if (context.computeOnClient(c -> c.player.getMainHandItem().getCount()) != 1)
+            throw new AssertionError("Duplicate crystal installed");
+        server.runCommand("item replace entity @a weapon.mainhand with air");
+        context.waitFor(c -> c.player.getMainHandItem().isEmpty());
+        context.getInput().holdKeyFor(o -> o.keyUse, 2);
+        power(0);
+        tier(0);
+        var crystal = BuiltInRegistries.ITEM.getValue(Identifier.parse(CRYSTAL));
+        server.runOnServer(s -> {
+            if (s.getPlayerList().getPlayers().getFirst().getInventory().countItem(crystal) != 1)
+                throw new AssertionError("Crystal recovery");
+        });
+        server.runCommand("clear @a " + CRYSTAL);
+        server.runCommand("item replace entity @a weapon.mainhand with " + CRYSTAL);
+        context.waitFor(c -> c.player.getMainHandItem().is(crystal));
+        context.getInput().holdKeyFor(o -> o.keyUse, 2);
+        power(15);
+        tier(1);
     }
 
     private void power(int value) {
@@ -98,7 +146,7 @@ final class SpireTrial {
         checkNetherLift(118);
         run("setblock 8 60 8 air");
         run("fill 1 125 1 15 128 15 air");
-        run("setblock 8 128 8 " + HEART);
+        run("setblock 8 128 8 " + HEART + "[mounted=true]");
         for (int i = 7; i <= 9; i++) {
             for (int side : new int[]{6, 10}) {
                 run("setblock " + i + " 128 " + side + " " + STONE);
@@ -210,22 +258,33 @@ final class SpireTrial {
             String silk = "echoes_of_the_void:sky_silk", pearl = "echoes_of_the_void:tide_pearl";
             recipe(server, STONE, 4, 2, n, e, e, n);
             recipe(server, HEART, 1, 3, silk, pearl, silk, pearl, "minecraft:purpur_block", pearl, silk, pearl, silk);
+            String shard = "echoes_of_the_void:gravitite_shard", air = "minecraft:air";
+            recipe(server, CRYSTAL, 1, 3, air, shard, air, shard, pearl, shard, air, shard, air);
             server.runCommand("difficulty peaceful");
             server.runCommand("gamerule minecraft:keep_inventory true");
             server.runCommand("gamerule minecraft:fall_damage true");
             context.runOnClient(c -> c.options.hideGui = true);
             server.runCommand("item replace entity @a armor.head with echoes_of_the_void:echo_lens");
             var end = new SpireTrial(context, server, Level.END, 100);
-            end.ring(3);
+            end.set(8, 8, HEART + "[mounted=true]");
+            end.pyramid(2);
+            end.power(15);
+            end.tier(2);
             end.view("end");
             end.jump(true);
             var nether = new SpireTrial(context, server, Level.NETHER, 60);
-            nether.ring(2);
+            nether.set(8, 8, HEART + "[mounted=true]");
+            nether.pyramid(1);
+            nether.power(15);
+            nether.tier(1);
             nether.view("nether");
             nether.jump(true);
             nether.netherCeiling();
             var sky = new SpireTrial(context, server, Level.OVERWORLD, 115);
-            sky.ring(2);
+            sky.pyramid(1);
+            sky.power(0);
+            sky.interactWithCrystal();
+            server.runCommand("gamemode spectator @a");
             sky.view("sky");
             sky.set(7, 8, "minecraft:redstone_block");
             sky.power(0);
@@ -252,7 +311,16 @@ final class SpireTrial {
             sky.land();
             sky.lateEntry();
             sky.step();
-            sky.ring(4);
+            sky.pyramid(3);
+            sky.tier(3);
+            sky.run("setblock 8 113 8 air");
+            sky.tier(2);
+            sky.run("setblock 8 113 8 " + STONE);
+            sky.tier(3);
+            sky.run("setblock 8 114 8 air");
+            sky.tier(1);
+            sky.run("setblock 8 114 8 " + STONE);
+            sky.tier(3);
             sky.run("setblock 8 117 8 minecraft:glass");
             context.waitTicks(10);
             sky.jump(false);
@@ -263,12 +331,6 @@ final class SpireTrial {
             sky.tp(8, sky.y+9, 8, -54);
             context.waitTicks(10);
             context.takeScreenshot("no_lens");
-            for (int i = -1; i <= 1; i++) {
-                sky.set(8+i, 6, "echoes_of_the_void:nacre");
-                sky.set(8+i, 10, "echoes_of_the_void:nacre");
-                sky.set(6, 8+i, "echoes_of_the_void:nacre");
-                sky.set(10, 8+i, "echoes_of_the_void:nacre");
-            }
             sky.run("setblock 7 116 8 minecraft:lever[face=floor,facing=north,powered=true]");
             sky.power(0);
             sky.run("setblock 7 116 8 minecraft:lever[face=floor,facing=north,powered=false]");
@@ -286,7 +348,8 @@ final class SpireTrial {
             server.runCommand("item replace entity @a armor.head with echoes_of_the_void:echo_lens");
             server.runCommand("item replace entity @a armor.feet with echoes_of_the_void:drift_boots");
             server.runCommand("give @a " + HEART + " 3");
-            server.runCommand("give @a " + STONE + " 64");
+            server.runCommand("give @a " + CRYSTAL + " 3");
+            server.runCommand("give @a " + STONE + " 144");
             server.runCommand("give @a minecraft:iron_pickaxe");
             server.runCommand("give @a minecraft:lever 4");
             server.runCommand("give @a minecraft:firework_rocket 16");

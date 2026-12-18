@@ -13,7 +13,8 @@ import net.minecraft.world.phys.Vec3;
 import static hu.kovtamas.echoesofthevoid.WindField.*;
 
 final class CurrentRibbons {
-    private static final int TURQUOISE = 0x60efec, LILAC = 0xb291ff, MINT = 0x69ff99, LIME = 0xbaff62;
+    static final int TURQUOISE = 0x60efec, MINT = 0x69ff99, LIME = 0xbaff62;
+    private static final int LILAC = 0xb291ff;
     private static final int VIOLET = 0x8c4bdd;
 
     // One entry per strand. The moving highlights indicate direction on both branches.
@@ -37,12 +38,16 @@ final class CurrentRibbons {
         boolean lens = player.getItemBySlot(EquipmentSlot.HEAD).is(GardenContent.LENS);
         boolean natural = lens && player.level().dimension() == Level.END;
         var columns = SpireRenderer.waves(player.level());
-        if (!natural && columns.isEmpty()) return;
+        var crystals = WindSpire.crystals(player.level());
+        if (!natural && columns.isEmpty() && crystals.isEmpty()) return;
         var camera = context.levelState().cameraRenderState.pos;
         var type = RenderTypes.debugQuads();
         var out = context.bufferSource().getBuffer(type);
         var pose = context.poseStack().last();
         long ticks = player.level().getGameTime();
+        for (var crystal : crystals) {
+            SpireRenderer.drawCrystal(out, pose, crystal, camera, ticks, player.level());
+        }
         for (var column : columns) {
             SpireRenderer.draw(out, pose, column, camera, ticks, player.level(), lens);
         }
