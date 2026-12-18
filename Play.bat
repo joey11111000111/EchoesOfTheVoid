@@ -16,7 +16,7 @@ echo    7    Void Currents
 echo    8    Whispering Gardens
 echo    9    Elso sarkanygyozelem   * mindig uj *
 echo    W    A melyseg ozvegye   * mindig uj *
-echo    R    Gyozelem utan - Apalymag es 64 gravititszilank   * mindig uj *
+echo    R    Gyozelem utan - Eghorgony es 64 gravititszilank   * mindig uj *
 echo    0    Kilepes
 echo.
 choice /C 1234567890WR /N /M "Melyik vilagba indulsz? "

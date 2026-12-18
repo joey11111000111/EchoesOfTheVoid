@@ -7,7 +7,7 @@ A 0.4.0-dev változatban megidézhető A mélység özvegye. Az Eternal Current 
 
 Indítsd el a [Play.bat](Play.bat) fájlt és nyomd meg a **W** billentyűt. A szerkezet már készen áll. A célkereszt alatt lévő türkiz közepű blokkra kattints jobb gombbal, amikor indulhat a harc. Ha eltávolodtál, a rajthelyre az `/execute in minecraft:the_end run tp @s -1720.5 82 7080.5 0 29` paranccsal térhetsz vissza.
 
-**R – Apálymag kipróbálása a győzelem után.** A [Play.bat](Play.bat) R gombja minden alkalommal a W sablon friss másolatát nyitja meg. Az Özvegy már legyőzve, a jutalom a medencében vár. Jobb kattintással vedd ki, tedd le, majd újabb jobb kattintással nyisd meg a menüjét. A felszerelésed mellé 64 gravititszilánkot és egy Echo Lenst kapsz. A perem megtekintéséhez vedd fel a lencsét a sisak helyére.
+**R – Éghorgony kipróbálása a győzelem után.** A [Play.bat](Play.bat) R gombja minden alkalommal a W sablon friss másolatát nyitja meg. Az Özvegy már legyőzve, a jutalom a medencében vár. Jobb kattintással vedd ki, tedd le, majd újabb jobb kattintással nyisd meg a menüjét. A felszerelésed mellé 64 gravititszilánkot és egy Echo Lenst kapsz. A perem megtekintéséhez vedd fel a lencsét a sisak helyére.
 
 A próbában normál nehézségű túlélő mód, bekapcsolt esési sérülés, megtartott felszerelés és kikapcsolt természetes mobmegjelenés vár. A szigeten a sárkányt egyszer már legyőztük. Mind a négy gyémántpáncéldarabon Protection IV van. A pajzs a másik kézben, a két Sharpness V-ös gyémántfegyver, a 64 aranyrépa, a 16 endergyöngy és az első 64 repülési rakéta a gyorselérési sávban van. A Power V-ös íj a 6-os gyorshelyre került. Az elytrát, a második 64 rakétát és a két 64-es köteg nyilat a leltár első sorában találod. A repülés választható. A lencsét bátran otthon hagyhatod.
 
@@ -20,9 +20,9 @@ Halál után ugyanabban a világban ismét megérintheted a medencét. A készle
 
 Újonnan generált Inverted Peaks területen keresd a medencét a világos kőgyűrűk közepén. Üres főkézzel kattints jobb gombbal egy dagályőzre és egy harangrákra. Egy állat egy játéknap után ad újra tárgyat. Az agancságat, a levedlett lemezt, a gravititszilánkot és egy endergyöngyöt tetszőleges sorrendben helyezd be jobb gombbal. A következő kattintásra indul a harc. Békés módban az Özvegy alszik.
 
-A győzelem után jobb kattintással veheted ki az Apálymagot. Ha nincs szabad helyed, a medencében marad. A korábbi mentésben szélszívbe illesztett mag üres kézzel, jobb kattintással visszavehető.
+A győzelem után jobb kattintással veheted ki az Éghorgonyt. Ha nincs szabad helyed, a medencében marad. A korábbi mentésben szélszívbe illesztett horgony üres kézzel, jobb kattintással visszavehető.
 
-Tedd le az Apálymagot, majd jobb kattintással nyisd meg a menüt. Tölts be gravititszilánkokat, válassz 8–64 blokkos oldalhosszt nyolcas lépésekben, majd hagyd jóvá. Az első feloldás annyi szilánkot kér, mint az oldalhossz. Később csak az eddigi legnagyobb méret fölötti különbséget fizeted. A kisebb méretek és a kikapcsolás ingyenesek. A mag működés közben nem fogyaszt. Kibányászáskor a feloldások elvesznek, a fel nem használt szilánkok kiesnek. Régi üzemanyagos magot újra be kell állítani.
+Tedd le az Éghorgonyt, majd jobb kattintással nyisd meg a menüt. Tölts be gravititszilánkokat, válassz 8–64 blokkos oldalhosszt nyolcas lépésekben, majd hagyd jóvá. Az első feloldás annyi szilánkot kér, mint az oldalhossz. Később csak az eddigi legnagyobb méret fölötti különbséget fizeted. A kisebb méretek és a kikapcsolás ingyenesek. A horgony működés közben nem fogyaszt. Kibányászáskor a feloldások elvesznek, a fel nem használt szilánkok kiesnek. Régi üzemanyagos horgonyt újra be kell állítani.
 
 A kockában felszerelés nélkül is lebegsz. Space emel, Shift süllyeszt, elengedve megállsz. A nyitott elytrát a mező nem fékezi. A Visszhanglencse megmutatja a határokat. **Bármilyen redstone-jel kikapcsolja a lebegést**, a jel megszűnésekor visszatér a kiválasztott méret.
 
