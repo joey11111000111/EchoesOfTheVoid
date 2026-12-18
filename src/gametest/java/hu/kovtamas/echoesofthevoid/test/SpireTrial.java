@@ -74,7 +74,8 @@ final class SpireTrial {
         context.waitFor(c -> {
             var state = c.level.getBlockState(center);
             var property = state.getBlock().getStateDefinition().getProperty("tier");
-            return property != null && Integer.valueOf(value).equals(state.getValue(property));
+            return property != null && Integer.valueOf(value).equals(state.getValue(property))
+                    && MobilityTrial.matchesSpireBase(c.level, center, value);
         }, 100);
     }
 

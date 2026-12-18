@@ -21,9 +21,13 @@ public final class WindSpire {
     record Column(BlockPos pos, int tier, int height, double radius, double power, long activated) {
         boolean hasCore() { return tier > 0; }
 
+        // Each additional complete layer extends down without moving the ceiling.
+        int baseY() { return pos.getY() - Math.max(0, tier - 1); }
+        int topY() { return pos.getY() + 1 + height; }
+
         double strength(Vec3 p) {
-            double remaining = pos.getY() + 1 + height - p.y;
-            if (p.y < pos.getY() || remaining <= 0) return 0;
+            double remaining = topY() - p.y;
+            if (p.y < baseY() || remaining <= 0) return 0;
             double distance = Math.hypot(p.x - pos.getX() - 0.5, p.z - pos.getZ() - 0.5);
             return power * WindField.smooth((1 - distance/radius) * 4) * WindField.smooth(remaining/6);
         }

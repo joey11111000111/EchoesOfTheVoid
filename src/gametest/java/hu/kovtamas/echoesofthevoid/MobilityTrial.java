@@ -6,7 +6,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import static hu.kovtamas.echoesofthevoid.GardenContent.*;
 
 public final class MobilityTrial {
@@ -20,6 +22,17 @@ public final class MobilityTrial {
             if(wear) p.setItemSlot(EquipmentSlot.FEET,stack);
             else p.addItem(stack);
         });
+    }
+
+    public static boolean matchesSpireBase(Level level, BlockPos heart, int tier) {
+        for (var column : WindSpire.columns(level)) {
+            if (!column.pos().equals(heart)) continue;
+            if (column.tier() != tier || tier == 0) return false;
+            // Sample beside the widest foundation, inside the full-strength radius.
+            var base = Vec3.atBottomCenterOf(heart.below(tier - 1)).add(6, 0, 0);
+            return column.strength(base) > .99 && column.strength(base.add(0,-.001,0)) == 0;
+        }
+        return tier == 0;
     }
 
     public static void equip(TestServerContext server){

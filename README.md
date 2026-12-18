@@ -140,7 +140,7 @@ E...E
 .EEE.
 ```
 
-Innen lefelé bővíthető a szerkezet. A második szinthez közvetlenül a felső réteg alatt egy tömör 7×7-es éterkőalap kell, a harmadikhoz alatta egy tömör 9×9-es réteg. Mindkét alap négy sarka szabadon választható. A felső gyűrű akár a tereppel egy síkba süllyeszthető, a légoszlop a szélszív magasságából indul.
+Innen lefelé bővíthető a szerkezet. A második szinthez közvetlenül a felső réteg alatt egy tömör 7×7-es éterkőalap kell, a harmadikhoz alatta egy tömör 9×9-es réteg. Mindkét alap négy sarka szabadon választható. A felső gyűrű akár a tereppel egy síkba süllyeszthető. A légoszlop a legalsó hiánytalan réteg aljától indul. Ha a szélszív Y=115-ön van, az emelés az 5×5-ös toronynál Y=115-től, a 7×7-esnél Y=114-től, a 9×9-esnél Y=113-tól hat. A játékos lábának magassága számít.
 
 | Külső méret | Éterkő (sarkok nélkül) | Sugár | Legnagyobb magasság |
 |---|---:|---:|---:|
@@ -148,7 +148,7 @@ Innen lefelé bővíthető a szerkezet. A második szinthez közvetlenül a fels
 | 7×7 | 57 | 28 | 100 |
 | 9×9 | 134 | 55 | 200 |
 
-A táblázat az Overworldre és az Endre vonatkozik. A Netherben szabad térben a három magasság 160, 180 és 200 blokk. A tető fölött az építési határ nem állítja meg a szelet. A középpont fölötti szilárd mennyezet mindenhol korlátozza az oszlopot.
+A táblázat a szélszív tetejétől mért magasságot adja meg az Overworldben és az Endben. A Netherben szabad térben a három magasság 160, 180 és 200 blokk. A tető fölött az építési határ nem állítja meg a szelet. A középpont fölötti szilárd mennyezet mindenhol korlátozza az oszlopot.
 
 A legnagyobb hiánytalan fokozat működik. A szélszívre érkező redstone-jel 0-nál teljes erőt ad, 1–14 között fokozatosan gyengíti az emelést, 15-nél kikapcsolja. Az emelés a kapcsolást követi. A spirál megjelenése és eltűnése nagyjából három másodperc alatt halad végig alulról fölfelé. A kristály üres kézzel jobb kattintva vagy a szélszív kibányászásával visszavehető. A régi, egyszintes nagy gyűrűk éterköveiből megépíthetők az új rétegek, és a működéshez a szélkristályt is fel kell szerelni.
 

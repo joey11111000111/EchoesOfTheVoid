@@ -76,7 +76,8 @@ final class SpireRenderer {
         if (!lens) return;
         double alpha = WindField.smooth((360-distance)/90) * (0.28 + 0.72*c.power());
         double time = ticks * (0.022 + 0.067*c.power());
-        int steps = Math.max(32, c.height()/3);
+        int span = c.topY() - c.baseY();
+        int steps = Math.max(32, span/3);
         for (int k = 0; k < 8; k++) {
             var strip = new CurrentRibbons.Strip(out, pose, palette[k%palette.length]);
             double radius = c.radius() * (k%2 == 0 ? 0.82 : 0.54);
@@ -84,7 +85,7 @@ final class SpireRenderer {
                 double h = n / (double)steps;
                 double theta = Math.PI * (k/4.0 + h*2.35) - time*0.15;
                 double x = cx + radius*Math.cos(theta), z = cz + radius*Math.sin(theta);
-                double y = cy + h*c.height();
+                double y = c.baseY() - camera.y + h*span;
                 double pulse = 0.63 + 0.37*Math.cos(17*h - time);
                 double d = Math.hypot(x, z);
                 double w = (0.6 + c.radius()*0.039) * (0.75 + 0.25*pulse) / Math.max(1, d);

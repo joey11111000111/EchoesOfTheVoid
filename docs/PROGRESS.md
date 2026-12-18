@@ -2,6 +2,10 @@
 
 ## Legfrissebb állapot · 2026. december 18.
 
+**Wind Spire · indulás az alapnál.** Tamás kérésére az épített torony feláramlása a legalsó hiánytalan réteg aljától hat, így a piramis mellett állva is elérhető. Eddig a szélszív Y-szintjétől emelt, a spirál egy blokkal feljebb indult. Most az emelés és a lencsés spirál közös kezdőszintje a szélszívhez képest 0, −1, −2 blokk. A felső határ és a sugár megmaradt, hogy a már kiépített útvonalak tovább működjenek.
+
+**Ellenőrzés és következő lépés.** Sikeres offline -PclientTests -Pspires build runClientGameTest elkülönített világban, újranyitással. Az első próba után javítottuk a kikapcsolt állapot tesztjét. Mindhárom fokozatnál a tengelytől hat blokkra az alsó határon teljes erőt, 0,001 blokkal alatta nullát mértünk, bontás és visszaépítés során is. A mérés az erőfüggvényt vizsgálja. A piramis tövénél oldalról belépve a spirál láthatósága és az emelés érzete még kézi próbára vár.
+
 **Sky Anchor · Éghorgony.** Tamásnak az Ebb névről az „eb” jutott eszébe. A vízióban már szereplő Sky Anchor illik a helyhez kötött építkezéshez. A mentések miatt az azonosító továbbra is ebb_core. „A lebegési működés tetszik, jó lett.” A mozgás és a Wind Spire változatlan.
 
 **Lencsés határ.** „Ez most túl technikai, mintha bekapcsolnám a chunk borders nézetet.” A rács helyén mind a hat oldalon áttetsző hullámok futnak. A láb helyétől öt blokkon belül az Özvegy lépteit idéző fodrok erősödnek fel a határon, hogy építés közben észrevehető legyen a kilépés. Lencse nélkül továbbra is szabad a kilátás.
