@@ -191,21 +191,25 @@ public final class WidowTrial {
                 var anchor=O.above(3);
                 end.setBlockAndUpdate(anchor,EBB.defaultBlockState());
                 var tank=(EbbCore.Reservoir)end.getBlockEntity(anchor);
-                tank.setItem(8,new ItemStack(SHARD,2));
-                tank.data[0]=1;
+                tank.setItem(8,new ItemStack(SHARD,33));
+                p.openMenu(tank);
+                if(!p.containerMenu.clickMenuButton(p,4)) throw new AssertionError("Ebb purchase");
+                p.closeContainer();
                 p.teleportTo(O.getX()+5.5,O.getY()+12,O.getZ()+.5);
             });
-            c.waitFor(m->m.player.onGround() && m.player.getY()==O.getY()+4,140);
+            c.waitFor(m->AirMovement.hovering(m.player),140);
+            c.waitTicks(10);
+            double height=c.computeOnClient(m->m.player.getY());
             c.takeScreenshot("anchor");
             c.getInput().holdKeyFor(o->o.keyShift,12);
-            c.waitFor(m->m.player.getY()<O.getY()+3.95,80);
+            c.waitFor(m->m.player.getY()<height-1,80);
             restored.getServer().runOnServer(s->{
                 var end=s.getLevel(Level.END);
                 var p=end.players().getFirst();
                 var anchor=O.above(3);
                 var tank=(EbbCore.Reservoir)end.getBlockEntity(anchor);
-                if(tank.countItem(SHARD)!=1 || end.getBlockState(anchor).getValue(EbbCore.FIELD)!=1)
-                    throw new AssertionError("Ebb fuel or radius");
+                if(tank.countItem(SHARD)!=1 || end.getBlockState(anchor).getValue(EbbCore.FIELD)!=4)
+                    throw new AssertionError("Ebb purchase or size");
                 end.destroyBlock(anchor,true);
                 end.setBlockAndUpdate(B,BASIN.defaultBlockState().setValue(TidalBasin.OFFERINGS,15));
                 p.teleportTo(B.getX()+.5,82,B.getZ()-2.5);

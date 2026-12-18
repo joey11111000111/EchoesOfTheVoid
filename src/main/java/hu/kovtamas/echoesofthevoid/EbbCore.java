@@ -18,19 +18,24 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.AABB;
 import static hu.kovtamas.echoesofthevoid.GardenContent.*;
 
 final class EbbCore extends BaseEntityBlock {
     private static final MapCodec<EbbCore> CODEC=simpleCodec(EbbCore::new);
-    static final IntegerProperty FIELD=IntegerProperty.create("field",0,3);
-    static final int CAPACITY=9, CHARGE=2400;
-    static int cost(int tier) { return tier==0 ? 0 : 1<<(tier-1); }
-    static int radius(int tier) { return 8*cost(tier); }
+    static final IntegerProperty FIELD=IntegerProperty.create("field",0,8);
+    // Keep all nine inventory slots so existing stored shards survive the upgrade.
+    static final int CAPACITY=9;
+    static int width(int tier){ return tier*8; }
 
-    // Only the effective radius travels in block updates. Fuel stays on the server.
-    private static final ThreadLocal<Map<Level,Map<BlockPos,Integer>>> ACTIVE=ThreadLocal.withInitial(WeakHashMap::new);
-    static Map<BlockPos,Integer> fields(Level level) {
+    private static final ThreadLocal<Map<Level,Map<BlockPos,AABB>>> ACTIVE=ThreadLocal.withInitial(WeakHashMap::new);
+    static Map<BlockPos,AABB> fields(Level level) {
         return ACTIVE.get().getOrDefault(level,Map.of());
+    }
+
+    static boolean contains(Player player) {
+        for(var box:fields(player.level()).values()) if(box.contains(player.position())) return true;
+        return false;
     }
 
     EbbCore(Properties p) { super(p); registerDefaultState(defaultBlockState().setValue(FIELD,0)); }
@@ -50,7 +55,7 @@ final class EbbCore extends BaseEntityBlock {
 
     static final class Reservoir extends BaseContainerBlockEntity {
         private NonNullList<ItemStack> items=NonNullList.withSize(CAPACITY,ItemStack.EMPTY);
-        final int[] data=new int[2]; // requested tier, unspent charge
+        final int[] data=new int[3]; // selected tier, purchased maximum, redstone lock
         private int indexed=-1;
         Reservoir(BlockPos pos,BlockState state){ super(RESERVOIR,pos,state); }
         @Override protected Component getDefaultName(){ return EBB.getName(); }
@@ -63,47 +68,36 @@ final class EbbCore extends BaseEntityBlock {
             super.saveAdditional(out);
             ContainerHelper.saveAllItems(out,items);
             out.putInt("Range",data[0]);
-            out.putInt("Charge",data[1]);
+            out.putInt("Purchased",data[1]);
         }
         @Override protected void loadAdditional(ValueInput in){
             super.loadAdditional(in);
             items=NonNullList.withSize(CAPACITY,ItemStack.EMPTY);
             ContainerHelper.loadAllItems(in,items);
-            data[0]=Math.clamp(in.getIntOr("Range",0),0,3);
-            data[1]=Math.clamp(in.getIntOr("Charge",0),0,CHARGE);
+            data[1]=Math.clamp(in.getIntOr("Purchased",0),0,8);
+            data[0]=Math.clamp(in.getIntOr("Range",0),0,data[1]);
         }
         @Override public void setRemoved(){
             if(level!=null && indexed>0) fields(level).remove(worldPosition);
             indexed=-1;
             super.setRemoved();
         }
-        private int spend(){
-            int tier=data[0], price=cost(tier);
-            if(tier==0) return 0;
-            if(data[1]<price){
-                for(var stack:items) if(stack.is(SHARD)){
-                    stack.shrink(1);
-                    data[1]+=CHARGE;
-                    setChanged();
-                    break;
-                }
-                if(data[1]<price) return 0;
-            }
-            data[1]-=price;
-            level.getChunkAt(worldPosition).markUnsaved();
-            return tier;
-        }
         static void tick(Level level,BlockPos pos,BlockState state,Reservoir tank){
             int tier=state.getValue(FIELD);
             if(!level.isClientSide()){
-                int next=tank.spend();
+                tank.data[2]=level.hasNeighborSignal(pos) ? 1 : 0;
+                int next=tank.data[2]==0 ? tank.data[0] : 0;
                 if(next!=tier) level.setBlock(pos,state.setValue(FIELD,next),UPDATE_ALL);
                 tier=next;
             }
             if(tier==tank.indexed) return;
             var map=ACTIVE.get().computeIfAbsent(level,k->new HashMap<>());
             if(tier==0) map.remove(pos);
-            else map.put(pos.immutable(),radius(tier));
+            else {
+                int r=width(tier)/2;
+                map.put(pos.immutable(),new AABB(pos.getX()-r,pos.getY()-r,pos.getZ()-r,
+                        pos.getX()+r,pos.getY()+r,pos.getZ()+r));
+            }
             tank.indexed=tier;
         }
     }

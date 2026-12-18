@@ -14,7 +14,7 @@ import static hu.kovtamas.echoesofthevoid.GardenContent.*;
 
 final class EbbMenu extends AbstractContainerMenu {
     static final MenuType<EbbMenu> TYPE=new MenuType<>((id,inv)->
-            new EbbMenu(id,inv,new SimpleContainer(CAPACITY),new int[2]),FeatureFlags.VANILLA_SET);
+            new EbbMenu(id,inv,new SimpleContainer(CAPACITY),new int[3]),FeatureFlags.VANILLA_SET);
     static void register(){ Registry.register(BuiltInRegistries.MENU,id("ebb_core"),TYPE); }
     final Container tank;
     final int[] data;
@@ -31,7 +31,14 @@ final class EbbMenu extends AbstractContainerMenu {
     }
     @Override public boolean stillValid(Player player){ return player.mayBuild() && tank.stillValid(player); }
     @Override public boolean clickMenuButton(Player player,int tier){
-        if(tier<0 || tier>3 || player.containerMenu!=this || !stillValid(player)) return false;
+        if(tier<0 || tier>8 || player.containerMenu!=this || !stillValid(player)) return false;
+        int price=EbbCore.width(tier-data[1]);
+        if(price>0){
+            if(tank.countItem(SHARD)<price) return false;
+            for(int i=0;i<CAPACITY && price>0;i++)
+                if(tank.getItem(i).is(SHARD)) price-=tank.removeItem(i,price).getCount();
+            data[1]=tier;
+        }
         data[0]=tier;
         tank.setChanged();
         return true;

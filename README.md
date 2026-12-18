@@ -22,9 +22,9 @@ Halál után ugyanabban a világban ismét megérintheted a medencét. A készle
 
 A győzelem után jobb kattintással veheted ki az Apálymagot. Ha nincs szabad helyed, a medencében marad. A korábbi mentésben szélszívbe illesztett mag üres kézzel, jobb kattintással visszavehető.
 
-Tedd le az Apálymagot az építkezés szintjére, és kattints rá jobb gombbal. A kilenc rekeszbe Shift+kattintással is betehetsz gravititszilánkokat. Válassz 8, 16 vagy 32 blokkos sugarat. Egy szilánk rendre 120, 60 vagy 30 másodpercig elég. A Ki gomb szünetelteti a fogyasztást, a betöltött területen aktív mag akkor is fogyaszt, ha nincs rajta játékos. A menü mutatja a hátralévő időt.
+Tedd le az Apálymagot, majd jobb kattintással nyisd meg a menüt. Tölts be gravititszilánkokat, válassz 8–64 blokkos oldalhosszt nyolcas lépésekben, majd hagyd jóvá. Az első feloldás annyi szilánkot kér, mint az oldalhossz. Később csak az eddigi legnagyobb méret fölötti különbséget fizeted. A kisebb méretek és a kikapcsolás ingyenesek. A mag működés közben nem fogyaszt. Kibányászáskor a feloldások elvesznek, a fel nem használt szilánkok kiesnek. Régi üzemanyagos magot újra be kell állítani.
 
-A blokk tetejével egy szintben kör alakú járófelület tart meg. A fejeden viselt Echo Lens halványan kirajzolja a peremét. **Guggoláskor átesel rajta, elytrás siklás közben sem fog meg.** Ha kifogy a töltet, megszűnik a felület. Kibányászáskor a mag és a tartalék szilánkok kiesnek, a már megkezdett szilánk maradéka elvész.
+A kockában felszerelés nélkül is lebegsz. Space emel, Shift süllyeszt, elengedve megállsz. A nyitott elytrát a mező nem fékezi. A Visszhanglencse megmutatja a határokat. **Bármilyen redstone-jel kikapcsolja a lebegést**, a jel megszűnésekor visszatér a kiválasztott méret.
 
 </details>
 

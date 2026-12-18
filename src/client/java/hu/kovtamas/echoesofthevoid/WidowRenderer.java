@@ -39,19 +39,35 @@ final class WidowRenderer {
         float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var g=new WidowRenderer(c,mc.level.getGameTime()+partial);
         for(var w:bosses) g.widow(w,w.getPosition(partial).add(0,1.05,0));
-        if(lens) fields.forEach((pos,r)->{
-            var o=Vec3.atBottomCenterOf(pos).add(0,1.015,0);
-            if(g.eye.distanceToSqr(o)>128*128) return;
-            g.ring(o,r-.06,.06,MINT,84);
-            for(int i=0;i<32;i++){
-                double a=i*PI/16;
-                var p=o.add(polar(a,r-.22));
-                var d=polar(a,.19);
-                var b=polar(a+PI/2,.055);
-                g.quad(p.subtract(d),p.add(b),p.add(d),p.subtract(b),ICE,114);
+        if(lens) fields.values().forEach(box->{
+            if(box.distanceToSqr(g.eye)>128*128) return;
+            Vec3[] axes={X,Y,new Vec3(0,0,1)};
+            var origin=new Vec3(box.minX,box.minY,box.minZ);
+            double size=box.getXsize();
+            // Trace all twelve edges and add faint guide lines on the six faces.
+            for(int i=0;i<3;i++){
+                var along=axes[i].scale(size);
+                var u=axes[(i+1)%3];
+                var v=axes[(i+2)%3];
+                for(double side:new double[]{0,size}){
+                    for(int offset=0;offset<=size;offset+=8){
+                        boolean edge=offset==0 || offset==size;
+                        var p=origin.add(u.scale(side)).add(v.scale(offset));
+                        g.guide(p,along,v,edge);
+                        p=origin.add(v.scale(side)).add(u.scale(offset));
+                        g.guide(p,along,u,edge);
+                    }
+                }
             }
         });
         c.bufferSource().endBatch(RenderTypes.debugQuads());
+    }
+    private void guide(Vec3 start,Vec3 along,Vec3 transverse,boolean edge){
+        var half=transverse.scale(edge?.024:.009);
+        var a=start.subtract(half);
+        var b=start.add(half);
+        quad(a,b,b.add(along),a.add(along),MINT,edge?108:38);
+        quad(a,a.add(along),b.add(along),b,MINT,edge?108:38);
     }
     private WidowRenderer(LevelRenderContext c,double time) {
         out=c.bufferSource().getBuffer(RenderTypes.debugQuads());

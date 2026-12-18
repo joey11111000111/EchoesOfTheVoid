@@ -18,12 +18,6 @@ public final class EchoSurface {
                 floor=w.center().y-Widow.DEPTH;
             }
         }
-        if(!player.isShiftKeyDown() && !player.isFallFlying()) for(var entry:EbbCore.fields(level).entrySet()) {
-            var pos=entry.getKey();
-            double h=pos.getY()+1;
-            if(y>=h && y+motion.y<=h && Math.hypot(player.getX()-pos.getX()-.5,
-                    player.getZ()-pos.getZ()-.5)<=entry.getValue()) floor=Math.max(floor,h);
-        }
         if(y<floor || y+motion.y>floor) return motion;
         player.resetFallDistance();
         return new Vec3(motion.x,floor-y,motion.z);

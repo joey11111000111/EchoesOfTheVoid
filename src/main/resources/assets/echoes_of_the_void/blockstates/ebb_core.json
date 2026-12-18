@@ -11,6 +11,21 @@
     },
     "field=3": {
       "model": "echoes_of_the_void:block/ebb_awake"
+    },
+    "field=4": {
+      "model": "echoes_of_the_void:block/ebb_awake"
+    },
+    "field=5": {
+      "model": "echoes_of_the_void:block/ebb_awake"
+    },
+    "field=6": {
+      "model": "echoes_of_the_void:block/ebb_awake"
+    },
+    "field=7": {
+      "model": "echoes_of_the_void:block/ebb_awake"
+    },
+    "field=8": {
+      "model": "echoes_of_the_void:block/ebb_awake"
     }
   }
 }

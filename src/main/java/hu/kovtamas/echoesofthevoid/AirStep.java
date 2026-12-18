@@ -35,7 +35,9 @@ public final class AirStep {
         boolean jump = input.jump();
         boolean tapped = jump && !pressed;
         pressed = jump;
-        if (!canUseBoots(player)) {
+        boolean hovering = AirMovement.hovering(player);
+        if (hovering) player.resetFallDistance();
+        if (hovering || !canUseBoots(player)) {
             available = false;
             releasedInAir = false;
             return;
