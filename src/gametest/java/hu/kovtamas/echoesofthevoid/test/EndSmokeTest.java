@@ -110,7 +110,6 @@ public final class EndSmokeTest implements FabricClientGameTest {
             context.waitTicks(4);
             input.holdKeyFor(o -> o.keyJump, 2);
             context.waitTicks(2);
-            input.holdKey(o -> o.keyShift);
             context.waitTicks(1);
             input.holdKeyFor(o -> o.keyJump, 2);
             context.waitFor(c -> c.player.getY() > 106 && !c.player.isFallFlying(), 20);
@@ -120,18 +119,17 @@ public final class EndSmokeTest implements FabricClientGameTest {
             if (context.computeOnClient(c -> c.player.isFallFlying() || c.player.getDeltaMovement().y > 0)) {
                 throw new AssertionError("Spent step deployed wings or granted a third jump");
             }
-            input.releaseKey(o -> o.keyShift);
             context.waitFor(c -> c.player.onGround(), 60);
-            // The player can release crouch and open the wings during that same jump.
+            // The player can hold crouch and open the wings during that same jump.
             context.waitTicks(5);
             input.holdKeyFor(o -> o.keyJump, 2);
-            input.holdKey(o -> o.keyShift);
             context.waitTicks(3);
             input.holdKeyFor(o -> o.keyJump, 2);
             context.waitFor(c -> c.player.getY() > 106 && !c.player.isFallFlying(), 20);
-            input.releaseKey(o -> o.keyShift);
+            input.holdKey(o -> o.keyShift);
             context.waitFor(c -> c.player.getDeltaMovement().y < -0.05, 20);
             input.holdKeyFor(o -> o.keyJump, 2);
+            input.releaseKey(o -> o.keyShift);
             context.waitFor(c -> c.player.isFallFlying(), 12);
             server.runCommand("execute in minecraft:the_end run tp @a 8.5 104 8.5");
             context.waitFor(c -> c.player.onGround() && !c.player.isFallFlying());
@@ -173,12 +171,14 @@ public final class EndSmokeTest implements FabricClientGameTest {
             server.runCommand("gamemode spectator @a");
             server.runCommand("execute in minecraft:the_end run fill 6 103 6 10 103 10 minecraft:air");
             context.waitFor(c -> sound.get() == null || !c.getSoundManager().isActive(sound.get()), 40);
-            // Even with the boots equipped, the ordinary jump button must still open an elytra.
+            // Without boots the ordinary jump button still opens an elytra.
+            server.runCommand("item replace entity @a armor.feet with air");
             server.runCommand("execute in minecraft:the_end run tp @a 8.5 130 8.5 0 0");
             server.runCommand("gamemode survival @a");
             context.waitFor(c -> c.player.getY() > 120 && c.player.getDeltaMovement().y < -0.15);
             input.holdKeyFor(o -> o.keyJump, 2);
             context.waitFor(c -> c.player.isFallFlying(), 35);
+            server.runCommand("item replace entity @a armor.feet with echoes_of_the_void:drift_boots");
             server.runCommand("gamemode spectator @a");
             server.runCommand("item replace entity @a armor.chest with minecraft:air");
             server.runCommand("execute in minecraft:overworld run tp @a 0 120 0");

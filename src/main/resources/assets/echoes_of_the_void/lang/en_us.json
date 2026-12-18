@@ -1,4 +1,5 @@
 {
+  "enchantment.echoes_of_the_void.updraft": "Updraft",
   "block.echoes_of_the_void.tidal_basin": "Tidal Basin",
   "item.echoes_of_the_void.tide_antler": "Shed Tide Antler",
   "item.echoes_of_the_void.bell_plate": "Shed Bell Plate",
@@ -19,8 +20,8 @@
   "echoes.basin.peaceful": "The Widow sleeps on Peaceful.",
   "echoes.basin.won": "The Ebb Core awaits in the basin.",
   "block.echoes_of_the_void.aetherstone": "Aetherstone",
-  "block.echoes_of_the_void.gale_heart": "Gale Heart",
-  "item.echoes_of_the_void.gale_crystal": "Gale Crystal",
+  "block.echoes_of_the_void.gale_heart": "Heart of the Wind Spire",
+  "item.echoes_of_the_void.gale_crystal": "Crown of the Wind Spire",
   "item.echoes_of_the_void.echo_lens": "Echo Lens",
   "block.echoes_of_the_void.dusk_petal": "Dusk Petal",
   "biome.echoes_of_the_void.whispering_gardens": "Whispering Gardens",

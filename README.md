@@ -57,7 +57,7 @@ A sablon a `run-dragon/template` könyvtárban marad. Minden indítás új `run-
 
 Indítsd el a [Play.bat](Play.bat) fájlt, majd nyomd meg az **1**-et. A negyedik próba a `run-yard/saves/InvertedPeaksIV` mappába ment. A **2–4** menüpontban a három korábbi hegyvidéki mentésedet találod, a legújabbtól a legrégebbi felé. Minden világ a friss moddal nyílik meg. Az első látképhez érdemes megvárni a távoli szigetek betöltését. Az új világ 22 chunkos látótávolsággal indul, ezt a videóbeállítások között csökkentheted.
 
-Az elytra és a csizma már rajtad van. A lencse a gyorselérési sávban vár, hogy először szabadon láthasd a tájat. Sétálj le a peremről, majd nyomj egy Space-t. A szélhez vedd fel a lencsét a sisak helyére. A mély sodrásokból kilépve kevés magasságod marad, legyen kéznél rakéta. Békés túlélő mód, megtartott felszerelés, kikapcsolt esési sérülés. A void továbbra is halálos.
+Az elytra és a csizma már rajtad van. A lencse a gyorselérési sávban vár, hogy először szabadon láthasd a tájat. Sétálj le a peremről, majd nyomj Shift + Space-t, és engedd fel a Shiftet. A szélhez vedd fel a lencsét a sisak helyére. A mély sodrásokból kilépve kevés magasságod marad, legyen kéznél rakéta. Békés túlélő mód, megtartott felszerelés, kikapcsolt esési sérülés. A void továbbra is halálos.
 
 A harmadik és a negyedik próba rajthelyére az `/execute in minecraft:the_end run tp @s -1591.5 138 6709.5 0 5` paranccsal térhetsz vissza. A két régebbi világban a cél `-1661.5 116 6780.5 -20 1`. A *What the Sea Remembers* szünetekkel szól. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. A két változat külön is meghallgatható.
 
@@ -87,7 +87,7 @@ Tartsd nyomva az ugrást (alapból Space) 1,2 másodpercig. A vékony csík töl
 
 Egy utazás alatt egyszer kérhetsz sikeresen emelést. A következőhöz újra fel kell szállnod, és az előző sikeres kérés óta három percnek kell eltelnie a világban. A várakozás játékosonként számít, másik bálnára szállva és újranyitás után is.
 
-A bálna nagyjából 17,5 másodperc alatt úszik oda. Amíg rajta maradsz, köröz a feláramlásban. A Shift megnyomásával szállhatsz le róla. Legyen rajtad elytra, és amikor zuhanni kezdesz, nyisd ki a Space-szel. Engedd fel a Shiftet, hogy működjön az emelés. A termik egy ideig tovább él, később fokozatosan elcsendesedik.
+A bálna nagyjából 17,5 másodperc alatt úszik oda. Amíg rajta maradsz, köröz a feláramlásban. A Shift megnyomásával szállhatsz le róla. Legyen rajtad elytra, és amikor zuhanni kezdesz, nyisd ki Shift + Space-szel. Engedd fel a Shiftet, hogy működjön az emelés. A termik egy ideig tovább él, később fokozatosan elcsendesedik.
 
 </details>
 
@@ -120,9 +120,15 @@ A kapu mellett ugorj fel, a csúcsponton nyisd ki az elytrát, és körözz a 20
 
 ## Wind Spire · saját feláramlás
 
-A [Play.bat](Play.bat) 6-os menüpontja a WindSpirePyramid próbavilágot nyitja meg. A nagy szerkezet készen áll, a szélszív mellett találod a kapcsolót. Nézz felfelé a lencsével. Ugrás után a csúcsponton nyomj újra Space-t a szárnynyitáshoz. A Shift + Space a széljáró csizmáé. A szalagok lencse nélkül láthatatlanok, a felszerelt kristály és az építmény látható marad.
+A [Play.bat](Play.bat) 6-os menüpontja a WindSpireUpdraft próbavilágot nyitja meg. A korábbi WindSpirePyramid mentés külön megmarad. A középső térből négy szinten érhetsz el erkélyeket. A kapcsoló a torony szívénél van. Induláskor a II. fokozatot viseled, az I., III. és a sima csizma a felszerelésedben van.
 
-**Építés.** A legfelső réteg egy 5×5-ös, éterkőből (Aetherstone) épített gyűrű. A szélszív (Gale Heart) pontosan középre kerüljön a gyűrűvel egy szintben. A sarkok és a szélszív körüli padló szabadon választhatók. Középre, a szélszívre szereld fel jobb kattintással a szélkristályt (Gale Crystal). Az alábbi kis mintán az E az éterkő, az S a szélszív, a pont szabadon választható hely.
+**Drift Boots és Updraft.** A széljáró csizma nyitott szárny nélkül javítja a levegőbeli irányítást. A rásegítés a termikekben kétszeres, a csizma ott az esést is megfogja. A Wind Spire és a természetes termik csizma nélkül nem véd. Egyik sem ad ugrásbónuszt.
+
+A csizmára varázsasztalnál tehetsz Feláramlást (Updraft I–III). Termikben tartsd nyomva a Space-t az emelkedéshez, engedd el a lassú süllyedéshez, Shiftet nyomva gyorsabban ereszkedsz. Az emelkedés rendre 3, 6 és 9 blokk másodpercenként. A termiken kívül vagy varázslat nélkül a második Space a légi lépés. A vízszintes sodrásokhoz továbbra is szárny kell.
+
+**Elytra.** A levegőben tartsd nyomva a Shiftet, és nyomd meg a Space-t, utána engedd fel a Shiftet a rásegítéshez. Széljáró csizma nélkül a Space önmagában is nyitja a szárnyat. A szalagok lencse nélkül láthatatlanok, a felszerelt kristály és az építmény látható marad.
+
+**Építés.** A legfelső réteg egy 5×5-ös, éterkőből (Aetherstone) épített gyűrű. A széltorony szíve (Heart of the Wind Spire) pontosan középre kerüljön a gyűrűvel egy szintben. A sarkok és a szélszív körüli padló szabadon választhatók. Középre, a szélszívre szereld fel jobb kattintással a széltorony koronáját (Crown of the Wind Spire). Az alábbi kis mintán az E az éterkő, az S a szélszív, a pont szabadon választható hely.
 
 ```text
 .EEE.
@@ -146,13 +152,13 @@ A legnagyobb hiánytalan fokozat működik. A szélszívre érkező redstone-jel
 
 **Receptek.** Két gyöngyház és két End Stone egy 2×2-es sakktáblamintában négy éterkövet ad. A szélszívhez középre tegyél egy purpurblokkot, a sarkokba égselymet, a fennmaradó négy helyre árapálygyöngyöt. A szélkristályhoz egy árapálygyöngy köré négy gravititszilánkot rakj gyémánt alakban.
 
-**Zuhanás.** Nyitott elytra nélkül a Wind Spire erősíti az ugrást és a légi lépést, zuhanáskor fokozatosan fékez. A biztonságos érkezéshez idő kell a légoszlopban. Késői belépéskor még érhet sebzés. A kipróbálható mentésben az esési sérülés alapból ki van kapcsolva. A platformra az `/execute in minecraft:overworld run tp @s 8.5 116 15.5 180 20` paranccsal térhetsz vissza.
+A kipróbálható mentésben az esési sérülés alapból ki van kapcsolva. A platformra az `/execute in minecraft:overworld run tp @s 8.5 116 15.5 180 20` paranccsal térhetsz vissza.
 
 ## Void Currents · repülési próba Windows alatt
 
 A [Play.bat](Play.bat) menüjében válaszd a 7-est. A konzol maradjon nyitva. A külön világod a `run-currents/saves/VoidCurrents/` könyvtárban marad. Első alkalommal a felszerelés már rajtad van.
 
-1. Nézz vízszintesen a világító sáv mentén, sétálj le a peremről, majd zuhanás közben nyomj egy Space-t. A Shift + Space a csizmáé maradt.
+1. Nézz vízszintesen a világító sáv mentén, sétálj le a peremről, majd zuhanás közben nyomj Shift + Space-t, majd engedd fel a Shiftet.
 2. Célozd meg a fölfelé futó szalagok közös tengelyét. A ferde termik közepét emelkedés közben is kövesd. A teljes szélességükben szabad void fölötti termikek Y=0-ról indulnak, a többiek Y=12-ről. Az alsó határon az emelés még nulla. A következő 20 blokkban erősödik, Y=200 fölött fokozatosan gyengül és Y=235-nél elfogy. A széleken is gyengébb. Ha messze a következő termik, gyűjts magasságot egy széles ívvel. Fentről messzebbre látszanak a szalagok is.
 3. A vízszintes szalagok közé bárhol berepülhetsz. Fordulj a fények mozgásának irányába, nézz vízszintesen és kövesd a kanyarokat. A teljes erejű sodrás közepén megtartod a magasságod. Oldalt bármikor kisorolhatsz. A Shiftet nyomva tartva mindkét fajta rásegítést elengedheted.
 4. Az Echo Lens láthatóvá teszi a szelet, a repülés erejét nem módosítja. A sisak helyére kerül. A recept felső sora három Sky Silk, az alatta lévő üveg, endergyöngy, üveg.
@@ -176,7 +182,7 @@ A [Play.bat](Play.bat) menüjében válaszd a 8-ast. A konzolablakot játék kö
 
 1. A széljáró csizma már rajtad van. Ugorj, engedd fel az ugrásgombot, majd a levegőben nyomd meg még egyszer. Földet érés után újra működik.
 2. Keress felfelé szálló fényeket. Dobj közéjük egy blokkot, aztán lépj be te is. Guggolással ereszkedhetsz, oldalra mozdulva kiléphetsz.
-3. Vedd fel az elytrát a második helyről. A levegőben az ugrás nyitja a szárnyat. Ha ehelyett légi lépést szeretnél, tartsd lenyomva a guggolást, és úgy ugorj (alapból Shift + Space). Újabb lépésre csak földet érés után van lehetőség. A guggolást felengedve ugyanabban az ugrásban is szárnyat nyithatsz.
+3. Vedd fel az elytrát a második helyről. A csizma mellett a Shift + Space nyitja a szárnyat. Újabb légi lépésre csak földet érés után van lehetőség.
 
 A szélvirág halk, térbeli hangja a blokkok hangerejével állítható. A kert háttérszele ettől független. Az újonnan előkészített próba tartalmaz munkapadot és két bőrt is, a korábbi mentés felszerelését az indító érintetlenül hagyja.
 

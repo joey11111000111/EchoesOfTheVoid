@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 public final class AirStep {
@@ -24,8 +23,12 @@ public final class AirStep {
         });
     }
 
-    public static boolean canUseBoots(Player player) {
-        return player.getItemBySlot(EquipmentSlot.FEET).is(GardenContent.BOOTS)
+    public static boolean wearingBoots(Player player) {
+        return player.getItemBySlot(EquipmentSlot.FEET).is(GardenContent.BOOTS);
+    }
+
+    static boolean canUseBoots(Player player) {
+        return wearingBoots(player)
                 && !player.getAbilities().mayfly && !player.isPassenger() && !player.isInLiquid()
                 && !player.onClimbable() && !player.isFallFlying() && player.isAlive();
     }
@@ -36,7 +39,8 @@ public final class AirStep {
         boolean tapped = jump && !pressed;
         pressed = jump;
         boolean hovering = AirMovement.hovering(player);
-        if (hovering) player.resetFallDistance();
+        boolean thermal = !hovering && canUseBoots(player) && AirMovement.inThermal(player);
+        if (hovering || thermal) player.resetFallDistance();
         if (hovering || !canUseBoots(player)) {
             available = false;
             releasedInAir = false;
@@ -48,12 +52,11 @@ public final class AirStep {
         } else if (!jump) {
             releasedInAir = true;
         } else if (available && releasedInAir && tapped) {
-            if (!input.shift() && LivingEntity.canGlideUsing(player.getItemBySlot(EquipmentSlot.CHEST),
-                    EquipmentSlot.CHEST)) return;
+            if (input.shift() || (thermal && AirMovement.updraft(player) > 0)) return;
             available = false;
             // Walking and sprinting are client-driven. The server's own delta may be zero.
             var v = player.getKnownMovement();
-            player.setDeltaMovement(v.x, Math.max(v.y, 0.52 + WindSpire.jumpBonus(player)), v.z);
+            player.setDeltaMovement(v.x, Math.max(v.y, 0.52), v.z);
             player.hurtMarked = true;
             player.resetFallDistance();
             player.level().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY(), player.getZ(),

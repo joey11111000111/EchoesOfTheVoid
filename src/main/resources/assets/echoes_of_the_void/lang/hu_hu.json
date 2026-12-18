@@ -1,4 +1,5 @@
 {
+  "enchantment.echoes_of_the_void.updraft": "Feláramlás",
   "block.echoes_of_the_void.tidal_basin": "Árapálymedence",
   "item.echoes_of_the_void.tide_antler": "Elhullajtott agancság",
   "item.echoes_of_the_void.bell_plate": "Levedlett páncéllemez",
@@ -19,8 +20,8 @@
   "echoes.basin.peaceful": "Békés módban az Özvegy alszik.",
   "echoes.basin.won": "Az Apálymag a medencében vár.",
   "block.echoes_of_the_void.aetherstone": "Éterkő",
-  "block.echoes_of_the_void.gale_heart": "Szélszív",
-  "item.echoes_of_the_void.gale_crystal": "Szélkristály",
+  "block.echoes_of_the_void.gale_heart": "A széltorony szíve",
+  "item.echoes_of_the_void.gale_crystal": "A széltorony koronája",
   "item.echoes_of_the_void.echo_lens": "Visszhanglencse",
   "block.echoes_of_the_void.dusk_petal": "Alkonyszirom",
   "biome.echoes_of_the_void.whispering_gardens": "Suttogó kertek",

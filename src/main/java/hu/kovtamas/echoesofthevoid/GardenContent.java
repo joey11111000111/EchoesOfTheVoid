@@ -101,7 +101,7 @@ final class GardenContent {
             .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD)
                     .setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, id("echo_lens")))
                     .setDamageOnHurt(false).build()));
-    static final Item BOOTS = item("drift_boots", Item::new, new Item.Properties().stacksTo(1)
+    static final Item BOOTS = item("drift_boots", Item::new, new Item.Properties().stacksTo(1).enchantable(15)
             .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.FEET)
                     .setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, id("drift")))
                     .setDamageOnHurt(false).build()));
@@ -135,7 +135,6 @@ final class GardenContent {
         }
         EbbMenu.register();
         AirStep.register();
-        WindSpire.register();
         DragonWind.register();
         WindTides.register();
         GardenFeature.register();

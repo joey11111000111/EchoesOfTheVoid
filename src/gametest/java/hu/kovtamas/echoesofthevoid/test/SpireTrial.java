@@ -1,7 +1,7 @@
 package hu.kovtamas.echoesofthevoid.test;
 
 import java.util.Arrays;
-import hu.kovtamas.echoesofthevoid.WindSpire;
+import hu.kovtamas.echoesofthevoid.MobilityTrial;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
@@ -126,9 +126,6 @@ final class SpireTrial {
     private void checkNetherLift(int height) {
         walk(height);
         context.waitFor(c -> c.player.getDeltaMovement().y < -0.14);
-        if (context.computeOnClient(c -> WindSpire.jumpBonus(c.player)) < 0.25f) {
-            throw new AssertionError("Missing lift at Y=" + height);
-        }
         server.runCommand("item replace entity @a armor.chest with minecraft:elytra");
         context.waitFor(c -> c.player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA));
         context.getInput().holdKeyFor(o -> o.keyJump, 2);
@@ -165,19 +162,20 @@ final class SpireTrial {
         context.waitFor(c -> !c.player.isSpectator());
     }
 
-    private void jump(boolean boosted) {
+    private void jump(boolean active) {
         walk(y+1);
         context.waitFor(c -> c.player.onGround());
         context.waitTicks(8);
         context.getInput().holdKeyFor(o -> o.keyJump, 2);
         context.waitFor(c -> c.player.getDeltaMovement().y < 0, 30);
         double h = context.computeOnClient(c -> c.player.getY()) - y - 1;
-        System.out.println("Spire jump " + boosted + " height " + h);
-        if (boosted ? h < 3 || h > 4.1 : h > 1.5) throw new AssertionError("Unexpected jump " + h);
+        System.out.println("Spire jump " + active + " height " + h);
+        if (h < .9 || h > 1.5) throw new AssertionError("Unexpected jump " + h);
         context.waitFor(c -> c.player.onGround(), 60);
     }
 
     private void land() {
+        server.runCommand("item replace entity @a armor.feet with echoes_of_the_void:drift_boots");
         walk(y+62);
         context.waitFor(c -> c.player.getY() < y+10, 160);
         double v = context.computeOnClient(c -> c.player.getDeltaMovement().y);
@@ -194,8 +192,10 @@ final class SpireTrial {
         context.waitFor(c -> c.player.onGround());
         context.waitTicks(10);
         context.getInput().holdKeyFor(o -> o.keyJump, 2);
-        context.waitFor(c -> c.player.getY() > y+4 && c.player.getDeltaMovement().y < 0);
+        context.waitFor(c -> c.player.getY() > y+1.8 && c.player.getDeltaMovement().y < 0);
+        context.getInput().holdKey(o -> o.keyShift);
         context.getInput().holdKeyFor(o -> o.keyJump, 2);
+        context.getInput().releaseKey(o -> o.keyShift);
         context.waitFor(c -> c.player.isFallFlying(), 15);
         context.waitTicks(31);
         context.runOnClient(c -> {
@@ -208,29 +208,26 @@ final class SpireTrial {
         });
     }
 
-    private void lateEntry() {
-        set(7, 8, "minecraft:redstone_block");
-        power(0);
+    private void barefoot() {
         walk(y+14);
-        context.waitFor(c -> c.player.getY() < y+7, 40);
-        set(7, 8, "echoes_of_the_void:nacre");
         context.waitFor(c -> c.player.onGround(), 30);
         context.waitTicks(3);
         float hp = context.computeOnClient(c -> c.player.getHealth());
-        System.out.println("Late entry hp " + hp);
-        if (hp >= 20 || hp <= 0) throw new AssertionError("Late-entry damage");
+        System.out.println("Barefoot hp " + hp);
+        if (hp >= 20 || hp <= 0) throw new AssertionError("Barefoot damage");
         server.runCommand("effect give @a minecraft:instant_health 1 4 true");
         context.waitFor(c -> c.player.getHealth() == 20);
     }
 
     private void step() {
+        server.runCommand("item replace entity @a armor.chest with minecraft:elytra");
         server.runCommand("item replace entity @a armor.feet with echoes_of_the_void:drift_boots");
         context.waitTicks(10);
         var input = context.getInput();
         input.holdKeyFor(o -> o.keyJump, 2);
-        context.waitFor(c -> c.player.getY() > y+4 && c.player.getDeltaMovement().y < 0, 30);
+        context.waitFor(c -> c.player.getY() > y+1.8 && c.player.getDeltaMovement().y < 0, 30);
         input.holdKeyFor(o -> o.keyJump, 2);
-        context.waitFor(c -> c.player.getY() > y+8, 25);
+        context.waitFor(c -> c.player.getY() > y+3 && !c.player.isFallFlying(), 25);
         context.waitFor(c -> c.player.onGround(), 60);
     }
 
@@ -308,9 +305,10 @@ final class SpireTrial {
             sky.power(15);
             server.runCommand("item replace entity @a armor.head with air");
             sky.jump(true);
+            sky.barefoot();
             sky.land();
-            sky.lateEntry();
             sky.step();
+            MobilityTrial.run(context,server);
             sky.pyramid(3);
             sky.tier(3);
             sky.run("setblock 8 113 8 air");
@@ -347,6 +345,11 @@ final class SpireTrial {
             }
             server.runCommand("item replace entity @a armor.head with echoes_of_the_void:echo_lens");
             server.runCommand("item replace entity @a armor.feet with echoes_of_the_void:drift_boots");
+            MobilityTrial.equip(server);
+            for (int h : new int[]{122,130,142,158}) {
+                sky.run("fill 3 "+h+" 3 13 "+h+" 5 minecraft:purpur_block");
+                sky.run("fill 3 "+h+" 11 13 "+h+" 13 minecraft:purpur_block");
+            }
             server.runCommand("give @a " + HEART + " 3");
             server.runCommand("give @a " + CRYSTAL + " 3");
             server.runCommand("give @a " + STONE + " 144");

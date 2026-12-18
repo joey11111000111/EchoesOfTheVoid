@@ -6,9 +6,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -97,28 +95,6 @@ public final class WindSpire {
         // Off-axis roofs and bridge decks must not pin the glider against a ceiling.
         if (power > 0 && !player.level().noCollision(player, player.getBoundingBox().expandTowards(0, 2, 0))) return 0;
         return power;
-    }
-
-    public static float jumpBonus(Player player) {
-        return (float)(0.32 * strength(player));
-    }
-
-    static void register() {
-        var braking = new WeakHashMap<ServerPlayer, Double>();
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for (var player : server.getPlayerList().getPlayers()) {
-                double force = strength(player);
-                double speed = player.getKnownMovement().y;
-                if (force <= 0 || player.isFallFlying() || player.onGround() || speed >= 0) {
-                    braking.remove(player);
-                    continue;
-                }
-                // A last-second entry cannot erase a long fall. Require time AND a safe approach speed.
-                double exposure = Math.min(7, braking.getOrDefault(player, 0.0) + force);
-                braking.put(player, exposure);
-                if (exposure >= 7 && speed >= -1.12) player.resetFallDistance();
-            }
-        });
     }
 
     private WindSpire() {}

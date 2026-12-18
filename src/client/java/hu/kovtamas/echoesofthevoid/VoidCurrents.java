@@ -30,15 +30,7 @@ public final class VoidCurrents {
             var player = client.player;
             if (player == null || client.isPaused() || player.isPassenger()
                     || player.getAbilities().flying || player.isInLiquid()) return;
-            if (!player.isFallFlying()) {
-                var v = player.getDeltaMovement();
-                if (v.y < -1.0) {
-                    double brake = Math.min(-1.0 - v.y, 0.34 * WindSpire.strength(player));
-                    if (brake > 0) player.setDeltaMovement(v.x, v.y + brake, v.z);
-                }
-                return;
-            }
-            if (player.isShiftKeyDown()) return;
+            if (!player.isFallFlying() || player.isShiftKeyDown()) return;
             var winds = player.level().dimension() == Level.END
                     ? FlightWind.nearby(player.level(),player.position()) : null;
             fly(player, winds);
