@@ -7,12 +7,12 @@ from urllib.request import urlopen
 import numpy as np
 from scipy import signal
 import soundfile as sf
-from score import CELLO, SPARK, HARP, HORIZON
+from score import CELLO, SPARK, HARP, HORIZON, SWELLS, HALO
 
 RATE = 44100
 LENGTH = 122
 CACHE = Path("build/spark")
-OUT = Path("build/still_here_ii.wav")
+OUT = Path("build/still_here_iii.wav")
 RNG = np.random.default_rng(180612)
 TAU = np.pi * 2
 
@@ -161,10 +161,10 @@ def pluck(bus, start, key, level, length, melody):
         x /= rms(x[:samples(.32)])
         # Let the short unstressed syllables fall away.
         x *= .84 + .16 * smooth((length - .23) / .62)
-        x *= (.94 - .20 * close) * smooth((t[-1] - t) / 1.1)
-        if key in (70, 74, 77):
+        x *= (.89 - .15 * close) * smooth((t[-1] - t) / 1.1)
+        if key in (70, 72, 73, 74, 77):
             x *= .92
-        if start < 31:
+        if start < 24:
             x *= .83
     else:
         x *= .87 * smooth((t[-1] - t) / 1.7)
@@ -194,28 +194,14 @@ def voices(bus):
                     pan + side * .28)
 
     # In the distance the resonance arrives before the string is touched.
-    for end, note, duration, gain, pan in [
-        (4.26, "A4", 4.2, .12, .43), (14.78, "E5", 5.1, .16, -.64),
-        (27.84, "D5", 6.7, .19, .62), (36.49, "F5", 3.8, .13, -.42),
-        (50.83, "A5", 4.9, .17, .54), (67.7, "D5", 6.7, .17, -.5),
-        (72.15, "A4", 5.3, .19, .52), (86.1, "A5", 6.9, .24, -.64),
-        (88.54, "D5", 4.7, .17, .61), (113.55, "D5", 6.2, .085, .54),
-    ]:
+    for end, note, duration, gain, pan in SWELLS:
         t = clock(duration)
         rev = play("harp", midi(note), t * .5)[::-1]
         rev = band(rev, 180, 2800) * smooth(t / 1.8) * smooth((duration - t) / .86)
         put(bus, end - duration, rev * gain / rms(rev), pan)
 
     # High, slowly beating partials drift across the pauses between phrases.
-    for onset, duration, note, gain, direction in [
-        (.05, 8, "E5", .065, -1), (7.4, 8.6, "A5", .091, 1),
-        (17, 15, "A5", .115, -1), (21, 10.6, "D5", .154, 1),
-        (43, 13, "D5", .082, 1), (54.5, 9.5, "E5", .113, -1),
-        (62.3, 10, "A5", .139, 1), (64, 11.6, "E5", .166, -1),
-        (66, 7.5, "D6", .081, 1), (76, 11, "C5", .088, -1),
-        (81, 13, "D5", .159, 1), (86, 9, "A5", .128, -1),
-        (109.9, 10, "E5", .047, -1), (112.7, 8, "A5", .04, 1),
-    ]:
+    for onset, duration, note, gain, direction in HALO:
         t = clock(duration)
         envelope = gain * np.sin(np.pi * t / duration) ** 2
         f = 440 * 2 ** ((midi(note) - 69) / 12)
@@ -269,7 +255,7 @@ def render():
     assert np.isfinite(mix).all()
     mix = np.tanh(.111 * mix)
     # Match the first recording's listening level for comparison.
-    mix *= min(10 ** (1.5 / 20), .86 / np.max(abs(mix)))
+    mix *= min(10 ** (.4 / 20), .86 / np.max(abs(mix)))
     sf.write(OUT, mix, RATE, subtype="PCM_24")
     print("Written", OUT, len(mix) / RATE, "seconds")
 
