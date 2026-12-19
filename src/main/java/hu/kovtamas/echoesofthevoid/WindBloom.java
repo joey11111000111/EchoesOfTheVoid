@@ -1,11 +1,14 @@
 package hu.kovtamas.echoesofthevoid;
 
 import com.mojang.serialization.MapCodec;
+import java.util.ArrayList;
 import java.util.WeakHashMap;
+import java.util.function.Supplier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -15,6 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,7 +45,11 @@ final class WindBloom extends BaseEntityBlock {
         private static final WeakHashMap<ServerPlayer, BlockPos> LAST_BLOOM = new WeakHashMap<>();
         private static final int HEIGHT = 17;
         private static final double RADIUS = 2.15;
+        private static final EntityTypeTest<Entity, ItemEntity> ITEMS = EntityTypeTest.forClass(ItemEntity.class);
+        static Supplier<Vec3> camera = () -> null;
         private final Vec3 source;
+        private ArrayList<ItemEntity> items;
+        private AABB bounds;
         private int height = -1;
 
         Current(BlockPos pos, BlockState state) {
@@ -54,6 +62,11 @@ final class WindBloom extends BaseEntityBlock {
             return new Vec3(source.x, Math.clamp(listener.y, source.y, source.y + height), source.z);
         }
 
+        double distanceToSqr(Vec3 listener) {
+            if (height < 2) return Double.POSITIVE_INFINITY;
+            return listener.distanceToSqr(source.x, Math.clamp(listener.y, source.y, source.y + height), source.z);
+        }
+
         static boolean supports(ServerPlayer player) {
             var pos = LAST_BLOOM.get(player);
             return pos != null && player.getY() >= pos.getY()+1 && player.getY() < pos.getY()+1+HEIGHT
@@ -64,28 +77,23 @@ final class WindBloom extends BaseEntityBlock {
         static void tick(Level level, BlockPos pos, BlockState state, Current wind) {
             // Stagger obstruction checks. A solid lid switches off the whole current.
             if (wind.height < 0 || (level.getGameTime() + pos.asLong()) % 10 == 0) {
-                wind.height = HEIGHT;
-                for (int i = 1; i <= HEIGHT; i++) {
-                    var above = pos.above(i);
-                    if (!level.getBlockState(above).getCollisionShape(level, above).isEmpty()) {
-                        wind.height = i - 1;
-                        break;
-                    }
+                int height = WindSpire.openHeight(level, pos, HEIGHT);
+                if (wind.height != height) {
+                    wind.height = height;
+                    wind.bounds = AABB.ofSize(wind.source.add(0, height / 2.0, 0), RADIUS * 2, height, RADIUS * 2);
                 }
             }
             if (wind.height < 2) return;
-            var center = wind.source;
-            var bounds = AABB.ofSize(center.add(0, wind.height / 2.0, 0), RADIUS * 2, wind.height, RADIUS * 2);
             if (level.isClientSide()) {
-                wind.spores(level);
+                var eye = camera.get();
+                // Glow particles bypass the vanilla range limiter. Bound the work on large gardens.
+                if (eye == null || wind.bounds.distanceToSqr(eye) <= 64 * 64) wind.spores(level);
             } else {
-                for (var item : level.getEntitiesOfClass(ItemEntity.class, bounds)) {
-                    if (wind.inside(item)) wind.lift(item, 0.26, 0.045);
-                }
+                wind.liftItems(level);
             }
             for (var player : level.players()) {
-                if (player.isSpectator() || player.getAbilities().flying || player.isPassenger()
-                        || !bounds.contains(player.position()) || !wind.inside(player)) continue;
+                if (!wind.bounds.contains(player.position()) || !wind.inside(player)
+                        || player.isSpectator() || player.getAbilities().flying || player.isPassenger()) continue;
                 // The local client owns movement. The integrated/dedicated server tracks falling.
                 player.resetFallDistance();
                 if (player instanceof ServerPlayer serverPlayer) LAST_BLOOM.put(serverPlayer, pos);
@@ -98,6 +106,19 @@ final class WindBloom extends BaseEntityBlock {
                     }
                 }
             }
+        }
+
+        // Check every tick so a fast falling item cannot miss a short column.
+        // Reuse the query buffer, never the entities or the result of a previous tick.
+        private void liftItems(Level level) {
+            if (items == null) items = new ArrayList<>();
+            level.getEntities(ITEMS, bounds, EntitySelector.NO_SPECTATORS, items);
+            for (int i = 0; i < items.size(); i++) {
+                var item = items.get(i);
+                if (inside(item)) lift(item, 0.26, 0.045);
+            }
+            if (items.size() > 64) items = null;
+            else items.clear();
         }
 
         private boolean inside(Entity e) {

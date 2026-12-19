@@ -24,6 +24,7 @@ public final class WindBloomSound extends AbstractTickableSoundInstance {
     }
 
     public static void register() {
+        WindBloom.Current.camera = () -> Minecraft.getInstance().gameRenderer.getMainCamera().position();
         var nearby = new Nearby();
         ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof WindBloom.Current wind) nearby.loaded.add(wind);
@@ -80,9 +81,7 @@ public final class WindBloomSound extends AbstractTickableSoundInstance {
             double best = 15 * 15;
             WindBloom.Current closest = null;
             for (var wind : loaded) {
-                var point = wind.nearestPoint(ear);
-                if (point == null) continue;
-                double distance = point.distanceToSqr(ear);
+                double distance = wind.distanceToSqr(ear);
                 if (distance < best) {
                     closest = wind;
                     best = distance;
