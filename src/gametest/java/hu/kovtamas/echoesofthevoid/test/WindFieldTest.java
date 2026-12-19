@@ -20,6 +20,7 @@ final class WindFieldTest {
                 if (t.slopeX() != 0 || t.slopeZ() != 0) tilted++;
                 long change = t.life().period() - t.life().elapsed();
                 var last = WindField.thermal(i, j, change - 1);
+                check(last.life().elapsed() == t.life().period()-1, "thermal clock");
                 var next = WindField.thermal(i, j, change);
                 check(t.x() == last.x() && t.z() == last.z() && last.life().power() < 0.001, "fade");
                 check(next == null || (next.life().power() == 0 && next.x() != t.x()), "rebirth");
@@ -27,6 +28,9 @@ final class WindFieldTest {
                 check(peak.strength(t.xAt(200), 200, t.zAt(200)) == 1, "tilted core");
                 check(peak.strength(t.xAt(200) + t.radius() + 1, 200, t.zAt(200)) == 0, "outside");
             }
+            check(java.util.Objects.equals(t,WindField.thermal(i,j,0)), "thermal rewind");
+            WindField.thermal(i,j+256,0);
+            check(java.util.Objects.equals(t,WindField.thermal(i,j,0)), "thermal cell collision");
             var s = WindField.stream(i, j, 0);
             if (s == null) continue;
             if (s.life().permanent()) {

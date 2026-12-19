@@ -124,8 +124,30 @@ public final class WindField {
         return new Cycle(Math.floorDiv(local, period), new Life(Math.floorMod(local, period), period));
     }
 
+    // Only the seeded layout belongs here. Terrain observations and gifts are
+    // applied separately by WindTides, even when two worlds share the same tick.
+    private record ColumnCycle(int i, int j, long birth, int period, Thermal layout) {
+        Thermal at(long ticks) {
+            int elapsed = (int)(ticks - birth);
+            if (layout == null || elapsed == layout.life.elapsed) return layout;
+            return new Thermal(layout.x, layout.z, layout.slopeX, layout.slopeZ, layout.radius,
+                    layout.lift, new Life(elapsed, period), layout.floor);
+        }
+    }
+
+    private static final ThreadLocal<ColumnCycle[]> COLUMNS = ThreadLocal.withInitial(() -> new ColumnCycle[256]);
+
     public static Thermal thermal(int i, int j, long ticks) {
-        return thermal(i, j, cycle(key(i, j), ticks));
+        var columns = COLUMNS.get();
+        int slot = (i*37+j) & (columns.length-1);
+        var column = columns[slot];
+        if (column == null || column.i != i || column.j != j
+                || ticks < column.birth || ticks - column.birth >= column.period) {
+            var cycle = cycle(key(i,j),ticks);
+            column = new ColumnCycle(i,j,ticks-cycle.life.elapsed,cycle.life.period,thermal(i,j,cycle));
+            columns[slot] = column;
+        }
+        return column.at(ticks);
     }
 
     private static Thermal thermal(int i, int j, Cycle cycle) {

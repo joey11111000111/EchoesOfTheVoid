@@ -2,6 +2,14 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**A második optimalizálási kör elkészült.** Hat helyi commit, változatlan modverzió és mentési formátum. A természetes termikek helyét, dőlését, méretét vagy hiányát a következő megújulásig őrizzük, mert közben csak a koruk változik. A szálanként legfeljebb 256 bejegyzés világfüggetlen. A terep és a játékban létrehozott áramlatok adatai továbbra is külön érvényesülnek.
+
+**Utolsó ellenőrzés.** Sikeres offline `-PclientTests -Pwidow build checkWind checkCage` és JAR-ellenőrzés. A csomagból a próbák, a mentések és a privát jegyzetek kimaradtak. A korábbi szélkóddal 6400 cella 64 000 időmintája egyezett. A tartós ellenőrzés vizsgálja a ciklushatárt, az idő visszalépését és az azonos tárolóhelyre kerülő távoli cellákat is.
+
+**Korlátok és következő lépés.** Játékindítás és teljesítménymérés nélkül. A következő rendes 6-os próbán érdemes figyelni a spirálok áttetszőségére, a kristály felhelyezésére és a kikapcsolt horgony redstone-jelzésére nyitott menüben. A kertben a szélvirágok hangváltása, a W próbában a korábban egyeztetett jelzések maradtak nyitva. Külön játékindítást ezek miatt most nem végeztünk.
+
+### A második kör korábbi lépései
+
 **Kikapcsolt építmények.** A nullára állított Éghorgony a menü megnyitásakor és frissítésekor olvassa a redstone-jelet. A beállított horgony jelét továbbra is minden ütemben figyeljük, így a redstone lekapcsolása azonnal visszaadhatja a mezőt. Az üres szélszív az első ellenőrzés után állapotváltozásig pihen. Eltávolításkor az inicializálást töröljük. Az offline fordítás és a kiemelt kód próbája sikerült 10 000 horgonyállapotban és 440 időzítési mintán. A valódi menüszinkront még nem próbáltuk. Következő lépés a termikek számítása két megújulás között.
 
 **Szélvirág · hang.** Négyütemenként csak a hallgató 32×32-es cellájában hallható jelöltek közül választunk, mert távoli telepek átvizsgálására nincs szükség. Betöltés és bontás frissíti a helyi listát, a késve érkező eltávolítás az azonos helyre újonnan tett virágot meghagyja. Világváltáskor elengedjük a régi listát és hangot. Az offline fordítás és a `verifyFieldIndexTest` sikerült, a teljes és a helyi keresés távolsága 2450 helyzetben egyezett. A tényleges hangváltást nem hallgattuk játékban. Következő lépés a kikapcsolt építmények üresjárata.
