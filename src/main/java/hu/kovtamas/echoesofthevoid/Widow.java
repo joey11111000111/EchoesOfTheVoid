@@ -24,7 +24,6 @@ import net.minecraft.world.phys.Vec3;
 import static java.lang.Math.*;
 import static hu.kovtamas.echoesofthevoid.GardenContent.*;
 
-
 /** A single hittable duellist. Only the basin persists. Guards live exactly as long as their summoner. */
 final class Widow extends PathfinderMob {
     static final EntityType<Widow> BODY=type("widow",1.55f,3.15f);
@@ -153,14 +152,38 @@ final class Widow extends PathfinderMob {
         if(!TidalBasin.victory(end,basin(),TidalBasin.ARRIVAL)) {discard();return;}
         setHealth(1);
         entityData.set(RETURN,end.getGameTime());
-        // Let airborne survivors descend safely even if there is no anchor on the deck.
-        for(var p:fighters.keySet()) if(p.isAlive() && !p.onGround()) {
+        // Old reefs and decks altered before a duel can have a hole under the temporary floor.
+        for(var p:fighters.keySet()) if(p.isAlive() && inside(p)) {
             p.resetFallDistance();
+            if(returnFromGap(end,p) || p.onGround()) continue;
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.SLOW_FALLING,140,0,false,false));
         }
         cleanup();
         playSound(SoundEvents.CONDUIT_DEACTIVATE,2,.55f);
+    }
+
+    private boolean returnFromGap(ServerLevel end,ServerPlayer p) {
+        var floor=p.blockPosition().atY(basin().getY()-1);
+        for(int y=0;y<=1;y++) {
+            var pos=floor.above(y);
+            if(!end.getBlockState(pos).getCollisionShape(end,pos).isEmpty()) return false;
+        }
+        // Check a few spots just outside the dais. Never replace a player's construction.
+        for(var side:net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            var pos=basin().relative(side,3);
+            for(int y=0;y<=1;y++) {
+                var landing=pos.above(y);
+                if(end.getBlockState(landing.below()).getCollisionShape(end,landing.below()).isEmpty()) continue;
+                var point=Vec3.atBottomCenterOf(landing);
+                if(!end.noCollision(p,p.getBoundingBox().move(point.subtract(p.position())))) continue;
+                p.teleportTo(point.x,point.y,point.z);
+                p.setDeltaMovement(Vec3.ZERO);
+                p.hurtMarked=true;
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override public void tick() {
@@ -398,7 +421,7 @@ final class Widow extends PathfinderMob {
                 }
                 if(t>32) for(var p:players) {
                     var v=p.position().subtract(aim());
-                    if(abs(v.y)<.8 && abs(v.horizontalDistance()-wave(t))<.7 && touched.add(p.getUUID()))
+                    if(abs(v.y)<.8 && abs(v.horizontalDistance()-wave(t))<.7 && p.isAlive() && touched.add(p.getUUID()))
                         blow(end,p,19);
                 }
                 if(t>=74) {

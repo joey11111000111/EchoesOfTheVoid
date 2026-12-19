@@ -419,10 +419,11 @@ final class WidowRenderer {
         }
         double t=w.time();
         boolean piercing=w.action()==LUNGE;
-        double reach=piercing?ease(t,w.aerial()?12:19,w.aerial()?15:22):0;
-        double arc=w.action()==SWEEP?(-1.65+3.3*ease(t,12,22)):.2;
+        boolean caught=w.action()==RECOVER && w.aim().y>w.getY()+.5;
+        double reach=caught?1:piercing?ease(t,w.aerial()?12:19,w.aerial()?15:22):0;
+        double arc=w.action()==SWEEP?(-1.65+3.3*ease(t,12,22)):piercing || caught?0:.2;
         boolean down=w.action()==PLUNGE;
-        double tilt=down?-1.42:w.action()==SWEEP?-.19:piercing?-.08:1.04;
+        double tilt=down?-1.42:w.action()==SWEEP?-.19:piercing || caught?-.08:1.04;
         var grip=f.at(.69,w.action()==SWEEP?.94:1.58,.2+reach*.75);
         var dir=f.right.scale(sin(arc)*cos(tilt)).add(f.forward.scale(cos(arc)*cos(tilt))).add(0,sin(tilt),0);
         trident(grip.subtract(dir.scale(1.34)),grip.add(dir.scale(2.36)),1.08,piercing?GOLD:MINT,a);
