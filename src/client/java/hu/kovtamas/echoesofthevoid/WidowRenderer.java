@@ -15,8 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import static java.lang.Math.*;
 import static hu.kovtamas.echoesofthevoid.Widow.Move.*;
 
-/** World-space geometry keeps the sea, footsteps and warnings in the same frame as the limbs.
- * Everything in the encounter is directly visible without equipment. */
+/** One translucent pass for local fields, the duellists and their telegraphs. */
 final class WidowRenderer {
     private static final int MINT=0x75fff1, ICE=0xd6ffff, MAUVE=0xc6a0ff, GOLD=0xffd69a;
     private static final Vec3 Y=new Vec3(0,1,0), X=new Vec3(1,0,0), Z=new Vec3(0,0,1);
@@ -29,8 +28,7 @@ final class WidowRenderer {
     static void register() {
         ClientWidows.register();
         EntityRenderers.register(Widow.BODY,NoopRenderer::new);
-        EntityRenderers.register(Widow.LEG,NoopRenderer::new);
-        EntityRenderers.register(Widow.HEAD,NoopRenderer::new);
+        EntityRenderers.register(Widow.GUARD,NoopRenderer::new);
         LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register(WidowRenderer::draw);
     }
     private static void draw(LevelRenderContext c) {
@@ -45,7 +43,7 @@ final class WidowRenderer {
         if(!bosses.isEmpty()) {
             var bounds=mc.player.getBoundingBox().inflate(150);
             for(var w:bosses) if(w.level()==mc.level && !w.isRemoved() && w.basin().getY()>0
-                    && bounds.intersects(w.getBoundingBox())) g.widow(w,w.getPosition(partial).add(0,1.05,0));
+                    && bounds.intersects(w.getBoundingBox())) g.duel(w,w.getPosition(partial));
         }
         if(!fields.isEmpty()) {
             var feet=mc.player.getPosition(partial);
@@ -167,49 +165,6 @@ final class WidowRenderer {
             outerEdge=nextOuter;
         }
     }
-    private void sea(Vec3 o,double r,double intensity) {
-        double extent=r+3;
-        if(intensity<=0 || !frustum.isVisible(new AABB(o.x-extent,o.y-.1,o.z-extent,
-                o.x+extent,o.y+.2,o.z+extent))) return;
-        // Thin shifting bands of light on a continuous, transparent water surface.
-        var rim=o.add(0,0,r);
-        for(int i=1;i<=96;i++) {
-            var next=o.add(polar(2*PI*i/96,r));
-            quad(o,rim,next,o,0x409fb7,(int)(69*intensity));
-            rim=next;
-        }
-        // Broken crests are visible from the ledges as well as right above the surface.
-        for(int k=-14;k<=14;k++) {
-            double z=k*r/15+.42*sin(clock*.045+k);
-            double width=sqrt(max(0,r*r-z*z))*.99;
-            if(!frustum.isVisible(new AABB(o.x-width,o.y,o.z+z-1,o.x+width,o.y+.2,o.z+z+1))) continue;
-            Vec3 prev=null;
-            for(int i=0;i<=56;i++) {
-                double x=width*(i/28.-1);
-                double a=x*.52+z*.8-clock*.049;
-                var p=o.add(x,.065+.042*cos(a),z+.54*sin(a)+.21*cos(a*1.77));
-                if(prev!=null) {
-                    double foam=.5+.5*cos(a*.71-i*.06+k);
-                    var v=new Vec3(0,.045,.055+.19*foam);
-                    quad(prev,p,p.add(v),prev.add(v),k%3==0?ICE:MINT,(int)(intensity*(15+108*foam*foam)));
-                }
-                prev=p;
-            }
-        }
-        for(int j=0;j<260;j++) {
-            double z=sin(j*3.54)*r*.95, x=cos(j*8.15)*sqrt(r*r-z*z)*.89;
-            double f=.5+.5*sin(j*9+clock*.065);
-            var p=o.add(x+.55*sin(j+clock*.027),.045,z);
-            double width=.5+1.6*f;
-            quad(p.add(-width,0,0),p.add(.1,0,-.085),p.add(width,0,.03),p.add(-.3,0,.08),
-                    j%4==0?ICE:MINT,(int)((26+106*f)*intensity));
-        }
-        for(int i=0;i<4;i++) {
-            double a=(clock*.023+i*.25)%1;
-            ring(o.add(0,.018,0),r*(.94+.06*a),.095,MINT,(int)(190*(1-a)*intensity));
-        }
-    }
-
     private record Facet(double x,double y,double light) {}
     private static final Facet[] HEXAGON=new Facet[6];
     static {
@@ -242,174 +197,8 @@ final class WidowRenderer {
         rod(at,at.add(0,r*1.1,0),r,.015,rgb,255);
     }
 
-    private void widow(Widow w,Vec3 heart) {
-        var c=w.center();
-        int t=w.time();
-        double elapsed=w.finished()?max(0,clock-w.returnStart()):0;
-        var move=w.action();
-        double alpha=1-ease(elapsed,140,200);
-        var seaFloor=c.add(0,-Widow.DEPTH,0);
-        sea(seaFloor,Widow.RADIUS,alpha);
-        if(eye.y-seaFloor.y<5) {
-            var splash=new Vec3(eye.x,seaFloor.y+.09,eye.z);
-            for(int i=0;i<4;i++) {
-                double f=(clock*.03+i*.25)%1;
-                ring(splash,.6+f*4,.09,MINT,(int)((1-f)*200));
-            }
-        }
-        if(w.finished()) {
-            if(move==FLOOD && elapsed<36) {
-                double ebb=ease(elapsed,0,36);
-                sea(c.add(0,w.water()-(w.water()+Widow.DEPTH)*ebb,0),Widow.RADIUS,1.35*(1-ebb));
-            }
-            if(elapsed<72) body(w,heart,elapsed);
-            homecoming(w,heart,elapsed);
-            return;
-        }
-        if(move==FLOOD) sea(c.add(0,w.water(),0),Widow.RADIUS,1.35);
-        if(move==WAVE) {
-            double r=w.phase()==3 && t>=62?Widow.wave(124-t):Widow.wave(t);
-            var o=new Vec3(w.aim().x,c.y,w.aim().z);
-            if(t<25) ring(o.add(0,.12,0),5-t*.18,.24,GOLD,230);
-            else for(int i=0;i<8;i++) ring(o.add(0,.09+i*.084,0),r-.08*i,.26,i==7?ICE:MINT,210-i*10);
-        }
-        if(move==STAB && t<25) warning(w.aim(),24-t,GOLD,2.75);
-        if(move==STAB && w.phase()==3 && t>=25 && t<54) warning(w.aim(),53-t,MAUVE,3.1);
-        if(move==CLIMB && t>=64 && t<121) warning(w.aim(),t<=88?88-t:120-t,t<=88?GOLD:MAUVE,3.6);
-        if(move==VEIL) curtains(heart,w.veilAngle(),t);
-        body(w,heart,0);
-    }
-
     private static double ease(double t,double start,double end) {
         return WindField.smooth((t-start)/(end-start));
-    }
-
-    // The feet hold the last stance while the thorax sinks, then the light lifts free.
-    private static Vec3 sinkingHeart(Widow w,Vec3 start,double t) {
-        double drop=min(2.6,max(0,start.y-w.center().y-1.6));
-        return start.add(w.frame().up().scale(-drop*ease(t,0,34))).add(0,1.4*ease(t,36,68),0);
-    }
-
-    private void body(Widow w,Vec3 start,double t) {
-        var c=w.center();
-        var move=w.action();
-        var heart=sinkingHeart(w,start,t);
-        double settle=ease(t,0,34), gather=ease(t,24,71);
-        double motion=w.finished()?w.returnStart()+12*(1-exp(-t/12)):clock;
-
-        var f=w.frame();
-        for(int i=0;i<6;i++) {
-            int side=(i%2==0?-1:1),row=i/2;
-            double fold=ease(t,13+row*6,52+row*6);
-            if(fold>=1) continue;
-            double size=1-fold;
-            Vec3 foot=w.foot(i,start,w.finished()?w.returnStart():clock);
-            var planted=foot;
-            foot=foot.lerp(heart,fold).add(f.up().scale(1.2*sin(PI*fold)));
-            Vec3 hip=heart.add(f.offset(side*.92,-.38,(1-row)*1.24));
-            hip=hip.lerp(heart,fold);
-            double bend=move==FALL?1.7:4.1+.55*sin(motion*.14+i);
-            Vec3 knee=hip.lerp(foot,.59).add(f.up().scale((bend-1.45*settle)*size));
-            Vec3 ankle=foot.lerp(knee,.29);
-            boolean weak=w.bright(i);
-            int bone=weak?0xb38084:w.hurtTime>6?0xa25098:0x594a88;
-            int gem=weak?GOLD:w.marked()==i?0xff77c4:MINT;
-            rod(hip,knee,.35*size,.21*size,bone,255);
-            rod(knee,ankle,.32*size,.18*size,bone,255);
-            rod(ankle,foot,.21*size,.025*size,weak?GOLD:0x9775bc,255);
-            rod(knee,knee.lerp(ankle,.18),.37*size,.27*size,0x9375c1,255);
-            jewel(knee,.28*size,gem);
-            jewel(ankle,(weak?.39:.215)*size,gem);
-            if(fold>0) {
-                jewel(foot,.19*sin(PI*fold),ICE);
-                if(abs(planted.y-c.y)<.2) ring(planted.add(0,.06,0),.7+fold*2,.09,MINT,(int)(180*size));
-            }
-            if(fold==0 && abs(foot.y-c.y)<.2 && w.wall()<.1) {
-                var o=foot.add(0,.055,0);
-                ring(o,.54,.14,ICE,250);
-                ring(o,.68,.38,MINT,78);
-                for(int k=0;k<3;k++){
-                    double a=(clock*.032+i*.12+k/3.)%1;
-                    ring(o,.72+a*1.23,.14,gem,(int)(255*(1-a*.78)));
-                    ring(o.add(0,.035,0),.7+a*1.23,.069,ICE,(int)(240*(1-a)));
-                }
-            }
-        }
-        // Ribbed mantle flowing backwards. A small negative space between ribbons reveals the core.
-        boolean exposed=w.exposed(), finished=w.finished();
-        for(int j=0;j<17;j++) {
-            double a=2*PI*j/17;
-            double dx=sin(a),dy=cos(a),span=7+2.5*sin(j*15);
-            Vec3 last=null,edge=null;
-            for(int i=0;i<=17;i++) {
-                double u=i/17., length=u*span;
-                double drift=sin(motion*.082-5*u+j*.3);
-                double radius=1.6+u*(exposed?3.6:1.35);
-                var point=heart.add(f.offset(dx*radius+drift*u,dy*radius+.38+u*(drift-1.6),.85-length));
-                var end=point.add(f.offset(.64*dy*(1-u*.95),-.64*dx*(1-u*.95),.12));
-                if(finished) {
-                    double curl=ease(t,17+12*(1-u)+j%5,53+14*(1-u)+j%5);
-                    var arc=f.up().scale(2*u*sin(PI*curl));
-                    point=point.lerp(heart,curl).add(arc);
-                    end=end.lerp(heart,curl).add(arc);
-                }
-                if(i>0) {
-                    quad(last,edge,end,point,j%3==0?0xc2a5ff:0x9974dc,(int)((exposed?82:148)*(1-u*.84)));
-                    quad(last,last.lerp(edge,.09),point.lerp(end,.09),point,0xedc9ff,(int)(220*(1-u*.7)));
-                }
-                last=point;edge=end;
-            }
-        }
-        double pulse=.84+.1*sin(clock*.25);
-        if(t<64) jewel(heart,pulse*(1-ease(t,42,64)),t>28 || w.exposed()?0x8cfff8:0x317791);
-        ring(heart,(1+.12*sin(clock*.19))*(1-gather),.08,MINT,w.exposed()?230:60);
-        if(gather>=1) return;
-        var face=w.face(heart).add(f.up().scale(-.95*settle)).lerp(heart,gather);
-        double scale=1-gather;
-        f=new Widow.Frame(f.forward().scale(scale),f.side().scale(scale),f.up().scale(scale));
-        // A scalloped veil fans out from the hood, in long independently drifting folds.
-        for(int j=0;j<14;j++) {
-            int side=(j%2==0?1:-1);
-            double a=1+j/2*.31;
-            double dx=1.9*sin(a),dz=1.9*cos(a),span=9+3*cos(j);
-            Vec3 prev=null,tip=null;
-            for(int i=0;i<=18;i++) {
-                double u=i/18., wave=sin(motion*.082+j*.77-5*u);
-                double x=side*(dx+u*(3.25+1.6*wave));
-                double y=.28+u*(wave*1.1-.63*(j%5))+sin(PI*u)*.85;
-                var p=face.add(f.offset(x,y,dz-u*span));
-                var q=p.add(f.offset(side*.35*(1-u),-(1-u)*(.87+u),.05));
-                if(finished) {
-                    double curl=ease(t,20+14*(1-u),55+12*(1-u));
-                    p=p.lerp(heart,curl);
-                    q=q.lerp(heart,curl);
-                }
-                if(i>0) {
-                    quad(prev,tip,q,p,j%4==0?0xcbbaff:0x9161db,(int)(143-90*u));
-                    quad(prev,prev.lerp(tip,.06),p.lerp(q,.06),p,0xefd4ff,193);
-                }
-                prev=p;tip=q;
-            }
-        }
-        var top=face.add(f.up().scale(1.95));
-        for(int i=0;i<24;i++) {
-            double a=2*PI*i/24,b=a+PI/12;
-            Vec3 u=f.offset(sin(a),0,cos(a)),v=f.offset(sin(b),0,cos(b));
-            var l=face.add(u.scale(1.96)).add(f.up().scale(.32+.19*cos(a*8)));
-            var r=face.add(v.scale(1.96)).add(f.up().scale(.32+.19*cos(b*8)));
-            var m=face.add(u.scale(1.24)).add(f.up().scale(1.5));
-            var n=face.add(v.scale(1.24)).add(f.up().scale(1.5));
-            quad(top,m,n,top,0xb595e8,255);
-            quad(m,l,r,n,i%3==0?0xaa8be2:0x705ca6,236);
-            quad(l,r,r.add(f.up().scale(-.09)),l.add(f.up().scale(-.09)),0xe7caff,246);
-            Vec3 left=face.add(u.scale(1.3)),right=face.add(v.scale(1.3));
-            quad(left,right,n,m,0x201a42,255);
-            quad(left,face.add(f.up().scale(-1.3)),face.add(f.up().scale(-1.3)),right,0x17152e,255);
-        }
-        for(int i=-4;i<=4;i++) {
-            double a=i*.19;
-            jewel(face.add(f.offset(sin(a)*1.37,-.5+.81*a*a,cos(a)*1.37)),.086*scale,ICE);
-        }
     }
 
     private static Vec3 passage(Vec3 from,Vec3 to,double t) {
@@ -430,7 +219,7 @@ final class WidowRenderer {
             }
         }
         if(t>=TidalBasin.ARRIVAL || w.level().getBlockState(above).is(GardenContent.EBB)) return;
-        var source=sinkingHeart(w,heart,t);
+        var source=heart.add(0,1.4*ease(t,36,68),0);
         var gem=passage(source,target,t);
         // Three strands unwind behind the heart and end on the three prongs.
         double glow=ease(t,42,67)*(1-ease(t,126,150));
@@ -449,7 +238,7 @@ final class WidowRenderer {
         }
         var models=Minecraft.getInstance().getModelManager();
         double land=ease(t,96,150);
-        double size=ease(t,40,58)*(3.1-2.1*land);
+        double size=ease(t,40,58)*(1.65-.65*land);
         apparition(models.getModel(SkyAnchorModel.GEM),gem,size,size,.625,2*PI*ease(t,50,150),true);
         if(t>105 && w.level().isEmptyBlock(above)) {
             double rise=ease(t,105,149);
@@ -486,20 +275,204 @@ final class WidowRenderer {
         }
     }
 
-    private void curtains(Vec3 heart,double a,int t) {
-        for(int j=0;j<3;j++) {
-            double phase=a+2*PI*j/3;
-            for(int k=-3;k<=3;k++) {
-                var d=polar(phase+k*.061,1);
-                for(int i=0;i<13;i++) {
-                    var p=heart.add(d.scale(2*i));
-                    var q=p.add(d.scale(2));
-                    double s=sin(clock*.11+i*.5+k*.19);
-                    quad(p.add(0,-7+s,0),q.add(0,-7+s,0),q.add(0,5+s,0),p.add(0,5+s,0),
-                            k==0?0xf9d3ff:MAUVE,t<26?22:47);
-                    quad(p.add(0,-5,0),q.add(0,-5,0),q.add(0,-4.8,0),p.add(0,-4.8,0),ICE,150);
+
+    private record Pose(Vec3 base,Vec3 right,Vec3 forward) {
+        Vec3 at(double x,double y,double z) {
+            return base.add(x*right.x+z*forward.x,y,x*right.z+z*forward.z);
+        }
+    }
+
+    private void duel(Widow w,Vec3 feet) {
+        var c=w.center();
+        boolean guard=w.getType()==Widow.GUARD;
+        if(!guard && !frustum.isVisible(new AABB(c.x-23,c.y-4,c.z-23,c.x+23,c.y+23,c.z+23))) return;
+        var pose=new Pose(feet,polar(w.angle()+PI/2,1),polar(w.angle(),1));
+        double end=w.finished()?max(0,clock-w.returnStart()):0;
+        var heart=pose.at(0,1.96,.28);
+        boolean visible=frustum.isVisible(w.getBoundingBox().inflate(4));
+        if(guard) {
+            if(visible) guard(w,pose);
+            return;
+        }
+        if(!w.finished()) {
+            shell(c,w);
+            telegraph(w,feet);
+        }
+        if(visible && end<68) spirit(w,pose,end);
+        if(w.finished()) homecoming(w,heart,end);
+    }
+
+    private void shell(Vec3 c,Widow w) {
+        double r=DuelField.R;
+        int t=w.time();
+        boolean forming=w.action()==RISE;
+        double seal=forming?ease(t,0,20):1;
+        double high=DuelField.HEIGHT+1.8;
+        int tint=w.aerial()?MINT:MAUVE;
+        ring(c.add(0,.055,0),r-.05,.13,tint,176);
+        ring(c.add(0,high,0),r-.05,.13,tint,115);
+        double pulse=forming ? 1-ease(t,13,39):w.action()==RELEASE?1-ease(t,10,40):0;
+        // The four portcullises are spectral. No temporary blocks survive a logout.
+        for(int i=0;i<4;i++) {
+            var gate=new Pose(c,polar(i*PI/2+PI/2,1),polar(i*PI/2,1));
+            if(!frustum.isVisible(new AABB(gate.at(0,3.5,r),gate.at(0,4,r)).inflate(4))) continue;
+            for(int j=-3;j<=3;j++) {
+                var low=gate.at(j,7*(1-seal),r-.035*j*j);
+                rod(low,low.add(0,7*seal,0),.052,.085,tint,135);
+            }
+            rod(gate.at(-3,7*(1-seal)+.2,r-.32),gate.at(3,7*(1-seal)+.2,r-.32),.085,.085,GOLD,180);
+        }
+        var near=eye.subtract(c);
+        boolean edge=abs(near.horizontalDistance()-r)<3;
+        if(!edge && pulse==0) return;
+        for(int j=0;j<64;j++) {
+            var a=c.add(polar(j*PI/32,r));
+            var b=c.add(polar((j+1)*PI/32,r));
+            double d=eye.subtract(a).horizontalDistance();
+            double glow=max(pulse,1-d/5);
+            if(glow<=0) continue;
+            quad(a,b,b.add(0,high,0),a.add(0,high,0),tint,(int)(32*glow));
+            double crest=high*(1-seal)+.18*sin(clock*.2+j);
+            quad(a.add(0,crest,0),b.add(0,crest,0),b.add(0,crest+.22,0),a.add(0,crest+.22,0),
+                    ICE,(int)(157*glow));
+        }
+    }
+
+    private void telegraph(Widow w,Vec3 feet) {
+        int t=w.time();
+        var q=w.aim();
+        switch(w.action()) {
+            case LUNGE -> {
+                int windup=w.aerial()?14:21;
+                if(t>=windup) return;
+                var side=polar(w.angle()+PI/2,1.28);
+                for(int sign:new int[]{-1,1}) {
+                    var offset=side.scale(sign).add(0,.14,0);
+                    rod(feet.add(offset),q.add(offset),.045,.04,GOLD,115+110*t/windup);
+                }
+                ring(q.add(0,.06,0),.7,.08,GOLD,214);
+            }
+            case SWEEP -> {
+                if(t<=20) {
+                    ring(feet.add(0,.39,0),4.8,.12,GOLD,202);
+                    ring(feet.add(0,.39,0),4.8*t/18,.13,ICE,185);
                 }
             }
+            case PLUNGE -> {
+                if(t<=32) warning(q,32-t,GOLD,3.15);
+                else for(int i=0;i<3;i++)
+                    ring(q.add(0,.065+.12*i,0),Widow.wave(t)-.12*i,.19,i==1?ICE:MINT,200-i*32);
+            }
+            case SALVO -> {
+                for(int i=0;i<Widow.SPEARS;i++) {
+                    int left=Widow.launch(i)-t;
+                    if(left< -10) continue;
+                    var a=w.spearOrigin(i);
+                    var b=w.spearGoal(i);
+                    if(!frustum.isVisible(new AABB(a,b).inflate(3))) continue;
+                    var dir=b.subtract(a).normalize();
+                    var tip=a.lerp(b,clamp(-left/10.,0,1));
+                    trident(tip.subtract(dir.scale(2.5)),tip,.7,left<=5?GOLD:MAUVE,210);
+                    if(left<=10) {
+                        ring(b.add(0,-.7,0),1.6,.09,GOLD,200);
+                        rod(tip,b,.025,.02,ICE,98);
+                    }
+                }
+            }
+            case RELEASE -> {
+                for(int i=0;i<3;i++) ring(w.center().add(0,.08+.35*t,0),min(19,t*.8)-i*.42,.16,MINT,210-i*40);
+            }
+            default -> {}
         }
+    }
+
+    private void trident(Vec3 butt,Vec3 tip,double scale,int accent,int alpha) {
+        var f=tip.subtract(butt).normalize();
+        var s=f.cross(abs(f.y)>.9?X:Y).normalize();
+        var neck=tip.subtract(f.scale(scale*.83));
+        rod(butt,neck,.055*scale,.075*scale,0x966ea5,alpha);
+        rod(neck,tip,.13*scale,.009,accent,alpha);
+        for(int side:new int[]{-1,1}) {
+            var bend=neck.add(s.scale(side*.27*scale)).add(f.scale(.13*scale));
+            rod(neck,bend,.085*scale,.07*scale,GOLD,alpha);
+            rod(bend,bend.add(f.scale(.54*scale)),.07*scale,.008,accent,alpha);
+        }
+    }
+
+    private void spirit(Widow w,Pose f,double end) {
+        double fade=1-ease(end,8,66);
+        int a=(int)(252*fade);
+        int accent=w.aerial()?MINT:MAUVE;
+        double bob=.04*sin(clock*.12);
+        // Fitted bodice, a faceless dark hood and an open coral diadem.
+        rod(f.at(0,1.16,0),f.at(0,2.13,0),.24,.46,0x453261,a);
+        rod(f.at(0,2.13,0),f.at(0,2.47,0),.46,.17,0x806acc,a);
+        rod(f.at(0,2.32,0),f.at(0,2.91,0),.39,.46,0x312143,a);
+        rod(f.at(0,2.91,0),f.at(0,3.16,0),.46,.18,0x9881d9,a);
+        rod(f.at(0,2.34,.32),f.at(0,2.9,.27),.15,.34,0x140e32,a);
+        for(int j=-3;j<=3;j++) {
+            double b=j*.5;
+            var base=f.at(.45*sin(b),2.88,.5*cos(b));
+            var peak=f.at(.64*sin(b),3.13+.21*cos(j*PI),.56*cos(b));
+            rod(base,peak,.092,.008,GOLD,a);
+            if(end<20 && j%2==0) jewel(peak,.052,accent);
+        }
+        double t=w.time();
+        boolean piercing=w.action()==LUNGE;
+        double reach=piercing?ease(t,w.aerial()?12:19,w.aerial()?15:22):0;
+        double arc=w.action()==SWEEP?(-1.65+3.3*ease(t,12,22)):.2;
+        boolean down=w.action()==PLUNGE;
+        double tilt=down?-1.42:w.action()==SWEEP?-.19:piercing?-.08:1.04;
+        var grip=f.at(.69,w.action()==SWEEP?.94:1.58,.2+reach*.75);
+        var dir=f.right.scale(sin(arc)*cos(tilt)).add(f.forward.scale(cos(arc)*cos(tilt))).add(0,sin(tilt),0);
+        trident(grip.subtract(dir.scale(1.34)),grip.add(dir.scale(2.36)),1.08,piercing?GOLD:MINT,a);
+        for(int sign:new int[]{-1,1}) {
+            var shoulder=f.at(sign*.44,2.16,0);
+            var elbow=f.at(sign*.66,1.78,.07);
+            boolean casting=w.action()==SALVO || w.action()==RALLY || w.action()==RELEASE;
+            var hand=sign==1?grip:casting?f.at(-1.05,2.74,.35):f.at(-.57,1.39+bob,.57);
+            rod(shoulder,elbow,.18,.11,0x9775cc,a);
+            rod(elbow,hand,.13,.07,0xd4bbff,a);
+            rod(shoulder,f.at(sign*.25,2.04,.34),.115,.06,GOLD,a);
+            if(end<27) jewel(f.at(sign*.145,2.68,.554),.046,ICE);
+        }
+        // Paired translucent ribbons trail the mask and trail off below the waist.
+        for(int j=0;j<16;j++) {
+            double angle=j*PI/8;
+            boolean veil=j>=4 && j<=12;
+            var last=f.at(0,0,0);
+            Vec3 edge=last;
+            for(int i=0;i<=7;i++) {
+                double u=i/7., b=angle+.38*u*sin(clock*.071+j*.5);
+                double r=(veil?.42:.235)+u*(veil?.43:.34);
+                double y=(veil?2.9:1.52)*(1-u)+u*(.24+.17*cos(j*2.7+clock*.084));
+                double tail=-u*u*(veil?1.18:.45);
+                var p=f.at(sin(b)*r,y,cos(b)*r+tail);
+                var q=f.at(sin(b+.45)*r,y,cos(b+.45)*r+tail);
+                if(i>0) {
+                    quad(last,edge,q,p,j%3==0?accent:0x7253bd,(int)(a*(.74-.55*u)));
+                    quad(last,last.lerp(edge,.09),p.lerp(q,.09),p,ICE,(int)(a*(.86-.48*u)));
+                }
+                last=p;edge=q;
+            }
+        }
+        if(end<55) jewel(f.at(0,1.96,.36),(.225+bob)*(1-ease(end,38,55)),MINT);
+    }
+
+    private void guard(Widow w,Pose f) {
+        double stride=w.action()==STALK?.32*sin(clock*.52):0;
+        double swing=w.action()==STRIKE?ease(w.time(),9,14)*(1-ease(w.time(),15,24)):0;
+        int shell=0x5c5489;
+        if(w.action()==EMERGE) ring(f.base.add(0,w.center().y-f.base.y+.055,0),.76,.085,MINT,216);
+        rod(f.at(0,.6,0),f.at(0,1.43,0),.28,.37,shell,231);
+        rod(f.at(0,1.4,0),f.at(0,1.96,0),.29,.32,0x30274b,250);
+        rod(f.at(0,1.81,0),f.at(0,2.02,0),.35,.27,0xa18bd1,246);
+        rod(f.at(-.2,1.69,.27),f.at(.2,1.69,.27),.038,.038,MINT,255);
+        for(int s:new int[]{-1,1}) {
+            rod(f.at(s*.15,.78,0),f.at(s*.19,.07,s*stride),.14,.095,shell,175);
+            rod(f.at(s*.34,1.34,0),f.at(s*.43,1,.4),.15,.085,MAUVE,215);
+        }
+        var hand=f.at(.43,1,.4);
+        rod(hand,f.at(.44,2.12-swing,1+swing),.092,.032,w.action()==STRIKE?GOLD:ICE,239);
     }
 }

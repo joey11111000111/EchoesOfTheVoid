@@ -78,8 +78,8 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
 
         Plan(PeakRoutes.Range r, long worldSeed) {
             range = r;
-            sanctuary = WidowReef.center(r);
             seed = worldSeed ^ r.salt();
+            sanctuary = CagePlan.selected(seed) ? HangingCage.center(r) : null;
             var rand = new SplittableRandom(seed);
             phase = rand.nextDouble(2*PI);
             for (int y=0;y<=MAX_CAP;y++) strata[y]=4*sin(y*.16+phase);
@@ -173,7 +173,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
             double u=side*(px*lane.dz()-pz*lane.dx()), v=px*lane.dx()+pz*lane.dz();
             double fine=noise(x,z,4), mid=noise(x,z,13), broad=noise(x,z,32);
             double grit=2*fine+4*mid+7*broad;
-            if (WidowReef.build(chunk,pos,sanctuary,x,z,grit)) return;
+            if (sanctuary!=null && HangingCage.build(chunk,pos,sanctuary,x,z,grit)) return;
             double stream=lane.across(x,z)-lane.offset(lane.along(x,z));
             boolean passage = abs(stream)<lane.radius()+10 && abs(v)<lane.length()/2+12;
             // Erode vanilla ground gradually at the rim, preserving other mods' blocks.

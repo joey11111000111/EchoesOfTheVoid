@@ -12,11 +12,14 @@ final class ClientWidows {
 
     static void register() {
         ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-            if (entity instanceof Widow w && w.getType() == Widow.BODY) bodies.add(w);
+            if (entity instanceof Widow w) bodies.add(w);
         });
         ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
             // Entity IDs can be reused. Only retire this exact instance.
-            if (entity instanceof Widow w && w.getType() == Widow.BODY) bodies.removeIf(b -> b == w);
+            if (entity instanceof Widow w) {
+                w.releaseField();
+                bodies.removeIf(b -> b == w);
+            }
         });
         ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((client, level) ->
                 bodies.removeIf(w -> w.level() != level));

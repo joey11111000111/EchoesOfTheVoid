@@ -55,6 +55,11 @@ public final class DuelField {
         return field!=null ? field.flight : EbbCore.contains(player);
     }
 
+    public static void shieldBlocks(Level level,java.util.List<BlockPos> blocks) {
+        if(level.dimension()==Level.END && ACTIVE.get().containsKey(level))
+            blocks.removeIf(pos->protectedBlock(level,pos));
+    }
+
     private static boolean protectedBlock(Level level, BlockPos pos) {
         if(level.dimension()!=Level.END) return false;
         var index=ACTIVE.get().get(level);

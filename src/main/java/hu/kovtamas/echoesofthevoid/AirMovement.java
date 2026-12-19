@@ -31,7 +31,7 @@ public final class AirMovement {
 
     public static boolean hovering(Player p) {
         return !p.isPassenger() && !p.isSpectator() && !p.getAbilities().flying && !p.isFallFlying()
-                && !p.isInLiquid() && p.isAlive() && EbbCore.contains(p);
+                && !p.isInLiquid() && p.isAlive() && DuelField.lift(p);
     }
 
     // Field membership also includes players standing on a floor, ready to take off.

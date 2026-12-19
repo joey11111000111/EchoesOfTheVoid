@@ -30,21 +30,11 @@ public final class EchoesOfTheVoid implements ModInitializer {
         LOGGER.info("Echoes of the Void initialized");
     }
 
-    // Upgrade only the fresh W/R copy of a pre-dais template. Leave the template untouched.
+    // Only the fresh W/R copy is adjusted, never an old save or the template.
     private static void prepareBasin(ServerPlayer player) {
         var end = player.level();
         if (end.dimension() != Level.END || player.entityTags().contains("echoes.basinReady")) return;
-        var pos = WidowReef.basin(WidowReef.center(PeakRoutes.at(-1588,6991)));
-        var old = end.getBlockState(pos.below());
-        if (old.is(GardenContent.BASIN) && end.isEmptyBlock(pos)) {
-            end.setBlockAndUpdate(pos,old);
-            end.setBlockAndUpdate(pos.below(),GardenContent.OPAL.defaultBlockState());
-            for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) {
-                var tile=TidalStep.at(x,z);
-                var at=pos.offset(x,0,z);
-                if(tile!=null && end.isEmptyBlock(at)) end.setBlockAndUpdate(at,tile);
-            }
-        }
+        var pos = HangingCage.center(PeakRoutes.at(-1588,6991));
         if (!end.getBlockState(pos).is(GardenContent.BASIN)) return;
         boolean reward=Boolean.getBoolean("echoes.rewardPreview");
         player.connection.teleport(player.getX(),player.getY(),player.getZ(),0,reward ? 1 : 12);

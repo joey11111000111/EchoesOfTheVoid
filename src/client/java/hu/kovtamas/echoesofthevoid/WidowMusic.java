@@ -13,10 +13,8 @@ public final class WidowMusic {
         if (client.level != null && client.level.dimension() == Level.END && player != null
                 && player.isAlive() && !player.isSpectator() && !player.isCreative()) {
             for (var w : ClientWidows.LOADED) {
-                if (w.level() == client.level && !w.finished() && w.isAlive()) {
-                    // Keep the phrase intact on a short elytra turn outside the arena.
-                    if (w.inside(player) || (client.getMusicManager().isPlayingMusic(WALTZ)
-                            && player.position().distanceToSqr(w.center()) < 112 * 112)) return WALTZ;
+                if (w.getType()==Widow.BODY && w.level() == client.level && !w.finished() && w.isAlive()) {
+                    if (w.inside(player)) return WALTZ;
                 }
             }
         }

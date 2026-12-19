@@ -19,7 +19,7 @@ import static hu.kovtamas.echoesofthevoid.GardenContent.*;
 
 public final class WidowTrial {
     private static final String END="execute in minecraft:the_end run ";
-    private static final BlockPos O=WidowReef.center(PeakRoutes.at(-1588,6991)), B=WidowReef.basin(O);
+    private static final BlockPos O=HangingCage.center(PeakRoutes.at(-1588,6991)), B=O;
     private static final AABB AREA=new AABB(O).inflate(65);
 
     public static void run(ClientGameTestContext c) {
@@ -92,79 +92,101 @@ public final class WidowTrial {
                     && m.player.onGround() && m.player.getMainHandItem().is(Items.DIAMOND_SWORD),600);
             c.waitTicks(32);
             server.runOnServer(s->checkGear(s.getLevel(Level.END).players().getFirst()));
+            var outside=B.offset(14,1,-14);
+            server.runCommand("gamemode spectator @a");
+            c.runOnClient(m->m.options.hideGui=true);
+            server.runCommand(END+"tp @a "+(O.getX()-38)+" 168 "+(O.getZ()-38)+" -45 53");
+            c.waitTicks(45);
+            c.takeScreenshot("cage");
+            server.runCommand(END+"tp @a "+(O.getX()-41)+" 112 "+(O.getZ()-41)+" -45 17");
+            c.waitTicks(10);
+            c.takeScreenshot("dome");
+            server.runCommand(END+"tp @a "+(O.getX()-11)+" 90 "+(O.getZ()-11)+" -45 32");
+            c.waitTicks(8);
+            c.takeScreenshot("crystal");
+            server.runCommand("gamemode survival @a");
+            server.runOnServer(s->{
+                var end=s.getLevel(Level.END);
+                var p=end.players().getFirst();
+                for(int x=-20;x<=20;x++) for(int z=-20;z<=20;z++) if(x*x+z*z<=400) {
+                    var pos=B.offset(x,0,z);
+                    var floor=end.getBlockState(pos.below());
+                    if(!floor.isCollisionShapeFullBlock(end,pos.below())) throw new AssertionError("Gap "+pos);
+                    if(x*x+z*z>5 && !end.isEmptyBlock(pos)) throw new AssertionError("Bump "+pos);
+                    for(int y=0;y<pos.getY()-1;y++)
+                        if(!end.isEmptyBlock(pos.atY(y))) throw new AssertionError("Rock under cage "+pos.atY(y));
+                }
+                for(var direction:net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    if(!end.getBlockState(B.relative(direction,21).above(CagePlan.LUG)).is(GLASS))
+                        throw new AssertionError("Chain missing "+direction);
+                }
+                // Reach in from outside with a fully upgraded anchor.
+                p.teleportTo(outside.getX()+.5,84,outside.getZ()+.5);
+                end.setBlockAndUpdate(outside,EBB.defaultBlockState());
+                var tank=(EbbCore.Reservoir)end.getBlockEntity(outside);
+                tank.setItem(0,new ItemStack(SHARD,64));
+                p.openMenu(tank);
+                if(!p.containerMenu.clickMenuButton(p,4)) throw new AssertionError("Outside anchor");
+                p.closeContainer();
+                p.connection.teleport(B.getX()+.5,82,B.getZ()-2.5,0,12);
+            });
+            c.waitFor(m->AirMovement.hovering(m.player) && m.player.onGround(),150);
+            c.waitTicks(5);
             c.takeScreenshot("basin");
             c.getInput().holdKeyFor(o->o.keyUse,2);
-            c.waitFor(m->!m.level.getEntitiesOfClass(Widow.class,AREA,w->w.getType()==Widow.BODY).isEmpty(),100);
+            c.waitFor(m->!m.level.getEntitiesOfClass(Widow.class,AREA,w->w.getType()==Widow.BODY).isEmpty()
+                    && !AirMovement.hovering(m.player),100);
             c.runOnClient(m->m.player.setXRot(-9));
-            c.waitTicks(36);
+            c.waitTicks(25);
             c.takeScreenshot("awakening");
-            c.waitTicks(54);
-            c.takeScreenshot("approach");
-            // A grounded player should be able to hit the planted foot with a normal client click.
-            c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.action()==Widow.Move.STAB
-                    && w.time()>=29 && w.time()<40).size()==1,60);
-            c.runOnClient(m->{m.player.setXRot(10); m.player.setYRot(0);});
-            c.waitTicks(2);
-            c.getInput().holdKeyFor(o->o.keyAttack,1);
+            server.runOnServer(s->{
+                var end=s.getLevel(Level.END);
+                var p=end.players().getFirst();
+                if(!EbbCore.contains(p) || AirMovement.hovering(p)) throw new AssertionError("Anchor leak");
+                if(!DuelField.blocked(p,end,net.minecraft.world.phys.Vec3.atCenterOf(outside))
+                        || p.teleportTo(end,outside.getX(),83,outside.getZ(),java.util.Set.of(),0,0,false))
+                    throw new AssertionError("Teleport escape");
+                if(Widow.summon(end,B)) throw new AssertionError("Duplicate");
+                end.destroyBlock(outside,false);
+            });
+            c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.action()==Widow.Move.LUNGE).size()==1,100);
+            c.takeScreenshot("lunge");
+            c.waitTicks(26);
+            server.runOnServer(s->{
+                var end=s.getLevel(Level.END);
+                var p=end.players().getFirst();
+                var w=boss(end);
+                if(p.getHealth()>=20) throw new AssertionError("Missed stationary target");
+                p.setHealth(20);
+                w.setHealth(205);
+            });
+            c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.getType()==Widow.GUARD).size()==2,160);
+            c.waitTicks(35);
+            c.takeScreenshot("guards");
+            c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.action()==Widow.Move.SALVO).size()==1,110);
+            c.runOnClient(m->m.player.setXRot(-65));
             c.waitTicks(4);
+            c.takeScreenshot("salvo");
+            c.runOnClient(m->m.player.setXRot(-9));
             server.runOnServer(s->{
                 var end=s.getLevel(Level.END);
-                var w=boss(end);
                 var p=end.players().getFirst();
-                System.out.println("After attack "+w.action()+" "+w.time()+" health "+p.getHealth()+" position "+p.position());
-                if(p.getHealth()>=20 || end.getEntitiesOfClass(Widow.class,AREA).size()!=8)throw new AssertionError("Body parts");
-                System.out.println("Melee contact "+w.getHealth()+" joint "+w.marked());
-                if(w.getHealth()>=380 || w.marked()<0)throw new AssertionError("Unreachable bright joint");
+                var w=boss(end);
+                if(AirMovement.hovering(p) || w.getY()<B.getY()+8) throw new AssertionError("Height advantage");
                 p.setHealth(20);
-                p.teleportTo(O.getX()+29.5,91,O.getZ()+.5);
+                w.setHealth(85);
             });
-            c.runOnClient(m->{m.player.setYRot(90);m.player.setXRot(34);});
-            c.waitFor(m->m.player.getY()<=70.01,100);
-            c.waitTicks(5);
-            c.takeScreenshot("catch");
-            c.waitFor(m->m.player.getY()>=82 && m.player.getX()<O.getX()+4,90);
-            c.runOnClient(m->{m.player.setYRot(0);m.player.setXRot(-9);});
+            c.waitFor(m->AirMovement.hovering(m.player),60);
+            c.getInput().holdKeyFor(o->o.keyJump,18);
+            c.waitFor(m->m.player.getY()>85,50);
+            c.takeScreenshot("release");
             server.runOnServer(s->{
                 var end=s.getLevel(Level.END);
-                var w=boss(end);
                 var p=end.players().getFirst();
-                if(!p.isAlive()) throw new AssertionError("Void");
-                System.out.println("Rescued "+p.position()+" hp "+p.getHealth());
-                var leg=end.getEntitiesOfClass(Widow.class,AREA,e->e.getType()==Widow.LEG).getFirst();
-                float before=w.getHealth();
-                p.attack(leg);
-                if(w.getHealth()>=before)
-                    throw new AssertionError("Lost joint damage");
-                w.setHealth(200);
-                p.setHealth(20);
+                if(!AirMovement.hovering(p) || EbbCore.contains(p) || !end.getEntitiesOfClass(Widow.class,AREA,
+                        w->w.getType()==Widow.GUARD).isEmpty()) throw new AssertionError("Final phase");
+                boss(end).setHealth(10);
             });
-            c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.action()==Widow.Move.FLOOD && w.time()>65).size()==1,230);
-            c.takeScreenshot("high_tide");
-            server.runOnServer(s->{
-                var end=s.getLevel(Level.END);
-                var w=boss(end);
-                var p=end.players().getFirst();
-                if(!w.hurtServer(end,p.damageSources().playerAttack(p),22) || w.action()!=Widow.Move.FALL)
-                    throw new AssertionError("Heart hit");
-            });
-            c.waitTicks(30);
-            c.takeScreenshot("fall");
-            // Watch the ground route through the second phase. Keep the stationary test subject alive.
-            boolean climbed=false;
-            for(int count=0;count<64;count++) {
-                c.waitTicks(10);
-                server.runOnServer(s->s.getLevel(Level.END).players().getFirst().setHealth(20));
-                if(server.computeOnServer(s->boss(s.getLevel(Level.END)).wall()>.96f)) {
-                    c.takeScreenshot("climb");
-                    climbed=true;
-                    break;
-                }
-            }
-            if(!climbed)throw new AssertionError("Wall not reached");
-            server.runOnServer(s->boss(s.getLevel(Level.END)).setHealth(120));
-            c.waitFor(m->!m.level.getEntitiesOfClass(Widow.class,AREA,w->w.action()==Widow.Move.FLOOD).isEmpty(),240);
-            c.waitTicks(28);
-            server.runOnServer(s->boss(s.getLevel(Level.END)).setHealth(20));
             server.runOnServer(s->{
                 var end=s.getLevel(Level.END);
                 var p=end.players().getFirst();
@@ -178,6 +200,7 @@ public final class WidowTrial {
             });
             c.waitTicks(30);
             c.takeScreenshot("return");
+            c.runOnClient(m->m.options.hideGui=false);
         }
         try(var restored=save.open()) {
             c.waitFor(m->m.level!=null && m.level.getBlockState(B.above()).is(EBB),240);
@@ -213,10 +236,20 @@ public final class WidowTrial {
                 end.setBlockAndUpdate(B,BASIN.defaultBlockState().setValue(TidalBasin.OFFERINGS,15));
                 p.teleportTo(B.getX()+.5,82,B.getZ()-2.5);
                 TidalBasin.use(end,B,p,ItemStack.EMPTY);
-                if(Widow.summon(end,B))throw new AssertionError("Duplicate invocation");
+                if(boss(end).finished() || Widow.summon(end,B))throw new AssertionError("Duplicate invocation");
                 p.kill(end);
             });
+            c.waitFor(m->m.player!=null && !m.player.isAlive(),100);
             c.waitTicks(12);
+            restored.getServer().runOnServer(s->{
+                var end=s.getLevel(Level.END);
+                if(!end.getEntitiesOfClass(Widow.class,AREA).isEmpty()
+                        || DuelField.at(end,net.minecraft.world.phys.Vec3.atCenterOf(B))!=null)
+                    throw new AssertionError("Locked after death");
+            });
+            c.runOnClient(m->m.player.respawn());
+            c.waitFor(m->m.player!=null && m.player.isAlive() && m.level.dimension()==Level.END
+                    && m.player.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(B))<100,400);
             restored.getServer().runOnServer(s->{
                 var end=s.getLevel(Level.END);
                 if(!end.getEntitiesOfClass(Widow.class,AREA).isEmpty()

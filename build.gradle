@@ -16,7 +16,7 @@ def trial = widow ? 'Widow' : dragon ? 'Dragon' : yard ? 'Yard' : range ? 'Range
 def worldName = [Widow:'Deep Widow', Dragon:'First Victory', Yard:'Inverted Peaks IV', Range:'Inverted Peaks III', Shore:'Inverted Peaks II', Peaks:'Inverted Peaks', Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
 def previewDir = 'run-' + trial.toLowerCase(Locale.ROOT)
 // A new loadout needs a fresh template even on machines with the first trial installed.
-def templateDir = previewDir + (widow ? '/template-bow' : '/template')
+def templateDir = previewDir + (widow ? '/template-cage' : '/template')
 def reward = widow && providers.gradleProperty('reward').isPresent()
 def previewName = reward ? 'EbbReward' : spires ? 'WindSpireGallery' : worldName.replace(' ', '')
 if (replayable && providers.gradleProperty('gardenPreview').isPresent()) {

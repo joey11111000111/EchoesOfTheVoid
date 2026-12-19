@@ -24,35 +24,37 @@ import net.minecraft.world.phys.Vec3;
 import static java.lang.Math.*;
 import static hu.kovtamas.echoesofthevoid.GardenContent.*;
 
-/** A single health pool. Separate living hit volumes let vanilla melee, sweeps and projectiles
- * reach the same moving joints. The durable encounter state belongs to the basin. */
+
+/** A single hittable duellist. Only the basin persists. Guards live exactly as long as their summoner. */
 final class Widow extends PathfinderMob {
-    static final EntityType<Widow> BODY=type("widow",2.4f,2.1f);
-    static final EntityType<Widow> LEG=type("widow_limb",1.55f,2.65f);
-    static final EntityType<Widow> HEAD=type("widow_head",2.8f,2.5f);
-    static final int RADIUS=44, DEPTH=12;
-    static final int HEART=7;
+    static final EntityType<Widow> BODY=type("widow",1.55f,3.15f);
+    static final EntityType<Widow> GUARD=type("silent_guard",.8f,1.95f);
     private static final EntityDataAccessor<BlockPos> HOME=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.BLOCK_POS);
-    private static final EntityDataAccessor<Integer> FLAGS=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> AGE=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Long> RETURN_START=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> MOVE=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> START=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> RETURN=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<org.joml.Vector3fc> AIM=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Float> FACING=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> WALL=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Integer> MARK=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.INT);
-    private final Widow[] parts=new Widow[7];
+    private static final EntityDataAccessor<Boolean> LIFT=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.BOOLEAN);
+    enum Move {
+        RISE, STALK, LUNGE, SWEEP, RECOVER, ASCEND, SALVO, PLUNGE, RALLY, RELEASE, EMERGE, STRIKE;
+        static final Move[] ALL=values();
+    }
+
+    private DuelField field;
     private Widow owner;
-    private int slot=HEART, absent, lastHit, markedUntil, balanceUntil, turn, nextLeg, lastPhase=1;
     private ServerBossEvent bar;
+    private final List<Widow> guards=new ArrayList<>(3);
     private final Set<UUID> touched=new HashSet<>();
-    private final Map<UUID,Integer> rescued=new HashMap<>();
-    private int age;
-    private Move move=Move.RISE;
+    private final Map<ServerPlayer,Vec3> fighters=new LinkedHashMap<>();
+    private int turn;
+    private boolean called;
 
     static void register() {
-        for(var type:List.of(BODY,LEG,HEAD)) FabricDefaultAttributeRegistry.register(type,
-                createMobAttributes().add(Attributes.MAX_HEALTH,380).add(Attributes.KNOCKBACK_RESISTANCE,1)
-                        .add(Attributes.MOVEMENT_SPEED,0));
+        DuelField.register();
+        for(var type:List.of(BODY,GUARD)) FabricDefaultAttributeRegistry.register(type,
+                createMobAttributes().add(Attributes.MAX_HEALTH,type==BODY?380:18)
+                        .add(Attributes.KNOCKBACK_RESISTANCE,1).add(Attributes.MOVEMENT_SPEED,0));
     }
     private static EntityType<Widow> type(String path,float w,float h) {
         ResourceKey<EntityType<?>> key=ResourceKey.create(Registries.ENTITY_TYPE,id(path));
@@ -70,13 +72,12 @@ final class Widow extends PathfinderMob {
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
         b.define(HOME,BlockPos.ZERO);
-        b.define(FLAGS,0);
-        b.define(AGE,0);
-        b.define(RETURN_START,-1L);
+        b.define(MOVE,0);
+        b.define(START,0L);
+        b.define(RETURN,-1L);
         b.define(AIM,new org.joml.Vector3f());
         b.define(FACING,(float)PI);
-        b.define(WALL,0f);
-        b.define(MARK,-1);
+        b.define(LIFT,false);
     }
     @Override public boolean isPushable(){return false;}
     @Override public boolean canBeLeashed(){return false;}
@@ -84,319 +85,328 @@ final class Widow extends PathfinderMob {
     @Override public void travel(Vec3 input){setDeltaMovement(Vec3.ZERO);}
     @Override public void knockback(double a,double b,double c){}
 
-    static boolean summon(ServerLevel end,BlockPos basin) {
-        var origin=WidowReef.arena(basin);
-        if(!end.getEntitiesOfClass(Widow.class,new AABB(origin).inflate(90),w->w.getType()==BODY).isEmpty()) return false;
-        var w=new Widow(BODY,end);
-        w.entityData.set(HOME,basin);
-        w.snapTo(w.center().add(0,4.35,5));
-        w.bar=new ServerBossEvent(w.getUUID(),w.getName(),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.PROGRESS);
-        if(!end.addFreshEntity(w)) return false;
-        w.positionParts(end);
-        return true;
-    }
-
     BlockPos basin(){return entityData.get(HOME);}
-    BlockPos origin(){return WidowReef.arena(basin());}
-    Vec3 center(){return Vec3.atBottomCenterOf(origin());}
+    Vec3 center(){return Vec3.atBottomCenterOf(basin());}
     Vec3 aim(){return center().add(new Vec3(entityData.get(AIM)));}
-    Vec3 heart(){return position().add(0,1.05,0);}
     float angle(){return entityData.get(FACING);}
-    float wall(){return entityData.get(WALL);}
-    int selected(){return entityData.get(FLAGS)>>8;}
-    int marked(){return entityData.get(MARK);}
-    int time(){return entityData.get(AGE);}
-    Move action(){return Move.ALL[entityData.get(FLAGS)&255];}
-    int phase(){return getHealth()>getMaxHealth()*.7?1:getHealth()>getMaxHealth()*.35?2:3;}
-    boolean exposed(){return action()==Move.FALL || action()==Move.VEIL || action()==Move.FLOOD;}
-    boolean bright(int i){return (action()==Move.STAB && selected()==i && time()<47)
-            || (action()==Move.WAVE && time()<31 && i%3==0);}
-    long returnStart(){return entityData.get(RETURN_START);}
+    int time(){return (int)(level().getGameTime()-entityData.get(START));}
+    Move action(){return Move.ALL[entityData.get(MOVE)];}
+    long returnStart(){return entityData.get(RETURN);}
     boolean finished(){return returnStart()>=0;}
-    boolean inside(Player p){return p.isAlive() && !p.isSpectator() && p.level()==level()
-            && p.position().subtract(center()).horizontalDistance()<RADIUS && abs(p.getY()-center().y)<56;}
-    enum Move {
-        RISE, WALK, STAB, WAVE, VEIL, FLOOD, CLIMB, FALL;
-        static final Move[] ALL=values();
-    }
+    boolean aerial(){return entityData.get(LIFT);}
+    boolean inside(Player p){return field!=null && p.level()==level() && field.contains(p.position());}
 
-    // Same skeleton on both sides. Rotate the support plane into the cliff as she climbs.
-    record Frame(Vec3 forward,Vec3 side,Vec3 up) {
-        Vec3 offset(double x,double y,double z){return side.scale(x).add(up.scale(y)).add(forward.scale(z));}
-    }
-    Frame frame() {
-        double a=angle(), t=wall()*PI*.5;
-        return new Frame(new Vec3(sin(a),cos(a)*sin(t),cos(a)*cos(t)),
-                new Vec3(cos(a),-sin(a)*sin(t),-sin(a)*cos(t)),new Vec3(0,cos(t),-sin(t)));
-    }
-    Vec3 foot(int i,Vec3 heart,double clock) {
-        int row=i/2, sign=(i&1)==0?-1:1;
-        double step=clock*.19+PI*((i+row)%2);
-        double stride=action()==Move.WALK || action()==Move.CLIMB?1:0;
-        double up=stride*max(0,sin(step))*1.15;
-        if(bright(i)) up+=1.2*clamp((24-time())/7.,0,1);
-        var f=frame();
-        var foot=heart.add(f.offset(sign*(row==1?6.3:4.7),-5.4,(1-row)*4.7+stride*cos(step)));
-        foot=new Vec3(foot.x,center().y+(foot.y-center().y)*wall(),foot.z).add(f.up.scale(up));
-        if(action()==Move.STAB && i==selected()) {
-            double reach=clamp(min((time()-17)/7.,(49-time())/9.),0,1);
-            foot=foot.lerp(aim(),reach);
+    static boolean summon(ServerLevel end,BlockPos basin) {
+        if(!end.getEntitiesOfClass(Widow.class,new AABB(basin).inflate(48),w->w.getType()==BODY).isEmpty()) return false;
+        var w=new Widow(BODY,end);
+        w.entityData.set(HOME,basin.immutable());
+        w.snapTo(w.center().add(0,1.4,6));
+        w.start(Move.RISE,w.center());
+        w.field=new DuelField(basin);
+        for(var p:end.players()) if(w.inside(p) && p.isAlive() && !p.isSpectator() && !p.isCreative()) {
+            w.fighters.put(p,p.position());
         }
-        return foot;
-    }
-    Vec3 face(Vec3 heart){return heart.add(frame().offset(0,.15,2.65));}
-
-    private void positionParts(ServerLevel end) {
-        for(int i=0;i<7;i++) {
-            Vec3 pos=i==6?face(heart()).add(0,-1.25,0):foot(i,heart(),end.getGameTime());
-            var part=parts[i];
-            if(part==null || part.isRemoved()) {
-                part=new Widow(i==6?HEAD:LEG,end);
-                part.owner=this;
-                part.slot=i;
-                part.snapTo(pos);
-                end.addFreshEntity(part);
-                parts[i]=part;
-            } else part.setPos(pos);
+        if(w.fighters.isEmpty() || !end.addFreshEntity(w)) return false;
+        w.bar=new ServerBossEvent(w.getUUID(),w.getName(),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.PROGRESS);
+        w.field.open(end);
+        for(var p:w.fighters.keySet()) {
+            p.stopRiding();
+            w.bar.addPlayer(p);
         }
-    }
-
-    @Override public boolean hurtServer(ServerLevel end,DamageSource source,float amount) {
-        if(getType()!=BODY) return owner!=null && owner.strike(end,source,amount,slot);
-        return strike(end,source,amount,HEART);
-    }
-
-    private boolean strike(ServerLevel end,DamageSource source,float damage,int part) {
-        if(finished() || isRemoved() || !(source.getEntity() instanceof Player p) || !inside(p)) return false;
-        if(part==HEART && !exposed()) return false;
-        boolean joint=part<6 && bright(part);
-        float scale=part==HEART?2:part==6 || joint?1:phase()==3?.7f:.5f;
-        // Let the parent's ordinary damage cooldown handle a sweep across several parts.
-        if(!super.hurtServer(end,source,damage*scale)) return false;
-        lastHit=tickCount;
-        if(finished() || !isAlive()) return true;
-        if(joint && tickCount>=balanceUntil && damage>=3) {
-            if(marked()!=-1 && marked()!=part && tickCount<=markedUntil) collapse();
-            else {
-                entityData.set(MARK,part);
-                markedUntil=tickCount+230;
-                playSound(CHIME,1.6f,1.4f);
-            }
-        } else if(part==HEART && move==Move.FLOOD) collapse();
         return true;
     }
 
-    private void collapse() {
-        entityData.set(MARK,-1);
-        balanceUntil=tickCount+185;
-        start(Move.FALL,center());
-        playSound(SoundEvents.CONDUIT_DEACTIVATE,2,.6f);
+    void releaseField() {
+        if(field!=null) {
+            field.close(level());
+            field=null;
+        }
     }
 
-    @Override public void die(DamageSource source) {
-        // Keep the sea alive during the retreat. No vanilla drops on the killing coordinate.
-        if(getType()!=BODY || !(level() instanceof ServerLevel end) || finished()) return;
-        var pos=basin();
-        if(!TidalBasin.victory(end,pos,TidalBasin.ARRIVAL)) {discard();return;}
-        // Freeze the last attack pose, including the target, wall angle and planted feet.
-        setHealth(1);
-        entityData.set(RETURN_START,end.getGameTime());
-        cleanup();
-        playSound(SoundEvents.CONDUIT_DEACTIVATE,2,.55f);
+    private void dismiss() {
+        for(var guard:guards) guard.discard();
+        guards.clear();
     }
-
     private void cleanup() {
+        releaseField();
         if(bar!=null) bar.removeAllPlayers();
-        for(var part:parts) if(part!=null) part.discard();
+        dismiss();
+        fighters.clear();
     }
     @Override public void onRemoval(RemovalReason reason) {
         cleanup();
         super.onRemoval(reason);
     }
-    @Override public void tick() {
-        super.tick();
-        if(!(level() instanceof ServerLevel end)) return;
-        if(getType()!=BODY) {
-            if(owner==null || owner.isRemoved() || owner.finished()) discard();
+    @Override public boolean hurtServer(ServerLevel end,DamageSource source,float damage) {
+        var master=getType()==BODY?this:owner;
+        if(master==null || master.finished() || !(source.getEntity() instanceof ServerPlayer p)
+                || !master.fighters.containsKey(p) || !master.inside(p) || action()==Move.EMERGE) return false;
+        return super.hurtServer(end,source,action()==Move.RECOVER?damage*1.35f:damage);
+    }
+    @Override public void die(DamageSource source) {
+        if(!(level() instanceof ServerLevel end) || finished()) return;
+        if(getType()==GUARD) {
+            end.sendParticles(ParticleTypes.END_ROD,getX(),getY()+1,getZ(),12,.25,.6,.25,.04);
+            discard();
             return;
         }
-        if(isRemoved())return;
+        if(!TidalBasin.victory(end,basin(),TidalBasin.ARRIVAL)) {discard();return;}
+        setHealth(1);
+        entityData.set(RETURN,end.getGameTime());
+        // Let airborne survivors descend safely even if there is no anchor on the deck.
+        for(var p:fighters.keySet()) if(p.isAlive() && !p.onGround()) {
+            p.resetFallDistance();
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SLOW_FALLING,140,0,false,false));
+        }
+        cleanup();
+        playSound(SoundEvents.CONDUIT_DEACTIVATE,2,.55f);
+    }
+
+    @Override public void tick() {
+        super.tick();
+        if(isRemoved()) return;
+        if(!(level() instanceof ServerLevel end)) {
+            if(getType()==BODY && basin().getY()>0) {
+                if(finished()) releaseField();
+                else {
+                    if(field==null) {
+                        field=new DuelField(basin());
+                        field.open(level());
+                    }
+                    field.flight=aerial();
+                }
+            }
+            return;
+        }
+        if(getType()==GUARD) {
+            if(owner==null || owner.isRemoved() || owner.finished() || owner.fighters.isEmpty()) discard();
+            else guard(end,owner.closest(position()));
+            return;
+        }
         if(finished()) {
             long elapsed=end.getGameTime()-returnStart();
             if(elapsed==65) playSound(CHIME,2,.7f);
             if(elapsed==TidalBasin.ARRIVAL+1 && end.getBlockState(basin()).is(BASIN)
                     && end.getBlockState(basin()).getValue(TidalBasin.OFFERINGS)==TidalBasin.WON)
-                for(var p:end.players()) if(inside(p)) p.sendOverlayMessage(Component.translatable("echoes.basin.blocked"));
-            for(var p:end.players()) if(inside(p)) rescue(end,p);
-            if(elapsed>200) discard();
+                for(var p:end.players()) if(p.position().distanceToSqr(center())<900)
+                    p.sendOverlayMessage(Component.translatable("echoes.basin.blocked"));
+            if(elapsed>170) discard();
             return;
         }
-        if(bar==null || end.getDifficulty()==Difficulty.PEACEFUL ||
-                !end.getBlockState(basin()).is(BASIN)) {discard();return;}
-        var targets=end.players().stream().filter(this::inside).filter(p->!p.isCreative()).toList();
-        for(var p:List.copyOf(bar.getPlayers())) if(!targets.contains(p)) bar.removePlayer(p);
-        if(targets.isEmpty()) {
-            // Death and the respawn screen must not leave a live attack at the checkpoint.
-            if(end.players().stream().anyMatch(p -> !p.isAlive() && p.position().distanceTo(center())<60)
-                    || ++absent>=100) discard();
+        if(bar==null || end.getDifficulty()==Difficulty.PEACEFUL || !end.getBlockState(basin()).is(BASIN)) {
+            discard();
             return;
         }
-        entityData.set(AGE,++age);
-        absent=0;
-        for(var p:targets) {
-            bar.addPlayer(p);
-            rescue(end,p);
+        for(var it=fighters.entrySet().iterator();it.hasNext();) {
+            var entry=it.next();
+            var p=entry.getKey();
+            if(p.isRemoved() || p.hasDisconnected() || !p.isAlive() || p.level()!=end || p.isSpectator() || p.isCreative()) {
+                bar.removePlayer(p);
+                it.remove();
+            } else if(inside(p)) {
+                entry.setValue(p.position());
+            } else {
+                // A vehicle or another mod may bypass normal player collision.
+                var back=entry.getValue();
+                p.stopRiding();
+                p.connection.teleport(back.x,back.y,back.z,p.getYRot(),p.getXRot());
+                p.resetFallDistance();
+            }
         }
-        if(tickCount>markedUntil) entityData.set(MARK,-1);
-        if(tickCount-lastHit>320 && tickCount%20==0) heal(2);
+        if(fighters.isEmpty()) {discard();return;}
         bar.setProgress(getHealth()/getMaxHealth());
-        var closest=Collections.min(targets,Comparator.comparingDouble(this::distanceToSqr));
-        fight(end,closest,targets);
-        positionParts(end);
+        if(!aerial() && getHealth()<=getMaxHealth()*.25) {
+            dismiss();
+            entityData.set(LIFT,true);
+            field.flight=true;
+            for(var p:fighters.keySet()) p.sendOverlayMessage(Component.translatable("echoes.basin.lift"));
+            start(Move.RELEASE,center());
+            playSound(CHIME,3,1.45f);
+        }
+        fight(end,closest(position()));
     }
 
-    private void rescue(ServerLevel end,ServerPlayer p) {
-        if(p.getY()>center().y-DEPTH+1.6) {rescued.remove(p.getUUID());return;}
-        int n=rescued.merge(p.getUUID(),1,Integer::sum);
-        p.resetFallDistance();
-        if(n==1) {
-            p.playSound(SoundEvents.CONDUIT_ACTIVATE,1,1);
-            end.sendParticles(ParticleTypes.END_ROD,p.getX(),p.getY(),p.getZ(),36,1,.25,1,.12);
+    private ServerPlayer closest(Vec3 point) {
+        ServerPlayer best=null;
+        double d=Double.MAX_VALUE;
+        for(var p:fighters.keySet()) {
+            double dist=point.distanceToSqr(p.position());
+            if(dist<d) {d=dist;best=p;}
         }
-        if(n<26 && p.getY()>=center().y-DEPTH-.1 && p.position().subtract(center()).horizontalDistance()<RADIUS-2) return;
-        var landing=origin().north(15);
-        for(int h=0;h<16;h++) {
-            var v=Vec3.atBottomCenterOf(landing.above(h));
-            if(!end.getBlockState(landing.above(h).below()).isAir() && end.noCollision(p,p.getBoundingBox().move(v.subtract(p.position())))) {
-                p.teleportTo(v.x,v.y,v.z);
-                p.setDeltaMovement(Vec3.ZERO);
-                p.hurtMarked=true;
-                rescued.remove(p.getUUID());
-                return;
-            }
-        }
-        p.teleportTo(center().x,center().y+1,center().z);
+        return best;
     }
-
-    private void start(Move next,Vec3 target) {
-        move=next;
-        age=0;
+    private void start(Move move,Vec3 goal) {
+        entityData.set(START,level().getGameTime());
+        entityData.set(MOVE,move.ordinal());
+        entityData.set(AIM,goal.subtract(center()).toVector3f());
         touched.clear();
-        if(move==Move.STAB) nextLeg=1-nextLeg;
-        entityData.set(FLAGS,move.ordinal()|(nextLeg<<8));
-        entityData.set(AGE,0);
-        entityData.set(AIM,target.subtract(center()).toVector3f());
     }
-
-    private void select(ServerPlayer p) {
-        Vec3 at=p.position();
-        int phase=phase();
-        if(phase>lastPhase) {lastPhase=phase;start(Move.FLOOD,center());}
-        else {
-            int k=turn++%6;
-            if(at.subtract(heart()).horizontalDistance()>15 || abs(at.y-center().y)>7) {
-                // Reach distant ledges without stretching a physical leg across the whole arena.
-                start(Move.CLIMB,at);
-                if(k%2==1) start(Move.WAVE,position());
-            }
-            else if(phase>1 && k==4) start(Move.CLIMB,at);
-            else if(phase>1 && k==2) start(Move.VEIL,at);
-            else if(k==1 || k==5) start(Move.WAVE,position());
-            else start(Move.STAB,at);
-        }
-        playSound(move==Move.STAB?CHIME:SoundEvents.CONDUIT_AMBIENT_SHORT,2,move==Move.STAB?.73f:.5f);
+    private void look(Vec3 target) {
+        var d=target.subtract(position());
+        entityData.set(FACING,(float)atan2(d.x,d.z));
     }
-
-    static double wave(int t){return (t-25)*.66;}
-    double water(){return action()!=Move.FLOOD?-DEPTH:clamp(min((time()-12)*.28,(164-time())*.5)-DEPTH,-DEPTH,3.35);}
-    double veilAngle(){return angle()+max(0,time()-26)*.029;}
-    private void fight(ServerLevel end,ServerPlayer target,List<ServerPlayer> players) {
-        var delta=target.position().subtract(position()).horizontal();
-        int phase=phase();
-        int t=age;
-        switch(move) {
-            case RISE -> { if(t>42) start(Move.WALK,center()); }
-            case WALK -> {
-                double a=atan2(delta.x,delta.z);
-                a=angle()+clamp(atan2(sin(a-angle()),cos(a-angle())),-.137,.137);
-                entityData.set(FACING,(float)a);
-                double speed=.18+.035*phase;
-                var step=delta.normalize().scale(clamp(delta.length()-5.8,-speed,speed));
-                var next=position().add(step).subtract(center()).horizontal();
-                if(next.z>10 && abs(next.x)<17) next=new Vec3(next.x,0,10);
-                if(next.length()>21) next=next.normalize().scale(21);
-                setPos(center().add(next).add(0,4.35+.18*sin(t*.2),0));
-                if(t>46-9*phase && (delta.length()<10 || t>76)) select(target);
-            }
-            case STAB -> {
-                if(t==24 || phase==3 && t==53) {
-                    var q=aim();
-                    playSound(SoundEvents.CONDUIT_ATTACK_TARGET,2,.62f);
-                    end.sendParticles(ParticleTypes.END_ROD,q.x,q.y+.12,q.z,20,1,.13,1,.08);
-                    for(var p:players) if(p.position().distanceTo(q)<(t==24?2.75:3.1)) hit(end,p,t==24?30:23);
-                }
-                if(t>(phase==3?62:49)) start(Move.WALK,center());
-            }
-            case WAVE -> {
-                if(t==25) playSound(SoundEvents.WARDEN_HEARTBEAT,2,.65f);
-                if(phase==3 && t==62) touched.clear();
-                double front=wave(phase==3 && t>=62?124-t:t);
-                for(var p:players) {
-                    double r=p.position().subtract(aim()).horizontalDistance();
-                    if(t>=25 && abs(r-front)<.76 && (p.onGround() || p.getY()<center().y+.8)
-                            && touched.add(p.getUUID())) {
-                        // A pulse arrives through the ground. Jumping also works behind cover.
-                        p.hurtServer(end,damageSources().indirectMagic(this,this),12);
-                    }
-                }
-                if(t>(phase==3?99:75)) start(Move.WALK,center());
-            }
-            case VEIL -> {
-                for(var p:players) {
-                    var v=p.position().subtract(heart());
-                    double gap=abs(sin(1.5*(atan2(v.x,v.z)-veilAngle())));
-                    if(t>26 && v.horizontalDistance()<26 && abs(v.y)<11 && (gap<.28 || v.horizontalDistance()<2)) {
-                        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS,16,1));
-                        if(t%15==0) hit(end,p,21);
-                    }
-                }
-                if(t>108) start(Move.WALK,center());
-            }
-            case CLIMB -> {
-                // Reach the face of the natural bridge, transfer weight onto the wall, then descend.
-                double f=clamp(min((t-34)/31.,(133-t)/32.),0,1);
-                var base=center().add(0,4.35+6*f,12-3.4*f);
-                setPos(position().lerp(base,clamp(1./max(1,35-t),0,1)));
-                entityData.set(WALL,(float)f);
-                entityData.set(FACING,(float)(PI*clamp((t-58)/22.,0,1)));
-                if(t==64) {
-                    entityData.set(AIM,target.position().subtract(center()).toVector3f());
-                    playSound(CHIME,2,.61f);
-                }
-                if(t==88 || t==120) {
-                    var q=aim();
-                    end.sendParticles(ParticleTypes.END_ROD,q.x,q.y+.12,q.z,44,1,.65,1,.13);
-                    for(var p:players) if(p.position().distanceTo(q)<3.6)
-                        p.hurtServer(end,damageSources().indirectMagic(this,this),t==88?17:13);
-                }
-                if(t>133) start(Move.WALK,center());
-            }
-            case FLOOD -> {
-                if(t==12) playSound(SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE,2,.5f);
-                for(var p:players) if(p.getEyeY()<center().y+water()) {
-                    p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS,12,0));
-                    if(t%4==0) end.sendParticles(ParticleTypes.BUBBLE_POP,p.getX(),p.getEyeY(),p.getZ(),8,1,.62,1,.02);
-                    if(t>=85 && t%20==5) p.hurtServer(end,damageSources().indirectMagic(this,this),9);
-                }
-                if(t>=164) collapse();
-            }
-            case FALL -> {
-                setPos(position().lerp(new Vec3(getX(),center().y+(t<86?.5:4.35),getZ()),.24));
-                if(t>98) start(Move.WALK,center());
-            }
-        }
+    private Vec3 bound(Vec3 point) {
+        var local=point.subtract(center());
+        double scale=min(1,18/max(.001,local.horizontalDistance()));
+        return center().add(local.x*scale,clamp(local.y,.14,14),local.z*scale);
     }
-    private void hit(ServerLevel end,ServerPlayer p,float power) {
+    private void glide(Vec3 goal,double speed) {
+        var d=bound(goal).subtract(position());
+        setPos(position().add(d.scale(min(1,speed/max(.001,d.length())))));
+    }
+    private void blow(ServerLevel end,ServerPlayer p,float power) {
         p.hurtServer(end,damageSources().mobAttack(this),power);
+    }
+    private void callGuards(ServerLevel end) {
+        guards.removeIf(Entity::isRemoved);
+        int n=min(3-guards.size(),fighters.size()+1);
+        for(int i=0;i<n;i++) {
+            double a=turn*.6+2*PI*i/n;
+            var w=new Widow(GUARD,end);
+            w.owner=this;
+            w.entityData.set(HOME,basin());
+            w.snapTo(center().add(12*sin(a),-3.1,12*cos(a)));
+            w.start(Move.EMERGE,w.position());
+            if(end.addFreshEntity(w)) guards.add(w);
+        }
+        playSound(SoundEvents.CONDUIT_ACTIVATE,2,.7f);
+    }
+
+    private void guard(ServerLevel end,ServerPlayer p) {
+        int t=time();
+        if(action()==Move.EMERGE) {
+            setPos(aim().add(0,3.1*min(1,t/32.),0));
+            if(t>=32) start(Move.STALK,p.position());
+            return;
+        }
+        if(action()==Move.STRIKE) {
+            if(t==14 && p.position().distanceToSqr(aim())<4 && distanceToSqr(p)<9) blow(end,p,12);
+            if(t>=33) start(Move.STALK,p.position());
+            return;
+        }
+        look(p.position());
+        var delta=p.position().subtract(position()).horizontal();
+        var next=position().add(delta.normalize().scale(min(.155,max(0,delta.length()-1.45))));
+        var local=next.subtract(center());
+        double y=local.horizontalDistance()<1.15?1:local.horizontalDistance()<2.45?.5:0;
+        setPos(next.x,center().y+y,next.z);
+        if(distanceToSqr(p)<5) start(Move.STRIKE,p.position());
+    }
+
+    static final int SPEARS=5;
+    static int launch(int i){return 25+i*8;}
+    Vec3 spearOrigin(int i) {
+        double a=angle()+(i-2)*.61;
+        return position().add(3.2*sin(a),2.6-.42*abs(i-2),3.2*cos(a));
+    }
+    Vec3 spearGoal(int i) {
+        double offset=switch(i){case 0->-3; case 1->3; case 2->-1.6; case 3->1.6; default->0;};
+        return aim().add(offset*cos(angle()),.8,-offset*sin(angle()));
+    }
+    static double wave(int t){return (t-32)*.68;}
+    private void fight(ServerLevel end,ServerPlayer target) {
+        int t=time();
+        var c=center();
+        var q=target.position();
+        var players=fighters.keySet();
+        switch(action()) {
+            case RISE, RELEASE -> {
+                look(q);
+                glide(c.add(0,action()==Move.RISE?1.5:7,5),.32);
+                if(t>=40) start(Move.STALK,q);
+            }
+            case STALK -> {
+                look(q);
+                boolean high=aerial();
+                var delta=q.subtract(position()).horizontal();
+                double length=delta.length();
+                var dir=delta.normalize();
+                double side=(turn%2==0?1:-1)*.16;
+                var step=dir.scale(clamp(length-2.6,-.26,high?.44:.31)).add(side*dir.z,0,-side*dir.x);
+                double height=high?q.y-.3:c.y+.34;
+                glide(new Vec3(getX()+step.x,height+.18*sin(t*.17),getZ()+step.z),high?.53:.36);
+                if(t<(high?16:27)) break;
+                if(!high && getHealth()<=getMaxHealth()*.65 && !called) {
+                    called=true;
+                    start(Move.RALLY,c);
+                } else if(turn++%3==2) {
+                    start(Move.ASCEND,bound(c.add(8*sin(turn),high?min(14,q.y-c.y+4):10,8*cos(turn))));
+                } else if(length<4 && turn%3==2 && abs(q.y-getY())<2) {
+                    start(Move.SWEEP,position());
+                    playSound(CHIME,1.8f,1.2f);
+                } else {
+                    var pass=q.add(dir.scale(7));
+                    start(Move.LUNGE,bound(new Vec3(pass.x,q.y+.12,pass.z)));
+                    playSound(SoundEvents.CONDUIT_ATTACK_TARGET,2,.8f);
+                }
+            }
+            case LUNGE -> {
+                int windup=aerial()?14:21;
+                if(t<windup) break;
+                var from=position().add(0,1.15,0);
+                glide(aim(),aerial()?2.45:2.05);
+                var segment=position().add(0,1.15,0).subtract(from);
+                for(var p:players) {
+                    var point=p.position().add(0,.9,0);
+                    var along=clamp(point.subtract(from).dot(segment)/max(.001,segment.lengthSqr()),0,1);
+                    if(point.distanceToSqr(from.add(segment.scale(along)))<3.1 && touched.add(p.getUUID())) blow(end,p,31);
+                }
+                if(position().distanceToSqr(aim())<.05 || t>=windup+21) {
+                    boolean stuck=touched.isEmpty() && position().subtract(c).horizontalDistance()>17.5;
+                    if(stuck) playSound(SoundEvents.ANVIL_LAND,.75f,1.4f);
+                    start(Move.RECOVER,position().add(0,stuck?1:0,0));
+                }
+            }
+            case SWEEP -> {
+                if(t==18) {
+                    playSound(SoundEvents.PLAYER_ATTACK_SWEEP,2,.65f);
+                    for(var p:players) {
+                        var v=p.position().subtract(position());
+                        if(v.horizontalDistance()<4.9 && v.y<.61 && v.y> -1.9) blow(end,p,26);
+                    }
+                }
+                if(t>27) start(Move.STALK,q);
+            }
+            case RECOVER -> {
+                if(t>(aim().y>getY()+.5?38:14)) start(Move.STALK,q);
+            }
+            case RALLY, ASCEND -> {
+                look(q);
+                boolean rally=action()==Move.RALLY;
+                glide(rally?c.add(0,10,0):aim(),.57);
+                if(rally && t==12) callGuards(end);
+                if(t>=32) start(Move.SALVO,q);
+            }
+            case SALVO -> {
+                for(int i=0;i<SPEARS;i++) if(t==launch(i)+10) {
+                    var dest=spearGoal(i);
+                    for(var p:players) if(p.position().add(0,.8,0).distanceToSqr(dest)<3.15) blow(end,p,21);
+                    end.sendParticles(ParticleTypes.END_ROD,dest.x,dest.y,dest.z,10,.4,.5,.4,.04);
+                    playSound(SoundEvents.TRIDENT_HIT,1,1.4f);
+                }
+                if(t>=70) {
+                    look(q);
+                    start(Move.PLUNGE,bound(new Vec3(q.x,aerial()?q.y:c.y+.2,q.z)));
+                }
+            }
+            case PLUNGE -> {
+                if(t>=20 && t<=32) setPos(position().lerp(aim(),1./(33-t)));
+                if(t==32) {
+                    playSound(SoundEvents.WARDEN_HEARTBEAT,2,.65f);
+                    for(var p:players) if(p.position().distanceToSqr(aim())<10 && touched.add(p.getUUID())) blow(end,p,34);
+                }
+                if(t>32) for(var p:players) {
+                    var v=p.position().subtract(aim());
+                    if(abs(v.y)<.8 && abs(v.horizontalDistance()-wave(t))<.7 && touched.add(p.getUUID()))
+                        blow(end,p,19);
+                }
+                if(t>=74) {
+                    if(!aerial() && called) callGuards(end);
+                    start(Move.STALK,q);
+                }
+            }
+            default -> throw new IllegalStateException("Guard action on duellist");
+        }
     }
 }

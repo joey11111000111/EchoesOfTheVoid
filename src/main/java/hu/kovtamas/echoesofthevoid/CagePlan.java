@@ -59,6 +59,7 @@ final class CagePlan {
                     for(int y=bottom;y<height;y++)
                         put(x,y,z,j==0?RIB:BAR);
                 }
+                if(j%2==0 && j!=4) put(x,height-1,z,abs(j-4)==2?JADE:NACRE);
                 put(x,height,z,BRASS);
                 put(x,height+1,z,RIB);
                 if(j==4) {
@@ -73,7 +74,7 @@ final class CagePlan {
                 int y=14+(int)round(13*sin(t));
                 int x=(int)round(radius*sin(a)), z=(int)round(radius*cos(a));
                 put(x,y,z,RIB);
-                put(x,y+1,z,k<3?JADE:DEEP);
+                put(x,y+1,z,k<3 || k==24 || k==47?JADE:DEEP);
             }
         }
         for(int x=-5;x<=5;x++) for(int z=-5;z<=5;z++) {
@@ -116,7 +117,7 @@ final class CagePlan {
     private void suspension() {
         // Four identical load paths. Alternate vertical and horizontal links.
         for(int x=-2;x<=2;x++) {
-            for(int y=7;y<=12;y++) four(x,y,21,abs(x)==2?RIB:BRASS);
+            for(int y=7;y<=12;y++) four(x,y,21,abs(x)==2?RIB:abs(x)+abs(y-LUG)==1?NACRE:BRASS);
             for(int y=16;y<=21;y++) four(x,y,35,abs(x)==2?RIB:BRASS);
             four(x,22,35,x==0?PEARL:NACRE);
         }

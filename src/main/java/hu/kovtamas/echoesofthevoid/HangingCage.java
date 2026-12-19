@@ -19,7 +19,8 @@ final class HangingCage {
 
     static boolean build(ChunkAccess c, BlockPos.MutableBlockPos pos, BlockPos origin, int x, int z, double grit) {
         int i=x-origin.getX(), j=z-origin.getZ();
-        if(Math.abs(i)>64 || Math.abs(j)>64 || i*i+j*j>Math.pow(61+grit*.22,2)) return false;
+        double clearance=61+grit*.22;
+        if(i*i+j*j>clearance*clearance) return false;
         int top=c.getHeight(Heightmap.Types.WORLD_SURFACE_WG,x,z);
         for(int y=top;y>=c.getMinY();y--) {
             pos.set(x,y,z);

@@ -15,6 +15,7 @@
   "entity.echoes_of_the_void.widow": "Widow of the Deep",
   "entity.echoes_of_the_void.widow_limb": "Widow’s Limb",
   "entity.echoes_of_the_void.widow_head": "Widow’s Head",
+  "echoes.basin.lift": "You are weightless. Jump to rise, sneak to descend.",
   "echoes.basin.ready": "The basin stirs. Touch it to summon the Widow.",
   "echoes.basin.next": "The basin awaits %s",
   "echoes.basin.blocked": "Clear the space above the basin.",
