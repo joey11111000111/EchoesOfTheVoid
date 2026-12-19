@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.SimpleUnbakedExtraModel;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperUnbakedModel;
 import net.minecraft.client.model.geom.builders.UVPair;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
@@ -18,11 +19,14 @@ import static java.lang.Math.*;
 /** The item and both block states share a mesh baked once per resource reload. */
 public final class SkyAnchorModel {
     static final ExtraModelKey<QuadCollection> GEM = ExtraModelKey.create(() -> "Sky Anchor crystal");
+    static final ExtraModelKey<QuadCollection> FRAME = ExtraModelKey.create(() -> "Sky Anchor cradle");
 
     public static void register() {
         var idle = GardenContent.id("block/ebb_core");
         var awake = GardenContent.id("block/ebb_awake");
         ModelLoadingPlugin.register(plugin -> {
+            plugin.addModel(FRAME, new SimpleUnbakedExtraModel<>(awake, (model, baker) ->
+                    model.bakeTopGeometry(model.getTopTextureSlots(), baker, BlockModelRotation.IDENTITY)));
             plugin.addModel(GEM, new SimpleUnbakedExtraModel<>(awake, (model, baker) ->
                     new SkyAnchorModel(model.resolveParticleMaterial(model.getTopTextureSlots(), baker), true).gem()));
             plugin.modifyModelOnLoad().register((model, context) -> {

@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.world.phys.Vec3;
 import static java.lang.Math.*;
 import static hu.kovtamas.echoesofthevoid.Widow.Move.*;
@@ -200,9 +201,10 @@ final class WidowRenderer {
 
     private void widow(Widow w,Vec3 heart) {
         var c=w.center();
-        int t=w.finished()?(int)(clock-w.returnStart()):w.time();
+        int t=w.time();
+        double elapsed=w.finished()?max(0,clock-w.returnStart()):0;
         var move=w.action();
-        double alpha=w.finished()?clamp((200-t)/60.,.08,1):1;
+        double alpha=1-ease(elapsed,140,200);
         var seaFloor=c.add(0,-Widow.DEPTH,0);
         sea(seaFloor,Widow.RADIUS,alpha);
         if(eye.y-seaFloor.y<5) {
@@ -213,15 +215,12 @@ final class WidowRenderer {
             }
         }
         if(w.finished()) {
-            if(t>=TidalBasin.ARRIVAL) return;
-            var altar=Vec3.atCenterOf(WidowReef.basin(w.origin())).add(0,1.4,0);
-            for(int i=0;i<65;i++) {
-                double d=clamp((t-i*.6)/42,0,1);
-                var p=heart.lerp(altar,d).add(polar(i+clock*.07,(1-d)*4)).add(0,3*sin(d*PI),0);
-                if(d<1) jewel(p,.09,i%2==0?MINT:MAUVE);
+            if(move==FLOOD && elapsed<36) {
+                double ebb=ease(elapsed,0,36);
+                sea(c.add(0,w.water()-(w.water()+Widow.DEPTH)*ebb,0),Widow.RADIUS,1.35*(1-ebb));
             }
-            jewel(altar,.33,MINT);
-            ring(altar.add(0,-.8,0),1.2,.06,MINT,220);
+            if(elapsed<72) body(w,heart,elapsed);
+            homecoming(w,heart,elapsed);
             return;
         }
         if(move==FLOOD) sea(c.add(0,w.water(),0),Widow.RADIUS,1.35);
@@ -235,24 +234,54 @@ final class WidowRenderer {
         if(move==STAB && w.phase()==3 && t>=25 && t<54) warning(w.aim(),53-t,MAUVE,3.1);
         if(move==CLIMB && t>=64 && t<121) warning(w.aim(),t<=88?88-t:120-t,t<=88?GOLD:MAUVE,3.6);
         if(move==VEIL) curtains(heart,w.veilAngle(),t);
+        body(w,heart,0);
+    }
+
+    private static double ease(double t,double start,double end) {
+        return WindField.smooth((t-start)/(end-start));
+    }
+
+    // The feet hold the last stance while the thorax sinks, then the light lifts free.
+    private static Vec3 sinkingHeart(Widow w,Vec3 start,double t) {
+        double drop=min(2.6,max(0,start.y-w.center().y-1.6));
+        return start.add(w.frame().up().scale(-drop*ease(t,0,34))).add(0,1.4*ease(t,36,68),0);
+    }
+
+    private void body(Widow w,Vec3 start,double t) {
+        var c=w.center();
+        var move=w.action();
+        var heart=sinkingHeart(w,start,t);
+        double settle=ease(t,0,34), gather=ease(t,24,71);
+        double motion=w.finished()?w.returnStart()+12*(1-exp(-t/12)):clock;
 
         var f=w.frame();
         for(int i=0;i<6;i++) {
             int side=(i%2==0?-1:1),row=i/2;
-            Vec3 foot=w.foot(i,heart,clock);
+            double fold=ease(t,13+row*6,52+row*6);
+            if(fold>=1) continue;
+            double size=1-fold;
+            Vec3 foot=w.foot(i,start,w.finished()?w.returnStart():clock);
+            var planted=foot;
+            foot=foot.lerp(heart,fold).add(f.up().scale(1.2*sin(PI*fold)));
             Vec3 hip=heart.add(f.offset(side*.92,-.38,(1-row)*1.24));
-            Vec3 knee=hip.lerp(foot,.59).add(f.up().scale(move==FALL?1.7:4.1+.55*sin(clock*.14+i)));
+            hip=hip.lerp(heart,fold);
+            double bend=move==FALL?1.7:4.1+.55*sin(motion*.14+i);
+            Vec3 knee=hip.lerp(foot,.59).add(f.up().scale((bend-1.45*settle)*size));
             Vec3 ankle=foot.lerp(knee,.29);
             boolean weak=w.bright(i);
             int bone=weak?0xb38084:w.hurtTime>6?0xa25098:0x594a88;
             int gem=weak?GOLD:w.marked()==i?0xff77c4:MINT;
-            rod(hip,knee,.35,.21,bone,255);
-            rod(knee,ankle,.32,.18,bone,255);
-            rod(ankle,foot,.21,.025,weak?GOLD:0x9775bc,255);
-            rod(knee,knee.lerp(ankle,.18),.37,.27,0x9375c1,255);
-            jewel(knee,.28,gem);
-            jewel(ankle,weak?.39:.215,gem);
-            if(abs(foot.y-c.y)<.2 && w.wall()<.1) {
+            rod(hip,knee,.35*size,.21*size,bone,255);
+            rod(knee,ankle,.32*size,.18*size,bone,255);
+            rod(ankle,foot,.21*size,.025*size,weak?GOLD:0x9775bc,255);
+            rod(knee,knee.lerp(ankle,.18),.37*size,.27*size,0x9375c1,255);
+            jewel(knee,.28*size,gem);
+            jewel(ankle,(weak?.39:.215)*size,gem);
+            if(fold>0) {
+                jewel(foot,.19*sin(PI*fold),ICE);
+                if(abs(planted.y-c.y)<.2) ring(planted.add(0,.06,0),.7+fold*2,.09,MINT,(int)(180*size));
+            }
+            if(fold==0 && abs(foot.y-c.y)<.2 && w.wall()<.1) {
                 var o=foot.add(0,.055,0);
                 ring(o,.54,.14,ICE,250);
                 ring(o,.68,.38,MINT,78);
@@ -269,10 +298,16 @@ final class WidowRenderer {
             Vec3 last=null,edge=null;
             for(int i=0;i<=17;i++) {
                 double u=i/17., length=u*(7+2.5*sin(j*15));
-                double drift=sin(clock*.082-5*u+j*.3);
+                double drift=sin(motion*.082-5*u+j*.3);
                 double radius=1.6+u*(w.exposed()?3.6:1.35);
                 var point=heart.add(f.offset(sin(a)*radius+drift*u,cos(a)*radius+.38+u*(drift-1.6),.85-length));
                 var end=point.add(f.offset(.64*cos(a)*(1-u*.95),-.64*sin(a)*(1-u*.95),.12));
+                if(w.finished()) {
+                    double curl=ease(t,17+12*(1-u)+j%5,53+14*(1-u)+j%5);
+                    var arc=f.up().scale(2*u*sin(PI*curl));
+                    point=point.lerp(heart,curl).add(arc);
+                    end=end.lerp(heart,curl).add(arc);
+                }
                 if(i>0) {
                     quad(last,edge,end,point,j%3==0?0xc2a5ff:0x9974dc,(int)((w.exposed()?82:148)*(1-u*.84)));
                     quad(last,last.lerp(edge,.09),point.lerp(end,.09),point,0xedc9ff,(int)(220*(1-u*.7)));
@@ -280,20 +315,29 @@ final class WidowRenderer {
                 last=point;edge=end;
             }
         }
-        jewel(heart,.84+.1*sin(clock*.25),w.exposed()?0x8cfff8:0x317791);
-        ring(heart,1+.12*sin(clock*.19),.08,MINT,w.exposed()?230:60);
-        var face=w.face(heart);
+        double pulse=.84+.1*sin(clock*.25);
+        if(t<64) jewel(heart,pulse*(1-ease(t,42,64)),t>28 || w.exposed()?0x8cfff8:0x317791);
+        ring(heart,(1+.12*sin(clock*.19))*(1-gather),.08,MINT,w.exposed()?230:60);
+        if(gather>=1) return;
+        var face=w.face(heart).add(f.up().scale(-.95*settle)).lerp(heart,gather);
+        double scale=1-gather;
+        f=new Widow.Frame(f.forward().scale(scale),f.side().scale(scale),f.up().scale(scale));
         // A scalloped veil fans out from the hood, in long independently drifting folds.
         for(int j=0;j<14;j++) {
             int side=(j%2==0?1:-1);
             double a=1+j/2*.31;
             Vec3 prev=null,tip=null;
             for(int i=0;i<=18;i++) {
-                double u=i/18., wave=sin(clock*.082+j*.77-5*u);
+                double u=i/18., wave=sin(motion*.082+j*.77-5*u);
                 double x=side*(1.9*sin(a)+u*(3.25+1.6*wave));
                 double y=.28+u*(wave*1.1-.63*(j%5))+sin(PI*u)*.85;
                 var p=face.add(f.offset(x,y,1.9*cos(a)-u*(9+3*cos(j))));
                 var q=p.add(f.offset(side*.35*(1-u),-(1-u)*(.87+u),.05));
+                if(w.finished()) {
+                    double curl=ease(t,20+14*(1-u),55+12*(1-u));
+                    p=p.lerp(heart,curl);
+                    q=q.lerp(heart,curl);
+                }
                 if(i>0) {
                     quad(prev,tip,q,p,j%4==0?0xcbbaff:0x9161db,(int)(143-90*u));
                     quad(prev,prev.lerp(tip,.06),p.lerp(q,.06),p,0xefd4ff,193);
@@ -318,7 +362,71 @@ final class WidowRenderer {
         }
         for(int i=-4;i<=4;i++) {
             double a=i*.19;
-            jewel(face.add(f.offset(sin(a)*1.37,-.5+.81*a*a,cos(a)*1.37)),.086,ICE);
+            jewel(face.add(f.offset(sin(a)*1.37,-.5+.81*a*a,cos(a)*1.37)),.086*scale,ICE);
+        }
+    }
+
+    private static Vec3 passage(Vec3 from,Vec3 to,double t) {
+        double u=ease(t,68,142);
+        return from.lerp(to,u).add(0,5.2*sin(PI*u)+1.55*u*(1-ease(t,120,150)),0);
+    }
+
+    private void homecoming(Widow w,Vec3 heart,double t) {
+        if(t<40) return;
+        var above=WidowReef.basin(w.origin()).above();
+        var base=Vec3.atBottomCenterOf(above);
+        var target=base.add(0,.625,0);
+        if(t>116) {
+            for(int i=0;i<3;i++) {
+                double front=clamp((t-116-i*14)/44,0,1);
+                if(front>0 && front<1) ring(base.add(0,.022,0),.24+front*2.9,.09*(1-front),
+                        i==1?GOLD:MINT,(int)(210*sin(PI*front)));
+            }
+        }
+        if(t>=TidalBasin.ARRIVAL || w.level().getBlockState(above).is(GardenContent.EBB)) return;
+        var source=sinkingHeart(w,heart,t);
+        var gem=passage(source,target,t);
+        // Three strands unwind behind the heart and end on the three prongs.
+        double glow=ease(t,42,67)*(1-ease(t,126,150));
+        for(int i=0;i<3;i++) {
+            Vec3 last=gem;
+            for(int k=1;k<=28;k++) {
+                double u=k/28.;
+                double a=i*PI*2/3+t*.09-u*4;
+                var p=passage(source,target,t-21*u)
+                        .add(polar(a,glow*(.35+u)*sin(PI*u))).add(0,.62*glow*sin(a)*u,0);
+                double r=glow*(1-u)*.075;
+                rod(last,p,r+.002,r,i==1?MAUVE:MINT,(int)(205*glow*(1-u)));
+                if(k%7==0 && r>.002) jewel(p,.025+r,ICE);
+                last=p;
+            }
+        }
+        var models=Minecraft.getInstance().getModelManager();
+        double land=ease(t,96,150);
+        double size=ease(t,40,58)*(3.1-2.1*land);
+        apparition(models.getModel(SkyAnchorModel.GEM),gem,size,size,.625,2*PI*ease(t,50,150),true);
+        if(t>105 && w.level().isEmptyBlock(above)) {
+            double rise=ease(t,105,149);
+            apparition(models.getModel(SkyAnchorModel.FRAME),base,1+.6*(1-rise),rise,0,
+                    (rise-1)*PI*2/3,false);
+        }
+    }
+
+    // Trace the actual baked facets so the final silhouette meets the placed block.
+    private void apparition(QuadCollection model,Vec3 center,double width,double height,double pivot,
+                            double angle,boolean gem) {
+        if(model==null || height<=0) return;
+        double x=cos(angle)*width,z=sin(angle)*width;
+        for(var face:model.getAll()) {
+            var n=face.direction();
+            int tint=gem ? (n.getStepY()>0?ICE:n.getStepX()>0?MINT:0x42cfa9)
+                    : n.getStepY()>0?GOLD:n.getStepZ()>0?0x15a880:0x156357;
+            for(int i=0;i<4;i++) {
+                var p=face.position(i);
+                double a=p.x()-.5,b=p.z()-.5;
+                vertex(center.add(x*a-z*b,(p.y()-pivot)*height,z*a+x*b),tint,
+                        gem?242:(int)(225*sqrt(height)));
+            }
         }
     }
 
