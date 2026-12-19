@@ -2,6 +2,8 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Kikapcsolt építmények.** A nullára állított Éghorgony a menü megnyitásakor és frissítésekor olvassa a redstone-jelet. A beállított horgony jelét továbbra is minden ütemben figyeljük, így a redstone lekapcsolása azonnal visszaadhatja a mezőt. Az üres szélszív az első ellenőrzés után állapotváltozásig pihen. Eltávolításkor az inicializálást töröljük. Az offline fordítás és a kiemelt kód próbája sikerült 10 000 horgonyállapotban és 440 időzítési mintán. A valódi menüszinkront még nem próbáltuk. Következő lépés a termikek számítása két megújulás között.
+
 **Szélvirág · hang.** Négyütemenként csak a hallgató 32×32-es cellájában hallható jelöltek közül választunk, mert távoli telepek átvizsgálására nincs szükség. Betöltés és bontás frissíti a helyi listát, a késve érkező eltávolítás az azonos helyre újonnan tett virágot meghagyja. Világváltáskor elengedjük a régi listát és hangot. Az offline fordítás és a `verifyFieldIndexTest` sikerült, a teljes és a helyi keresés távolsága 2450 helyzetben egyezett. A tényleges hangváltást nem hallgattuk játékban. Következő lépés a kikapcsolt építmények üresjárata.
 
 **Wind Spire · rajzolás.** Lencse nélkül az indítás után rögtön kihagyjuk az oszlop rajzolását. A kristály és a felvillanás saját látótérvizsgálatot kap, a teljesen átlátszó villanások kimaradnak. A nyolc spirálszál magasságonként egyszer számolja a pulzust, a halványodást és a kapcsolási előzményt. Az offline fordítás sikerült. A szélekkel együtt 985 helyettesített esetben egyezett a látható felületek geometriája és színe. A spirál felületeinek beadási sorrendje változott, a tényleges áttetszőséget és a VR-t most nem próbáltuk. Következő lépés a sűrű szélvirágos kertek hangja.

@@ -100,6 +100,7 @@ final class GaleHeart extends BaseEntityBlock {
 
         @Override
         public void setRemoved() {
+            initialized = false;
             if (level != null) {
                 WindSpire.remove(level, worldPosition);
                 if (level.isClientSide()) WindSpire.trackCrystal(level, worldPosition, false);
@@ -153,7 +154,9 @@ final class GaleHeart extends BaseEntityBlock {
 
         static void tick(Level level, BlockPos pos, BlockState state, Core core) {
             long time = level.getGameTime();
-            if (core.initialized && state == core.last && (time + pos.asLong()) % 4 != 0) return;
+            // Mounting a crystal changes the block state and wakes the core immediately.
+            if (core.initialized && state == core.last
+                    && ((time + pos.asLong()) % 4 != 0 || !state.getValue(MOUNTED))) return;
             if (!level.isClientSide()) {
                 int power = state.getValue(MOUNTED) ? 15 - level.getBestNeighborSignal(pos) : 0;
                 int tier = power > 0 ? tier(level, pos) : 0;

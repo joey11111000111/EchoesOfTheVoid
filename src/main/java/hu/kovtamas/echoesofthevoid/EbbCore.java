@@ -83,7 +83,13 @@ final class EbbCore extends BaseEntityBlock {
         @Override protected void setItems(NonNullList<ItemStack> items){ this.items=items; }
         @Override public int getContainerSize(){ return CAPACITY; }
         @Override public boolean canPlaceItem(int slot,ItemStack stack){ return stack.is(SHARD); }
-        @Override protected AbstractContainerMenu createMenu(int id,Inventory inv){ return new EbbMenu(id,inv,this,data); }
+        @Override protected AbstractContainerMenu createMenu(int id,Inventory inv){
+            updateLock();
+            return new EbbMenu(id,inv,this,data);
+        }
+        void updateLock(){
+            data[2]=level!=null && level.hasNeighborSignal(worldPosition) ? 1 : 0;
+        }
         @Override protected void saveAdditional(ValueOutput out){
             super.saveAdditional(out);
             ContainerHelper.saveAllItems(out,items);
@@ -105,7 +111,8 @@ final class EbbCore extends BaseEntityBlock {
         static void tick(Level level,BlockPos pos,BlockState state,Reservoir tank){
             int tier=state.getValue(FIELD);
             if(!level.isClientSide()){
-                tank.data[2]=level.hasNeighborSignal(pos) ? 1 : 0;
+                // A disabled anchor only needs the lock indicator while its menu is open.
+                if(tank.data[0]!=0) tank.updateLock();
                 int next=tank.data[2]==0 ? tank.data[0] : 0;
                 if(next!=tier) level.setBlock(pos,state.setValue(FIELD,next),UPDATE_ALL);
                 tier=next;

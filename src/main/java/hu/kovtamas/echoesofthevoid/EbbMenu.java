@@ -29,6 +29,10 @@ final class EbbMenu extends AbstractContainerMenu {
         addStandardInventorySlots(inv,12,120);
         for(int i=0;i<data.length;i++) addDataSlot(DataSlot.shared(data,i));
     }
+    @Override public void broadcastChanges(){
+        if(data[0]==0 && tank instanceof EbbCore.Reservoir anchor && !anchor.isRemoved()) anchor.updateLock();
+        super.broadcastChanges();
+    }
     @Override public boolean stillValid(Player player){ return player.mayBuild() && tank.stillValid(player); }
     @Override public boolean clickMenuButton(Player player,int tier){
         if(tier<0 || tier>AnchorRules.MAX_TIER || player.containerMenu!=this || !stillValid(player)) return false;
