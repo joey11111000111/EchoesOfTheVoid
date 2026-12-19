@@ -39,7 +39,8 @@ final class WidowRenderer {
         var fields=lens ? EbbCore.fields(mc.level) : java.util.List.<AABB>of();
         if(bosses.isEmpty() && fields.isEmpty()) return;
         float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        var g=new WidowRenderer(c,mc.level.getGameTime()+partial);
+        // Adding a float directly would round away sub-tick motion in older worlds.
+        var g=new WidowRenderer(c,(double)mc.level.getGameTime()+partial);
         if(!bosses.isEmpty()) {
             var bounds=mc.player.getBoundingBox().inflate(150);
             for(var w:bosses) if(w.level()==mc.level && !w.isRemoved() && w.basin().getY()>0
