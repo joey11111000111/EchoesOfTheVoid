@@ -27,10 +27,10 @@ import static hu.kovtamas.echoesofthevoid.GardenContent.*;
 
 final class EbbCore extends BaseEntityBlock {
     private static final MapCodec<EbbCore> CODEC=simpleCodec(EbbCore::new);
+    // Keep old block states readable. Only tiers 0..4 may generate a field.
     static final IntegerProperty FIELD=IntegerProperty.create("field",0,8);
     // Keep all nine inventory slots so existing stored shards survive the upgrade.
     static final int CAPACITY=9;
-    static int width(int tier){ return tier*8; }
 
     private static final ThreadLocal<Map<Level,Map<BlockPos,AABB>>> ACTIVE=ThreadLocal.withInitial(WeakHashMap::new);
     static Map<BlockPos,AABB> fields(Level level) {
@@ -85,7 +85,7 @@ final class EbbCore extends BaseEntityBlock {
             super.loadAdditional(in);
             items=NonNullList.withSize(CAPACITY,ItemStack.EMPTY);
             ContainerHelper.loadAllItems(in,items);
-            data[1]=Math.clamp(in.getIntOr("Purchased",0),0,8);
+            data[1]=AnchorRules.limit(in.getIntOr("Purchased",0));
             data[0]=Math.clamp(in.getIntOr("Range",0),0,data[1]);
         }
         @Override public void setRemoved(){
@@ -105,7 +105,7 @@ final class EbbCore extends BaseEntityBlock {
             var map=ACTIVE.get().computeIfAbsent(level,k->new HashMap<>());
             if(tier==0) map.remove(pos);
             else {
-                int r=width(tier)/2;
+                int r=AnchorRules.width(tier)/2;
                 map.put(pos.immutable(),new AABB(pos.getX()-r,pos.getY()-r,pos.getZ()-r,
                         pos.getX()+r,pos.getY()+r,pos.getZ()+r));
             }

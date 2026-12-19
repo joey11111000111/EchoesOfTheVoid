@@ -71,10 +71,11 @@ public final class MobilityTrial {
             tank.setItem(0,new ItemStack(SHARD,32));
             p.openMenu(tank);
             var menu=p.containerMenu;
-            if(!menu.clickMenuButton(p,4) || menu.clickMenuButton(p,8) || !menu.clickMenuButton(p,1))
+            if(menu.clickMenuButton(p,4) || !menu.clickMenuButton(p,2) || !menu.clickMenuButton(p,1))
                 throw new AssertionError("Ebb purchase validation");
             tank.setItem(1,new ItemStack(SHARD,33));
-            if(!menu.clickMenuButton(p,8) || !menu.clickMenuButton(p,4) || tank.countItem(SHARD)!=1)
+            if(!menu.clickMenuButton(p,4) || menu.clickMenuButton(p,5) || menu.clickMenuButton(p,8)
+                    || !menu.clickMenuButton(p,0) || !menu.clickMenuButton(p,4) || tank.countItem(SHARD)!=1)
                 throw new AssertionError("Ebb upgrade charge");
         });
         c.waitFor(mc->mc.screen instanceof EbbScreen && AirMovement.hovering(mc.player),80);
@@ -106,7 +107,7 @@ public final class MobilityTrial {
         server.runOnServer(s->{
             var world=s.overworld();
             var tank=(EbbCore.Reservoir)world.getBlockEntity(pos);
-            if(tank.countItem(SHARD)!=1 || tank.data[1]!=8 || tank.data[0]!=4)
+            if(tank.countItem(SHARD)!=1 || tank.data[1]!=4 || tank.data[0]!=4)
                 throw new AssertionError("Redstone changed settings or inventory");
             tank.clearContent();
             world.setBlockAndUpdate(pos,NACRE.defaultBlockState());

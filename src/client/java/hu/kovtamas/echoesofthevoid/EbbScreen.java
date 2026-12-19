@@ -6,21 +6,23 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import static hu.kovtamas.echoesofthevoid.EbbCore.*;
+import static hu.kovtamas.echoesofthevoid.AnchorRules.*;
+import static hu.kovtamas.echoesofthevoid.EbbCore.CAPACITY;
 
 public final class EbbScreen extends AbstractContainerScreen<EbbMenu> {
     private static final String KEY="echoes.ebb.";
+    private static final int BUTTON_WIDTH=30, STEP=33;
     public static void register(){ MenuScreens.register(EbbMenu.TYPE,EbbScreen::new); }
     private EbbScreen(EbbMenu menu,Inventory inv,Component title){ super(menu,inv,title,184,204); }
     private int selection=-1;
     private Button apply;
     @Override protected void init(){
         super.init();
-        for(int i=0;i<9;i++){
+        for(int i=0;i<=MAX_TIER;i++){
             int tier=i;
             var text=i==0 ? Component.translatable(KEY+"off") : Component.literal(""+width(i));
             addRenderableWidget(Button.builder(text,b->selection=tier)
-                    .bounds(leftPos+8+i*19,topPos+22,18,17).build());
+                    .bounds(leftPos+11+i*STEP,topPos+22,BUTTON_WIDTH,17).build());
         }
         apply=addRenderableWidget(Button.builder(Component.empty(),b->{
             if(selection>=0) minecraft.gameMode.handleInventoryButtonClick(menu.containerId,selection);
@@ -30,13 +32,14 @@ public final class EbbScreen extends AbstractContainerScreen<EbbMenu> {
         super.extractBackground(gui,mx,my,partial);
         int x=leftPos,y=topPos,mid=x+92,t=menu.data[0],paid=menu.data[1];
         int choice=selection<0 ? t : selection;
-        int price=Math.max(0,width(choice-paid));
+        int price=AnchorRules.price(choice,paid);
         apply.active=choice!=t && menu.tank.countItem(GardenContent.SHARD)>=price;
         apply.setMessage(price>0 ? Component.translatable(KEY+"buy",price) : Component.translatable(KEY+"apply"));
         gui.fill(x,y,x+184,y+204,0xff16192f);
         gui.outline(x,y,184,204,0xff8f89bd);
         gui.centeredText(font,title.copy().append(" · ").append(Component.translatable(KEY+"side")),mid,y+7,0xffa4fff2);
-        gui.fill(x+8+19*choice,y+40,x+26+19*choice,y+42,0xff7fffed);
+        int selectedX=x+11+STEP*choice;
+        gui.fill(selectedX,y+40,selectedX+BUTTON_WIDTH,y+42,0xff7fffed);
         var status=menu.data[2]!=0 ? Component.translatable(KEY+"locked") :
                 Component.translatable(KEY+"range",width(t),width(paid));
         gui.centeredText(font,status,mid,y+45,0xffa4fff2);

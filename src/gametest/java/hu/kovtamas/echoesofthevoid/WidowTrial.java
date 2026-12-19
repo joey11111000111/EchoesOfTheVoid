@@ -191,7 +191,8 @@ public final class WidowTrial {
                 var anchor=O.above(3);
                 end.setBlockAndUpdate(anchor,EBB.defaultBlockState());
                 var tank=(EbbCore.Reservoir)end.getBlockEntity(anchor);
-                tank.setItem(8,new ItemStack(SHARD,33));
+                tank.setItem(8,new ItemStack(SHARD,64));
+                tank.setItem(0,new ItemStack(SHARD,1));
                 p.openMenu(tank);
                 if(!p.containerMenu.clickMenuButton(p,4)) throw new AssertionError("Ebb purchase");
                 p.closeContainer();
