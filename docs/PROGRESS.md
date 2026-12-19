@@ -2,6 +2,8 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Optimalizálás · élővilág.** A bálna azonos mélységű pontjai közös elmozdulást kapnak, az uszonyok és a törzs nyugalmi formája előre elkészül. A többi lakó rajzolása testrészenként új tömbök helyett ugyanazt a nyolc sarkot használja. Az offline fordítás sikerült. A kiemelt régi és új rajzolók négy modell 32 állapotában 140 672 egyező csúcspontot és színt adtak. A tényleges megjelenítés nem volt része az ellenőrzésnek. A végső build előtt még az aréna gyakran ismételt rajzolási számításai következnek.
+
 **Optimalizálás · termikek és megfigyelés.** A szerver a ferde oszlop alatt kihagyja a biztosan kívül eső és a teljesen üres chunkokat. A hiányzó adatoknál továbbra is vár. Az azonos cellában, azonos ütemben kérdező kristályok és csizmák közösen használhatják a közeli termikeket. A világ vagy a szél állapotának változása érvényteleníti a mintát. Az offline fordítás sikerült. Helyettesített adatokkal 4672 talajvizsgálat egyezett a régivel, az ütem közbeni új áramlat, a feloldás és a világváltás is friss eredményt adott. A hálózati szinkront játékban nem próbáltuk. Következő lépés a teljes fordítás és a kiadási JAR ellenőrzése.
 
 **Optimalizálás · több közeli építmény.** A mezőket és tornyokat változáskor 32×32-es vízszintes cellákhoz rendeljük. A mozgás, a kopásvédelem és a kristálynövekedés csak a helyi jelöltek pontos alakját ellenőrzi. Az átfedésben továbbra is a legerősebb emelés számít. Offline fordítás és a játék nélküli `FieldIndexTest` sikeres 12 000 helyen, negatív koordinátákon, méretváltás és eltávolítás után is. A valódi chunkürítési események és a többjátékos használat még ellenőrizendő. Következő lépés a szerver termikmegfigyelése és a módosítások összesített ellenőrzése.

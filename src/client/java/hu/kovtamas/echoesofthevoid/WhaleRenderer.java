@@ -39,6 +39,24 @@ public final class WhaleRenderer extends EntityRenderer<EchoWhale,WhaleRenderer.
             {10,.68,2.77,3.54},{9.3,2.45,1.9,4.27},{7,3.67,.66,5.23},{4,4.1,.08,5.95},
             {1,4.26,0,6.04},{-3,3.97,.24,5.99},{-5.8,3.27,.85,5.45},{-8.6,2.17,1.97,4.96},
             {-11,1.34,2.57,4.49},{-14,.77,2.94,4.1},{-16,.75,3.16,3.9}};
+    private static final double[][] PECTORAL={{3.4,2.5,2.7,-1.7},{5.6,2,1.2,-2.8},{8,1,-1.3,-4.6},
+            {9.7,.45,-4,-6.2},{10.4,.74,-6.6,-7.2}};
+    private static final double[][] FLUKE={{0,3.51,-13.7,-16.3},{2.5,3.63,-14.5,-17.2},
+            {5,3.93,-16.2,-18.7},{6.6,4.56,-18.9,-19.2}};
+    private static final Vec3[][] REST = restSections();
+    private static final int[] CAPS = {0, SECTIONS.length-1};
+
+    private static Vec3[][] restSections() {
+        var rings=new Vec3[SECTIONS.length][17];
+        for(int j=0;j<rings.length;j++) {
+            var r=SECTIONS[j];
+            for(int k=0;k<=16;k++) {
+                double a=PI*k/8;
+                rings[j][k]=new Vec3(r[1]*sin(a),(r[2]+r[3]+(r[3]-r[2])*cos(a))*.5,r[0]);
+            }
+        }
+        return rings;
+    }
     private static final int[] TONES={0xb094faff,0xb256bce6,0xb04780c7,0xb0415aae,0xb94f559a,0xc5827fbc,
             0xc3b9abdc,0xc1f5dfed,0xc1f5dfed,0xc3b9abdc,0xc5827fbc,0xb94f559a,0xb0415aae,0xb04780c7,0xb256bce6,0xb094faff};
     private record Shell(PoseStack.Pose pose,VertexConsumer out,double t) {
@@ -53,17 +71,15 @@ public final class WhaleRenderer extends EntityRenderer<EchoWhale,WhaleRenderer.
             return new Vec3(x+.68*tail*cos(t*.62+z*.14),
                     y+2.35*tail*sin(t+z*.135)+.09*sin(t+z*.26),z);
         }
-        Vec3 section(double[] r,int k){
-            double a=PI*k/8, h=cos(a);
-            return point(r[1]*sin(a),(r[2]+r[3]+(r[3]-r[2])*h)*.5,r[0]);
-        }
         void edge(Vec3 a,Vec3 b,double w,int color){
             quad(a,b,b.add(0,w,0),a.add(0,w,0),color);
         }
         void draw(){
-            var rings=new Vec3[SECTIONS.length][17];
+            // All vertices at one depth share the same displacement.
+            var rings=new Vec3[REST.length][17];
             for(int j=0;j<rings.length;j++){
-                for(int k=0;k<=16;k++)rings[j][k]=section(SECTIONS[j],k);
+                var shift=point(0,0,SECTIONS[j][0]);
+                for(int k=0;k<=16;k++)rings[j][k]=REST[j][k].add(shift.x,shift.y,0);
                 if(j==0)continue;
                 var a=rings[j-1];var b=rings[j];
                 for(int k=0;k<16;k++){
@@ -72,16 +88,14 @@ public final class WhaleRenderer extends EntityRenderer<EchoWhale,WhaleRenderer.
                         edge(a[k],b[k],.067,0xc5c2fff9);
                 }
             }
-            for(int i:new int[]{0,rings.length-1})for(int k=0;k<16;k++){
+            for(int i:CAPS)for(int k=0;k<16;k++){
                 var a=rings[i];
                 quad(a[k],a[k+1],a[0],a[0],0xa7cfeefc);
             }
-            for(int sign:new int[]{-1,1}){
+            for(int sign=-1;sign<=1;sign+=2){
                 // Jointed pectorals, with a swept front edge and a lighter trailing edge.
-                fin(sign,new double[][]{{3.4,2.5,2.7,-1.7},{5.6,2,1.2,-2.8},{8,1,-1.3,-4.6},
-                        {9.7,.45,-4,-6.2},{10.4,.74,-6.6,-7.2}},false);
-                fin(sign,new double[][]{{0,3.51,-13.7,-16.3},{2.5,3.63,-14.5,-17.2},
-                        {5,3.93,-16.2,-18.7},{6.6,4.56,-18.9,-19.2}},true);
+                fin(sign,PECTORAL,false);
+                fin(sign,FLUKE,true);
                 for(int j=0;j<4;j++)edge(rings[j][8-4*sign],rings[j+1][8-4*sign],-.095,0xf3222052);
                 // The two arcs of small lights follow the skin instead of floating above the animal.
                 for(int j=1;j<=8;j++)for(int k=0;k<5;k++){

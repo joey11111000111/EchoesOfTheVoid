@@ -88,6 +88,8 @@ public final class SpiritRenderer<T extends Entity> extends EntityRenderer<T, Sp
     private static final int DEEP=0xff25234f, INDIGO=0xff555099, LILAC=0xffaca3eb,
             FOAM=0xffd5fff9, JADE=0xff50c9c3, DUSK=0xff336e90, STAR=0xffffdf93;
     private static final class Mesh {
+        private static final int[] SIDES={-1,1};
+        private final Vec3[] corners=new Vec3[8];
         final PoseStack.Pose pose;
         final VertexConsumer out;
         final State s;
@@ -106,7 +108,7 @@ public final class SpiritRenderer<T extends Entity> extends EntityRenderer<T, Sp
             double stroke=pow(max(0,sin(beat)),3);
             double y=.3*sin(time)-.85*stroke;
             // Short work coat, broad sash, apron and a tiny three-stitch maker's mark.
-            for(int side:new int[]{-1,1}) {
+            for(int side:SIDES) {
                 double z=side*1.55;
                 beam(side*2.3,11+y,0,side*3,2,z,3.8,3.1,INDIGO);
                 box(side*3,1.3,z+.55,3.65,2.4,5.1,DEEP);
@@ -123,7 +125,7 @@ public final class SpiritRenderer<T extends Entity> extends EntityRenderer<T, Sp
             box(0,29.3+y,0,9,2.8,8.5,INDIGO);
             box(0,28.25+y,.4,9.8,1.35,9.8,trim);
             box(0,28.3+y,5.45,7.5,.8,2.2,DUSK);
-            for(int side:new int[]{-1,1}) {
+            for(int side:SIDES) {
                 box(side*1.9,25.6+y,3.82,1.32,1.85,.44,FOAM);
                 box(side*4.12,26+y,-.8,1,3,3,DUSK);
                 box(side*4.58,26+y,-.75,.4,1.4,1.4,STAR);
@@ -141,7 +143,7 @@ public final class SpiritRenderer<T extends Entity> extends EntityRenderer<T, Sp
             // Cant the head outwards, keeping it perpendicular to the handle.
             double rx=.72, ry=sqrt(1-rx*rx)*dz, rz=-sqrt(1-rx*rx)*dy;
             beam(6-4*rx,h-4*ry,z-4*rz,6+4*rx,h+4*ry,z+4*rz,2.1,2.1,JADE);
-            for(int end:new int[]{-1,1})
+            for(int end:SIDES)
                 beam(6+end*4*rx,h+end*4*ry,z+end*4*rz,
                         6+end*6*rx,h+end*6*ry-1.6*dy,z+end*6*rz-1.6*dz,2,.75,FOAM);
         }
@@ -154,8 +156,8 @@ public final class SpiritRenderer<T extends Entity> extends EntityRenderer<T, Sp
             beam(0,14+breath,5,0,22+breath,8,6,4,JADE);
             beam(0,13+breath,8,0,21+breath,10,3,2,FOAM);
             beam(0,16+breath,-7,0,18+sin(time),-12,3,1,FOAM);
-            for (int side : new int[]{-1,1}) {
-                for (int end : new int[]{-1,1}) {
+            for (int side : SIDES) {
+                for (int end : SIDES) {
                     // Four distinct beats. Hind hocks fold back, front knees forward.
                     var step=Step.at(s.stride,(side<0?.5:0)+(end>0?.25:0),1.05,3.8,s.speed);
                     double x=side*2.85, z=end*5.45, foot=z+step.reach;
@@ -173,7 +175,7 @@ public final class SpiritRenderer<T extends Entity> extends EntityRenderer<T, Sp
             box(0,y,9,6.6,6.2,7,DUSK);
             box(0,y-1.6,13,4.6,3.2,4,FOAM);
             box(0,y-1,15,3,1.6,1,DEEP);
-            for (int side : new int[]{-1,1}) {
+            for (int side : SIDES) {
                 box(side*3.3,y+.3,11,1,2.4,2.1,DEEP);
                 box(side*3.9,y+.5,11.3,.32,1.45,1.1,STAR);
                 beam(side*2,y+2,8,side*6,y+4,5,2.3,.6,LILAC);
@@ -188,7 +190,7 @@ public final class SpiritRenderer<T extends Entity> extends EntityRenderer<T, Sp
 
         void crab() {
             double y=4+.28*sin(time*1.5);
-            for (int side : new int[]{-1,1}) {
+            for (int side : SIDES) {
                 for (int i=0;i<3;i++) {
                     // Alternate tripods. Plant the toes wider than the shoulders.
                     var step=Step.at(s.stride,(side<0?.5:0)+i*.5,.53,2.35,s.speed);
@@ -208,7 +210,7 @@ public final class SpiritRenderer<T extends Entity> extends EntityRenderer<T, Sp
             box(0,y+5,-1,10,3,9,INDIGO);
             box(0,y+7,-1,7,2,6,LILAC);
             box(0,y+8.3,-1,3,1,3,FOAM);
-            for (int side : new int[]{-1,1}) {
+            for (int side : SIDES) {
                 for(int i=-1;i<=1;i++) box(side*5.06,y+5,i*3-1,.25,1.7,.8,FOAM);
                 double eye=side*2.6-sin(toRadians(s.look))*1.6;
                 beam(side*2,y,4,eye,y+3,6,.86,.6,JADE);
@@ -227,10 +229,11 @@ public final class SpiritRenderer<T extends Entity> extends EntityRenderer<T, Sp
             prism(a,b,dir.cross(depth).scale(base/2),depth.scale(base/2),tip/base,color);
         }
         void prism(Vec3 a,Vec3 b,Vec3 x,Vec3 z,double taper,int color) {
-            Vec3[] corners=new Vec3[8];
             for(int i=0;i<8;i++) {
                 double r=i<4?1:taper;
-                Vec3 p=(i<4?a:b).add(x.scale(i%4<2?r:-r)).add(z.scale((i+1)%4<2?r:-r));
+                double u=i%4<2?r:-r, v=(i+1)%4<2?r:-r;
+                Vec3 o=i<4?a:b;
+                Vec3 p=new Vec3(o.x+x.x*u+z.x*v, o.y+x.y*u+z.y*v, o.z+x.z*u+z.z*v);
                 if(pivot!=null) p=p.subtract(pivot).xRot((float)toRadians(s.pitch))
                         .yRot((float)toRadians(-s.look)).add(pivot);
                 corners[i]=p;
