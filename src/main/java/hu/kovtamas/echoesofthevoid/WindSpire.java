@@ -28,7 +28,9 @@ public final class WindSpire {
         double strength(Vec3 p) {
             double remaining = topY() - p.y;
             if (p.y < baseY() || remaining <= 0) return 0;
-            double distance = Math.hypot(p.x - pos.getX() - 0.5, p.z - pos.getZ() - 0.5);
+            double dx = p.x - pos.getX() - 0.5, dz = p.z - pos.getZ() - 0.5;
+            if (Math.abs(dx) >= radius || Math.abs(dz) >= radius) return 0;
+            double distance = Math.hypot(dx, dz);
             return power * WindField.smooth((1 - distance/radius) * 4) * WindField.smooth(remaining/6);
         }
     }
@@ -70,20 +72,43 @@ public final class WindSpire {
         boolean nether = level.dimension() == Level.NETHER;
         if (nether) max = 140 + 20*tier;
         int radius = switch (tier) { case 1 -> 12; case 2 -> 28; default -> 55; };
-        int height = 0;
-        var check = pos.mutable();
-        while (height < max) {
-            if (check.getY() >= level.getMaxY()) {
-                if (nether) height = max;
-                break;
-            }
-            check.move(0, 1, 0);
-            if (!level.getBlockState(check).getCollisionShape(level, check).isEmpty()) break;
-            height++;
-        }
+        if (!nether) max = Math.min(max, level.getMaxY() - pos.getY());
+        int height = openHeight(level, pos, max);
         var map = ACTIVE.get().computeIfAbsent(level, key -> new HashMap<>());
         if (height < 3) map.remove(pos);
-        else map.put(pos, new Column(pos, tier, height, radius, power / 15.0, activated));
+        else {
+            var old = map.get(pos);
+            if (old == null || old.tier != tier || old.height != height || old.power != power / 15.0
+                    || old.activated != activated) {
+                map.put(pos, new Column(pos, tier, height, radius, power / 15.0, activated));
+            }
+        }
+    }
+
+    // Empty sections have no collision shapes. Within mixed sections keep the
+    // position-aware shape check, including non-solid blocks and modded obstacles.
+    static int openHeight(Level level, BlockPos base, int max) {
+        var chunk = level.getChunkSource().getChunkNow(base.getX() >> 4, base.getZ() >> 4);
+        if (chunk == null) return 0;
+        int top = Math.min(level.getMaxY(), base.getY() + max);
+        int x = base.getX() & 15, z = base.getZ() & 15;
+        var cursor = base.mutable();
+        int y = Math.max(level.getMinY(), base.getY() + 1);
+        while (y <= top) {
+            var section = chunk.getSection(chunk.getSectionIndex(y));
+            int end = Math.min(y | 15, top);
+            if (section.hasOnlyAir()) {
+                y = end + 1;
+                continue;
+            }
+            for (; y <= end; y++) {
+                var state = section.getBlockState(x, y & 15, z);
+                if (!state.isAir() && !state.getCollisionShape(level, cursor.setY(y)).isEmpty()) {
+                    return y - base.getY() - 1;
+                }
+            }
+        }
+        return max;
     }
 
     static double strength(Player player) {

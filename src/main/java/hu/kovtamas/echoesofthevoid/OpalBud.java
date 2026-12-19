@@ -47,12 +47,7 @@ final class OpalBud extends Block {
     }
 
     private static boolean clear(ServerLevel level, BlockPos p, int floor) {
-        var check=p.mutable();
-        for(int y=p.getY()-1;y>floor;y--) {
-            check.setY(y);
-            var state=level.getBlockState(check);
-            if(!state.getCollisionShape(level,check).isEmpty()) return false;
-        }
-        return true;
+        int height=p.getY()-floor-1;
+        return height<=0 || WindSpire.openHeight(level,p.atY(floor),height)==height;
     }
 }

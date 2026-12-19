@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.BlockHitResult;
 
 final class GaleHeart extends BaseEntityBlock {
@@ -106,38 +107,56 @@ final class GaleHeart extends BaseEntityBlock {
             super.setRemoved();
         }
 
-        // The upper ring is shared by every tier. The wider foundations lie below it.
+        // The 9x9 footprint covers at most two chunks on each axis. Reuse those
+        // lookups only within this check so edits and chunk unloads take effect as usual.
+        private static final class BaseCheck {
+            private final Level level;
+            private final BlockPos.MutableBlockPos cursor;
+            private final LevelChunk[] chunks = new LevelChunk[4];
+
+            BaseCheck(Level level, BlockPos center) {
+                this.level = level;
+                cursor = center.mutable();
+            }
+
+            boolean stone(BlockPos center, int dx, int dz) {
+                cursor.setWithOffset(center, dx, 0, dz);
+                int x = cursor.getX() >> 4, z = cursor.getZ() >> 4;
+                int slot = (x & 1) * 2 + (z & 1);
+                var chunk = chunks[slot];
+                if (chunk == null) chunk = chunks[slot] = level.getChunkSource().getChunkNow(x, z);
+                return chunk != null && chunk.getBlockState(cursor).is(GardenContent.AETHERSTONE);
+            }
+        }
+
         private static int tier(Level level, BlockPos center) {
+            var base = new BaseCheck(level, center);
             for (int i = -1; i <= 1; i++) {
-                if (!stone(level, center.offset(i, 0, 2)) || !stone(level, center.offset(i, 0, -2))
-                        || !stone(level, center.offset(2, 0, i)) || !stone(level, center.offset(-2, 0, i))) {
+                if (!base.stone(center, i, 2) || !base.stone(center, i, -2)
+                        || !base.stone(center, 2, i) || !base.stone(center, -2, i)) {
                     return 0;
                 }
             }
-            if (!foundation(level, center.below(), 3)) return 1;
-            return foundation(level, center.below(2), 4) ? 3 : 2;
+            if (!foundation(base, center.below(), 3)) return 1;
+            return foundation(base, center.below(2), 4) ? 3 : 2;
         }
 
-        private static boolean foundation(Level level, BlockPos center, int radius) {
+        private static boolean foundation(BaseCheck base, BlockPos center, int radius) {
             for (int x = -radius; x <= radius; x++) {
                 for (int z = -radius; z <= radius; z++) {
                     if (Math.abs(x) == radius && Math.abs(z) == radius) continue;
-                    if (!stone(level, center.offset(x, 0, z))) return false;
+                    if (!base.stone(center, x, z)) return false;
                 }
             }
             return true;
-        }
-
-        private static boolean stone(Level level, BlockPos pos) {
-            return level.isLoaded(pos) && level.getBlockState(pos).is(GardenContent.AETHERSTONE);
         }
 
         static void tick(Level level, BlockPos pos, BlockState state, Core core) {
             long time = level.getGameTime();
             if (core.initialized && state == core.last && (time + pos.asLong()) % 4 != 0) return;
             if (!level.isClientSide()) {
-                int power = 15 - level.getBestNeighborSignal(pos);
-                int tier = power > 0 && state.getValue(MOUNTED) ? tier(level, pos) : 0;
+                int power = state.getValue(MOUNTED) ? 15 - level.getBestNeighborSignal(pos) : 0;
+                int tier = power > 0 ? tier(level, pos) : 0;
                 var next = state.setValue(TIER, tier).setValue(POWER, tier == 0 ? 0 : power);
                 if (state != next) {
                     level.setBlock(pos, next, UPDATE_CLIENTS);
