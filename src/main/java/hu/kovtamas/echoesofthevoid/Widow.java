@@ -35,6 +35,7 @@ final class Widow extends PathfinderMob {
     private static final EntityDataAccessor<BlockPos> HOME=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Integer> FLAGS=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> AGE=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> RETURN_START=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<org.joml.Vector3fc> AIM=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Float> FACING=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> WALL=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.FLOAT);
@@ -71,6 +72,7 @@ final class Widow extends PathfinderMob {
         b.define(HOME,BlockPos.ZERO);
         b.define(FLAGS,0);
         b.define(AGE,0);
+        b.define(RETURN_START,-1L);
         b.define(AIM,new org.joml.Vector3f());
         b.define(FACING,(float)PI);
         b.define(WALL,0f);
@@ -108,11 +110,12 @@ final class Widow extends PathfinderMob {
     boolean exposed(){return action()==Move.FALL || action()==Move.VEIL || action()==Move.FLOOD;}
     boolean bright(int i){return (action()==Move.STAB && selected()==i && time()<47)
             || (action()==Move.WAVE && time()<31 && i%3==0);}
-    boolean finished(){return action()==Move.REST;}
+    long returnStart(){return entityData.get(RETURN_START);}
+    boolean finished(){return returnStart()>=0;}
     boolean inside(Player p){return p.isAlive() && !p.isSpectator() && p.level()==level()
             && p.position().subtract(center()).horizontalDistance()<RADIUS && abs(p.getY()-center().y)<56;}
     enum Move {
-        RISE, WALK, STAB, WAVE, VEIL, FLOOD, CLIMB, FALL, REST;
+        RISE, WALK, STAB, WAVE, VEIL, FLOOD, CLIMB, FALL;
         static final Move[] ALL=values();
     }
 
@@ -193,14 +196,12 @@ final class Widow extends PathfinderMob {
         // Keep the sea alive during the retreat. No vanilla drops on the killing coordinate.
         if(getType()!=BODY || !(level() instanceof ServerLevel end) || finished()) return;
         var pos=WidowReef.basin(origin());
-        var state=end.getBlockState(pos);
-        if(!state.is(BASIN) || state.getValue(TidalBasin.OFFERINGS)!=TidalBasin.READY) {discard();return;}
-        end.setBlock(pos,state.setValue(TidalBasin.OFFERINGS,TidalBasin.WON),3);
+        if(!TidalBasin.victory(end,pos,TidalBasin.ARRIVAL)) {discard();return;}
+        // Freeze the last attack pose, including the target, wall angle and planted feet.
         setHealth(1);
-        start(Move.REST,center());
+        entityData.set(RETURN_START,end.getGameTime());
         cleanup();
-        for(var p:end.players()) if(inside(p)) p.sendOverlayMessage(Component.translatable("echoes.basin.won"));
-        playSound(CHIME,2,.6f);
+        playSound(SoundEvents.CONDUIT_DEACTIVATE,2,.55f);
     }
 
     private void cleanup() {
@@ -220,9 +221,13 @@ final class Widow extends PathfinderMob {
         }
         if(isRemoved())return;
         if(finished()) {
-            entityData.set(AGE,++age);
+            long elapsed=end.getGameTime()-returnStart();
+            if(elapsed==65) playSound(CHIME,2,.7f);
+            if(elapsed==TidalBasin.ARRIVAL && !end.isEmptyBlock(WidowReef.basin(origin()).above())
+                    && !end.getBlockState(WidowReef.basin(origin()).above()).is(EBB))
+                for(var p:end.players()) if(inside(p)) p.sendOverlayMessage(Component.translatable("echoes.basin.blocked"));
             for(var p:end.players()) if(inside(p)) rescue(end,p);
-            if(age>200) discard();
+            if(elapsed>200) discard();
             return;
         }
         if(bar==null || end.getDifficulty()==Difficulty.PEACEFUL ||
@@ -388,7 +393,6 @@ final class Widow extends PathfinderMob {
                 setPos(position().lerp(new Vec3(getX(),center().y+(t<86?.5:4.35),getZ()),.24));
                 if(t>98) start(Move.WALK,center());
             }
-            case REST -> {}
         }
     }
     private void hit(ServerLevel end,ServerPlayer p,float power) {

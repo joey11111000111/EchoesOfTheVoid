@@ -29,14 +29,12 @@ public final class EchoesOfTheVoid implements ModInitializer {
         LOGGER.info("Echoes of the Void initialized");
     }
 
-    // Only the fresh R copy changes. Claiming the Core still uses the normal basin interaction.
+    // The R copy uses the same placement as a victory, without replaying the fight.
     private static void prepareReward(ServerPlayer player) {
         var end = player.level();
         if (end.dimension() != Level.END || player.entityTags().contains("echoes.rewardReady")) return;
         var pos = WidowReef.basin(WidowReef.center(PeakRoutes.at(-1588,6991)));
-        var state = end.getBlockState(pos);
-        if (!state.is(GardenContent.BASIN) || state.getValue(TidalBasin.OFFERINGS) != TidalBasin.READY) return;
-        if (!end.setBlockAndUpdate(pos, state.setValue(TidalBasin.OFFERINGS, TidalBasin.WON))) return;
+        if (!TidalBasin.victory(end,pos,1)) return;
         player.addItem(new ItemStack(GardenContent.SHARD,64));
         player.addItem(new ItemStack(GardenContent.LENS));
         player.addTag("echoes.rewardReady");

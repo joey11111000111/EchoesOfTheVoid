@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -18,11 +19,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import static hu.kovtamas.echoesofthevoid.GardenContent.*;
 
-/** Four offering bits survive defeat and unloading. The fifth state bit is the unclaimed victory. */
+/** WON is a durable promise to place one anchor, even if the unsaved boss unloads. */
 final class TidalBasin extends Block {
     static final int READY=15, WON=16;
+    static final int ARRIVAL=150;
     static final IntegerProperty OFFERINGS=IntegerProperty.create("offerings",0,WON);
     private static final MapCodec<TidalBasin> CODEC=simpleCodec(TidalBasin::new);
     TidalBasin(Properties p) { super(p); }
@@ -40,17 +43,41 @@ final class TidalBasin extends Block {
         return InteractionResult.SUCCESS;
     }
 
+    static boolean victory(ServerLevel end,BlockPos pos,int delay) {
+        var state=end.getBlockState(pos);
+        if(!state.is(BASIN) || state.getValue(OFFERINGS)!=READY) return false;
+        if(!end.setBlockAndUpdate(pos,state.setValue(OFFERINGS,WON))) return false;
+        end.scheduleTick(pos,BASIN,delay);
+        return true;
+    }
+
+    @Override protected void tick(BlockState state,ServerLevel end,BlockPos pos,RandomSource random) {
+        if(state.getValue(OFFERINGS)!=WON) return;
+        var above=pos.above();
+        var anchor=EBB.defaultBlockState();
+        if(!end.isEmptyBlock(above) || !end.isUnobstructed(anchor,above,CollisionContext.empty())
+                || !end.setBlockAndUpdate(above,anchor)) {
+            end.scheduleTick(pos,this,20);
+            return;
+        }
+        end.setBlockAndUpdate(pos,state.setValue(OFFERINGS,0));
+        end.playSound(null,above,CHIME,SoundSource.BLOCKS,2,1.2f);
+        for(var p:end.players()) if(p.position().closerThan(above.getCenter(),60))
+            p.sendOverlayMessage(Component.translatable("echoes.basin.won"));
+    }
+
     static void use(ServerLevel end,BlockPos pos,Player p,ItemStack stack) {
         var state=end.getBlockState(pos);
         int n=state.getValue(OFFERINGS);
         if (n==WON) {
-            if(p.getInventory().getFreeSlot()<0 || !p.addItem(new ItemStack(CORE))) {
-                p.sendOverlayMessage(Component.translatable("echoes.basin.full"));
-                return;
-            }
-            n=0;
+            // Legacy wins have no pending tick. Never shorten an ongoing transformation.
+            if(!end.getBlockTicks().hasScheduledTick(pos,BASIN)) end.scheduleTick(pos,BASIN,1);
+            if(!end.isEmptyBlock(pos.above())) p.sendOverlayMessage(Component.translatable("echoes.basin.blocked"));
+            return;
         } else if(n==READY) {
-            if(end.getDifficulty()==Difficulty.PEACEFUL)
+            if(!end.isEmptyBlock(pos.above()))
+                p.sendOverlayMessage(Component.translatable("echoes.basin.blocked"));
+            else if(end.getDifficulty()==Difficulty.PEACEFUL)
                 p.sendOverlayMessage(Component.translatable("echoes.basin.peaceful"));
             else if(Widow.summon(end,pos)) end.playSound(null,pos,CHIME,SoundSource.HOSTILE,1,.5f);
             return;

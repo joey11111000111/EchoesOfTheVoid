@@ -200,7 +200,7 @@ final class WidowRenderer {
 
     private void widow(Widow w,Vec3 heart) {
         var c=w.center();
-        int t=w.time();
+        int t=w.finished()?(int)(clock-w.returnStart()):w.time();
         var move=w.action();
         double alpha=w.finished()?clamp((200-t)/60.,.08,1):1;
         var seaFloor=c.add(0,-Widow.DEPTH,0);
@@ -213,6 +213,7 @@ final class WidowRenderer {
             }
         }
         if(w.finished()) {
+            if(t>=TidalBasin.ARRIVAL) return;
             var altar=Vec3.atCenterOf(WidowReef.basin(w.origin())).add(0,1.4,0);
             for(int i=0;i<65;i++) {
                 double d=clamp((t-i*.6)/42,0,1);

@@ -169,27 +169,25 @@ public final class WidowTrial {
                 var end=s.getLevel(Level.END);
                 var p=end.players().getFirst();
                 boss(end).hurtServer(end,p.damageSources().playerAttack(p),15);
-                if(end.getBlockState(B).getValue(TidalBasin.OFFERINGS)!=16)throw new AssertionError("No reward");
+                if(!boss(end).finished() || end.getBlockState(B).getValue(TidalBasin.OFFERINGS)!=TidalBasin.WON)
+                    throw new AssertionError("Victory not recorded");
                 for(int i=0;i<36;i++) p.getInventory().setItem(i,new ItemStack(Items.STONE,64));
                 TidalBasin.use(end,B,p,ItemStack.EMPTY);
-                if(end.getBlockState(B).getValue(TidalBasin.OFFERINGS)!=16)throw new AssertionError("Full inventory");
-                p.getInventory().clearContent();
+                if(!end.isEmptyBlock(B.above()) || !end.getBlockTicks().hasScheduledTick(B,BASIN))
+                    throw new AssertionError("Early or unscheduled anchor");
             });
             c.waitTicks(30);
             c.takeScreenshot("return");
         }
         try(var restored=save.open()) {
-            c.waitTicks(40);
+            c.waitFor(m->m.level!=null && m.level.getBlockState(B.above()).is(EBB),240);
             restored.getServer().runOnServer(s->{
                 var end=s.getLevel(Level.END);
                 var p=end.players().getFirst();
-                TidalBasin.use(end,B,p,ItemStack.EMPTY);
-                TidalBasin.use(end,B,p,ItemStack.EMPTY);
-                if(p.getInventory().countItem(CORE)!=1 || end.getBlockState(B).getValue(TidalBasin.OFFERINGS)!=0)
+                if(p.getInventory().countItem(CORE)!=0 || end.getBlockState(B).getValue(TidalBasin.OFFERINGS)!=0)
                     throw new AssertionError("Reward on reload");
-                System.out.println("One protected reward after reload");
-                var anchor=O.above(3);
-                end.setBlockAndUpdate(anchor,EBB.defaultBlockState());
+                p.getInventory().clearContent();
+                var anchor=B.above();
                 var tank=(EbbCore.Reservoir)end.getBlockEntity(anchor);
                 tank.setItem(8,new ItemStack(SHARD,64));
                 tank.setItem(0,new ItemStack(SHARD,1));
@@ -207,7 +205,7 @@ public final class WidowTrial {
             restored.getServer().runOnServer(s->{
                 var end=s.getLevel(Level.END);
                 var p=end.players().getFirst();
-                var anchor=O.above(3);
+                var anchor=B.above();
                 var tank=(EbbCore.Reservoir)end.getBlockEntity(anchor);
                 if(tank.countItem(SHARD)!=1 || end.getBlockState(anchor).getValue(EbbCore.FIELD)!=4)
                     throw new AssertionError("Ebb purchase or size");
