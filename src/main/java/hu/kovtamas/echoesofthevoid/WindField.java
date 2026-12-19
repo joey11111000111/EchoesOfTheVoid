@@ -2,7 +2,7 @@ package hu.kovtamas.echoesofthevoid;
 
 import java.util.SplittableRandom;
 
-/** Stateless wind map. Only world ticks advance it, even across a save and reload. */
+/** Deterministic wind map. Only world ticks advance it, even across a save and reload. */
 public final class WindField {
     public static final int SPACING = 368;
     public static final int INNER_GAP = 1024;
@@ -59,6 +59,8 @@ public final class WindField {
         public double zAt(double y) { return z + (y - 110) * slopeZ; }
 
         public double strength(double px, double y, double pz) {
+            if (y <= floor || y >= CEILING) return 0;
+            if (Math.abs(px - xAt(y)) >= radius || Math.abs(pz - zAt(y)) >= radius) return 0;
             double distance = Math.hypot(px - xAt(y), pz - zAt(y)) / radius;
             double height = CEILING - floor;
             return smooth((1 - distance) * 1.65) * life.power()
@@ -112,14 +114,23 @@ public final class WindField {
         return i * 0xD1342543DE82EF95L + j * 0xC2B2AE3D27D4EB4FL + 0x9A06A8EB41BD3307L;
     }
 
-    public static Thermal thermal(int i, int j, long ticks) {
-        double x = i * SPACING + OFFSET_X, z = j * SPACING + OFFSET_Z;
-        long seed = key(i, j);
+    // The clock keeps running even if the inner gap suppresses a particular generation.
+    private record Cycle(long number, Life life) {}
+
+    private static Cycle cycle(long seed, long ticks) {
         var clock = new SplittableRandom(seed);
         int period = clock.nextInt(6000, 24001);
         long local = ticks + clock.nextInt(period);
-        var life = new Life(Math.floorMod(local, period), period);
-        var random = new SplittableRandom(seed ^ (Math.floorDiv(local, period) * 0xD6E8FEB86659FD93L));
+        return new Cycle(Math.floorDiv(local, period), new Life(Math.floorMod(local, period), period));
+    }
+
+    public static Thermal thermal(int i, int j, long ticks) {
+        return thermal(i, j, cycle(key(i, j), ticks));
+    }
+
+    private static Thermal thermal(int i, int j, Cycle cycle) {
+        double x = i * SPACING + OFFSET_X, z = j * SPACING + OFFSET_Z;
+        var random = new SplittableRandom(key(i, j) ^ (cycle.number * 0xD6E8FEB86659FD93L));
         x += random.nextDouble(-88, 88);
         z += random.nextDouble(-88, 88);
         double slope = random.nextInt(5) == 0 ? 0 : random.nextDouble(0.06, 0.46);
@@ -127,16 +138,60 @@ public final class WindField {
         double radius = random.nextDouble(35, 80);
         if (Math.hypot(x, z) < INNER_GAP + radius + 125*slope) return null;
         return new Thermal(x, z, slope*Math.cos(angle), slope*Math.sin(angle), radius,
-                random.nextDouble(0.65, 1.55), life,FLOOR);
+                random.nextDouble(0.65, 1.55), cycle.life,FLOOR);
     }
 
+    // Geometry and absence are stable until the parent thermal changes. Only the age
+    // advances. No level, terrain observations or player-created winds belong here.
+    private record Route(int i, int j, long birth, int period, Stream path) {
+        boolean valid(int x, int z, long ticks) {
+            return i == x && j == z && (period == 0 || (ticks >= birth && ticks - birth < period));
+        }
+
+        Stream at(long ticks) {
+            if (path == null || period == 0 || ticks - birth == path.life.elapsed) return path;
+            return new Stream(path.x, path.y, path.z, path.dx, path.dz, path.length, path.bend,
+                    path.radius, path.speed, new Life((int)(ticks - birth), period));
+        }
+    }
+
+    // A 15x15 window fits without collisions. Bound retained memory on long flights.
+    private static final ThreadLocal<Route[]> ROUTES = ThreadLocal.withInitial(() -> new Route[1024]);
+
     public static Stream stream(int i, int j, long ticks) {
-        Stream s = originalStream(i, j, ticks);
-        if (s == null) return null;
-        if (s.life.permanent()) return PeakRoutes.permanent(s);
-        if (!PeakRoutes.crossesPeaks(s)) return s;
+        Route[] routes = ROUTES.get();
+        int slot = (i*37+j) & (routes.length-1);
+        Route route = routes[slot];
+        if (route == null || !route.valid(i,j,ticks)) {
+            route = createRoute(i,j,ticks);
+            routes[slot] = route;
+        }
+        return route.at(ticks);
+    }
+
+    private static Route createRoute(int i, int j, long ticks) {
+        long seed = key(i, j) ^ 0x632BE59BD9B4E019L;
+        var random = new SplittableRandom(seed);
+        if (random.nextInt(16) == 0) {
+            Stream s = path(i, j, random, null);
+            return new Route(i,j,0,0,s == null ? null : PeakRoutes.permanent(s));
+        }
+        var cycle = cycle(key(i,j),ticks);
+        long birth = ticks - cycle.life.elapsed;
+        var branch = new SplittableRandom(seed ^ birth);
+        Stream s = null;
+        if (branch.nextInt(11) == 0) {
+            var source = thermal(i,j,cycle);
+            if (source != null) {
+                s = path(i,j,branch,source);
+                if (s != null && PeakRoutes.crossesPeaks(s)) s = detour(i,j,s,source);
+            }
+        }
+        return new Route(i,j,birth,cycle.life.period,s);
+    }
+
+    private static Stream detour(int i, int j, Stream s, Thermal source) {
         // Keep the connection to the moving, tilted source and its original lifetime.
-        var source = thermal(i, j, ticks);
         double height = (key(i,j) & 1) == 0 ? 16 + Math.abs(s.bend) % 5 : 223;
         double x = source.xAt(height), z = source.zAt(height);
         double near = Math.clamp(-(x*s.dx + z*s.dz), 0, s.length);
@@ -144,20 +199,15 @@ public final class WindField {
         return s.atHeight(x, height, z);
     }
 
-    static Stream originalStream(int i, int j, long ticks) {
-        long seed = key(i, j) ^ 0x632BE59BD9B4E019L;
-        var random = new SplittableRandom(seed);
-        boolean fixed = random.nextInt(16) == 0;
+    // Terrain needs only permanent paths, before their heights are fitted to the peaks.
+    static Stream fixedStream(int i, int j) {
+        var random = new SplittableRandom(key(i, j) ^ 0x632BE59BD9B4E019L);
+        return random.nextInt(16) == 0 ? path(i,j,random,null) : null;
+    }
+
+    private static Stream path(int i, int j, SplittableRandom random, Thermal parent) {
+        boolean fixed = parent == null;
         double x = i * SPACING + OFFSET_X, z = j * SPACING + OFFSET_Z;
-        Thermal parent = null;
-        if (!fixed) {
-            // A temporary stream branches off one particular generation of a thermal.
-            parent = thermal(i, j, ticks);
-            if (parent == null) return null;
-            long birth = ticks - parent.life().elapsed();
-            random = new SplittableRandom(seed ^ birth);
-            if (random.nextInt(11) != 0) return null;
-        }
         double angle = random.nextDouble(TAU);
         double length = random.nextDouble(400, 1200);
         double bend = random.nextDouble(0.035, 0.065) * length;

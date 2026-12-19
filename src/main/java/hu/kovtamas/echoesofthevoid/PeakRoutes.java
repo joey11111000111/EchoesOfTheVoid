@@ -24,9 +24,9 @@ public final class PeakRoutes {
         int slot = (i*53+j) & (cache.length-1);
         Origin old = cache[slot];
         if (old != null && old.i == i && old.j == j) return old.range;
-        Stream s = WindField.originalStream(i, j, 0);
+        Stream s = WindField.fixedStream(i, j);
         Range range = null;
-        if (s != null && s.life().permanent()) {
+        if (s != null) {
             double m = s.length()/2, x = s.xAt(m), z = s.zAt(m);
             List<Stream> paths;
             if (Math.hypot(x,z) > 4700 && (paths=neighbours(s,x,z))!=null) {
@@ -44,8 +44,8 @@ public final class PeakRoutes {
         var paths=new ArrayList<Stream>();
         int a = WindField.cellX(x), b = WindField.cellZ(z);
         for (int i=a-7;i<=a+7;i++) for (int j=b-7;j<=b+7;j++) {
-            var other = WindField.originalStream(i,j,0);
-            if (other == null || !other.life().permanent() || other.equals(lane)) continue;
+            var other = WindField.fixedStream(i,j);
+            if (other == null || other.equals(lane)) continue;
             double mid = other.length()/2;
             if (other.near(x,z,375) || Math.hypot(x-other.xAt(mid),z-other.zAt(mid)) < 645) return null;
             if (other.near(x,z,650)) paths.add(other);

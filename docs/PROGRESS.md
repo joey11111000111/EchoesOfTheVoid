@@ -2,6 +2,8 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Optimalizálás · széltérkép.** A 15×15 forráscella útvonalát vagy annak hiányát a forrás következő megújulásáig tároljuk, a mozgás és az erő továbbra is az adott játékütemből számolódik. A szálanként legfeljebb 1024 bejegyzés világfüggetlen. A hegyek kijelölése kihagyja az időszakos utak előállítását. Sikeres offline fordítás és kibővített `WindFieldTest`. Játék nélkül 6400 cella 64 000 időmintájában megegyeztek a korábbi és új légáramlatok, továbbá a vizsgált hegységek is egyeztek. Nem mértünk futásidőt. Következő lépés a látótéren kívüli szélrajzok kihagyása.
+
 **Optimalizálás · lencsés határ.** A kamera látóterén kívüli mezőket és oldallapokat kihagyjuk. A kétoldalas Minecraft-felülethez egyetlen rajzolás elég, a hullámgerinc átlátszóságát a korábbi két rétegből számoljuk. Egy teljes 32-es mező alaphullámai közelről 43 008 helyett legfeljebb 21 504 csúcspontot igényelnek. A 48 blokknál távolabbi lapokon a mintavétel ritkább. Sikeres offline fordítás és játék nélküli geometriai ellenőrzés mind a négy méretre, a kamera mögött, közel és távol, a fodrok egy ciklusán át. A fényátmenet és a távoli részletek látványát még nem néztük játékban. Következő lépés a szél számítása és rajzolása.
 
 **Optimalizálás · az Özvegy követése.** A kliens a betöltési és eltávolítási eseményekből tartja nyilván az Özvegyeket. Így a rajzoláskor elmarad a 150 blokkal kibővített tér lekérdezése, a zeneválasztáskor pedig a többi lény bejárása. A távolsági feltételek megmaradtak. Az offline `compileClientJava compileGametestJava` sikerült. A dimenzióváltást és a zeneváltást játékban még nem ellenőriztük. Következő lépés az Éghorgony mezőjének kirajzolása.

@@ -40,6 +40,15 @@ final class WindFieldTest {
                 check(s.length() >= 400 && s.length() <= 1200, "temporary length");
                 check(t != null && t.life().equals(s.life()) && s.x() == t.xAt(s.y())
                         && s.z() == t.zAt(s.y()), "shared lifecycle and origin");
+                long change = s.life().period() - s.life().elapsed();
+                var last = WindField.stream(i, j, change - 1);
+                check(last != null && last.x() == s.x() && last.life().elapsed() == s.life().period()-1,
+                        "geometry reused, age advanced");
+                var next = WindField.stream(i, j, change);
+                check(next == null || next.life().elapsed() == 0, "route expires at thermal boundary");
+                check(s.equals(WindField.stream(i, j, 0)), "rewind after expiry");
+                WindField.stream(i, j+1024, 0);
+                check(s.equals(WindField.stream(i, j, 0)), "distant cell cannot replace local path");
                 check(!s.equals(WindField.stream(i, j, s.life().period())), "expired stream");
             }
             for (double d = 75; d < s.length() - 70; d += 40) {
