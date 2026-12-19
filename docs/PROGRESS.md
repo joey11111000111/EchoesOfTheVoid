@@ -2,6 +2,8 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Optimalizálás · az Özvegy követése.** A kliens a betöltési és eltávolítási eseményekből tartja nyilván az Özvegyeket. Így a rajzoláskor elmarad a 150 blokkal kibővített tér lekérdezése, a zeneválasztáskor pedig a többi lény bejárása. A távolsági feltételek megmaradtak. Az offline `compileClientJava compileGametestJava` sikerült. A dimenzióváltást és a zeneváltást játékban még nem ellenőriztük. Következő lépés az Éghorgony mezőjének kirajzolása.
+
 **Teljesítmény.** Tamás az erős gépén eddig nem tapasztalt szaggatást. Az [AGENTS.md](../AGENTS.md) rögzíti, hogy a szerényebb gépek teljesítményét már kódolás közben vegyük figyelembe. A mostani kódáttekintés alapján elsőként az Özvegy képkockánkénti keresését és több közeli Éghorgony lencsés határának kirajzolását érdemes felülvizsgálni. Játékot nem indítottunk. Mérés nélkül nem tudjuk, okoznak-e észrevehető lassulást. Külön mérést csak Tamás kérésére végzünk. A W és R próba következő visszajelzési pontjai változatlanok.
 
 **Az Özvegy utolsó mozdulata és a medence.** Tamás szerint az utolsó ütéskor „egyből eltűnik a boss”, így nem érződik az átalakulás. A korábbi tíz másodperces védett időben az utolsó testtartásból indulunk. A lábak sorban behajlanak, a fátyol visszahúzódik, majd a szív a medence felé viszi a tekintetet. A 150. ticknél már a tényleges Éghorgony kerül a medencére. Az átmenet a horgony eredeti kristályát és karjait rajzolja, hogy egyetlen folytonos mozdulat legyen. Az Éghorgony kinézete és rendes működése változatlan.

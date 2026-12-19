@@ -24,6 +24,7 @@ final class WidowRenderer {
     private final double clock;
 
     static void register() {
+        ClientWidows.register();
         EntityRenderers.register(Widow.BODY,NoopRenderer::new);
         EntityRenderers.register(Widow.LEG,NoopRenderer::new);
         EntityRenderers.register(Widow.HEAD,NoopRenderer::new);
@@ -32,17 +33,19 @@ final class WidowRenderer {
     private static void draw(LevelRenderContext c) {
         var mc=Minecraft.getInstance();
         if(mc.player==null || mc.level==null) return;
-        var bosses=mc.level.getEntitiesOfClass(Widow.class,mc.player.getBoundingBox().inflate(150),
-                w->w.getType()==Widow.BODY && w.basin().getY()>0);
-        var fields=EbbCore.fields(mc.level);
+        var bosses=ClientWidows.LOADED;
         boolean lens=mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(GardenContent.LENS);
-        if(bosses.isEmpty() && (!lens || fields.isEmpty())) return;
+        if(bosses.isEmpty() && (!lens || EbbCore.fields(mc.level).isEmpty())) return;
         float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var g=new WidowRenderer(c,mc.level.getGameTime()+partial);
-        for(var w:bosses) g.widow(w,w.getPosition(partial).add(0,1.05,0));
+        if(!bosses.isEmpty()) {
+            var bounds=mc.player.getBoundingBox().inflate(150);
+            for(var w:bosses) if(w.level()==mc.level && !w.isRemoved() && w.basin().getY()>0
+                    && bounds.intersects(w.getBoundingBox())) g.widow(w,w.getPosition(partial).add(0,1.05,0));
+        }
         if(lens) {
             var feet=mc.player.getPosition(partial);
-            fields.values().forEach(box->{
+            EbbCore.fields(mc.level).values().forEach(box->{
                 if(box.distanceToSqr(g.eye)>128*128) return;
                 var origin=new Vec3(box.minX,box.minY,box.minZ);
                 var z=new Vec3(0,0,1);
