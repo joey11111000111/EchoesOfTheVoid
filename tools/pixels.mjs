@@ -21,7 +21,7 @@ export function sprite(name, paint, w=16, h=16) {
     const rgba = Buffer.alloc((w*4+1)*h)
     const dot = (x,y,color) => {
         if (x<0 || y<0 || x>=w || y>=h || !color) return
-        rgba.writeUInt32BE(parseInt(color+'ff',16), (w*4+1)*y + 4*x + 1)
+        rgba.writeUInt32BE(parseInt(color.length===8 ? color : color+'ff',16), (w*4+1)*y + 4*x + 1)
     }
     const fill = fn => {
         for(let y=0;y<h;y++) for(let x=0;x<w;x++) dot(x,y,fn(x,y))

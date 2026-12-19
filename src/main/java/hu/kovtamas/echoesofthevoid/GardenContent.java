@@ -27,6 +27,11 @@ final class GardenContent {
     static final Block STRAND = stone("strandstone", 3);
     static final Block OPAL = stone("frost_opal", 8);
     static final Block GLASS = stone("tideglass", 14);
+    static final Block EDDY = block("eddy_glass", EddyGlass::new, BlockBehaviour.Properties.of()
+            .noOcclusion().strength(1.2f).sound(SoundType.AMETHYST).lightLevel(s -> 4)
+            .isViewBlocking((s,l,p)->false).isSuffocating((s,l,p)->false).isValidSpawn((s,l,p,t)->false));
+    static final Block BAR = block("reef_bar", ReefBar::new, BlockBehaviour.Properties.of()
+            .noOcclusion().strength(4,12).sound(SoundType.METAL));
     static final Block SEED_OPAL = block("budding_opal", OpalBud::new, BlockBehaviour.Properties.of()
             .sound(SoundType.AMETHYST).strength(1.6f).randomTicks().lightLevel(s -> 9));
     // The hanging pieces yield shards. Only a budding opal can start a new strand.
@@ -149,7 +154,7 @@ final class GardenContent {
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("natural_blocks"))).register(out -> {
             for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL, AETHERSTONE, HEART,
-                    SHALE, DEEP, STRAND, OPAL, GLASS, SEED_OPAL, BELL, LANTERN, KELP, REEF}) out.accept(block);
+                    SHALE, DEEP, STRAND, OPAL, GLASS, EDDY, BAR, SEED_OPAL, BELL, LANTERN, KELP, REEF}) out.accept(block);
             out.accept(SHARD);
             out.accept(GALE_CRYSTAL);
             out.accept(EBB);

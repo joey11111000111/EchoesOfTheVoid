@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "echoes_of_the_void:block/eddy_glass",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "echoes_of_the_void:block/eddy_glass",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "echoes_of_the_void:block/eddy_glass",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "echoes_of_the_void:block/eddy_glass",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "echoes_of_the_void:gravitite_shard"
+  },
+  "pattern": [
+    "ISI",
+    "III"
+  ],
+  "result": {
+    "id": "echoes_of_the_void:reef_bar",
+    "count": 16
+  }
+}
