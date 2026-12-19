@@ -2,6 +2,14 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**A párbaj teljesítményének áttekintése.** A szerver a résztvevőket és legfeljebb három őrt követi, az erőteret helyi indexből keresi. A kliens betöltéskor és eltávolításkor frissíti a szereplők listáját. A kód alapján a szerver átírását és a mozgás ritkább szinkronizálását nem látom indokoltnak. A játék kódja változatlan.
+
+**Utolsó ellenőrzés.** Sikeres offline `-PclientTests -Pwidow checkCage`. A [rajzoló](../src/client/java/hu/kovtamas/echoesofthevoid/WidowRenderer.java) kiemelt képleteivel 8 388 608 világütemtől kezdve 20 ütem 120 mintájára csak 21 különböző animációs időpont jutott. Az összeadás előtt `double` típusra váltva mind a 120 megmaradt. A fátyol szalagonként állandó két értékének kiemelésekor 168 960, a két rögzített határgyűrű pontjainak előre kiszámításakor 8160 vizsgált csúcspont helye és színe egyezett. A játék látótérvizsgálatával, elfordított kameránál az egyik támadás jelzése 240, egy rövid záróhatás 2448 csúcspontot adott át teljesen a kamera mögött.
+
+**Korlátok és következő lépés.** Helyettesített harci állapotokat vizsgáltunk, játékindítás és futásidőmérés nélkül. Elsőként az animációs idő pontosságát érdemes javítani, hogy hosszú életű világokban is folyamatos legyen a mozgás. Utána újra felhasználhatók a fátyol és a gyűrűk számításai, a teljesen átlátszó vagy a látótéren kívül eső hatások rajzolása pedig kihagyható. A jelzések láthatóságát a saját kiterjedésük alapján kell vizsgálni, mert a támadó a kamera mögött is lehet. A W és R visszajelzési pontok változatlanok.
+
+### Előzmény · a függő ketrec első próbája
+
 **A mélység özvegye · függő ketrec.** Tamás a négy külön lebegő lelátószigetet és az egyforma magasságban rögzített láncokat választotta. „Nehéz harc közben a talajra is figyelni.” Ezért az emelvényen kívül teljes blokkok alkotják a padlót, a bordák a burkolattal egy síkba kerültek. Az Örvényüveg saját, forgatható mintájú áttetsző blokk. A Zátonyrács és az üveg gyártható, hogy az arénát ne kelljen lebontani az építőanyagért. A ketrec alatt nincs sziget. A helyszín hegységenként külön sorsolást kap, nagyjából egynegyedes eséllyel. A kikötő és a hegyek véletlenszám-sorozata változatlan.
 
 **Párbaj és megőrzés.** A szűk térben a repüléshez pontos forduló kell. Az Éghorgony hatását a játékos helyén bírálja felül az aktív harc, így a kívülről benyúló mező sem ad előnyt. A harc végén a saját horgony beállításai megmaradnak. A régi mozgás, rajzolás, vízvédelem, terep és próba változatlan forrása a [legacy/widow](../legacy/widow) mappában van a fordításon kívül. A régi medencék az új párbajt indítják, a már elkészült terepet nem írjuk át. A jutalom, az azonosítójával mentett medence, a zene és a verzió maradt. A W és az R a régi menetek megőrzése miatt külön `run-widow/template-cage` sablont használ.
