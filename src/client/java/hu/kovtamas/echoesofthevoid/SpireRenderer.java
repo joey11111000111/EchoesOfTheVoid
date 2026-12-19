@@ -64,6 +64,9 @@ final class SpireRenderer {
     static void draw(VertexConsumer out, PoseStack.Pose pose, Wave wave, Vec3 camera, long ticks,
                      Level level, boolean lens, Frustum frustum) {
         var c = wave.column;
+        long age = ticks - c.activated();
+        boolean flash = c.hasCore() && (wave.history & 1) != 0 && age < 45;
+        if (!lens && !flash) return;
         double cx = c.pos().getX() + 0.5 - camera.x, cz = c.pos().getZ() + 0.5 - camera.z;
         double cy = c.pos().getY() + 1 - camera.y;
         double distance = Math.hypot(cx, cz);
@@ -78,35 +81,45 @@ final class SpireRenderer {
             return;
         }
         int[] palette = level.dimension() == Level.END ? YOUNG_WIND : level.dimension() == Level.NETHER ? EMBER : SKY;
-        if ((wave.history & 1) != 0 && distance < 64 && Math.abs(cy) < 64 && ticks - c.activated() < 45)
-            flash(out, pose, cx, cy, cz, ticks - c.activated(), 2, palette[0]);
+        if (flash && distance < 64 && Math.abs(cy) < 64) {
+            var origin = Vec3.atBottomCenterOf(c.pos().above());
+            if (frustum.isVisible(AABB.ofSize(origin,5,.04,5)))
+                flash(out, pose, cx, cy, cz, age, 2, palette[0]);
+        }
         if (!lens) return;
         double alpha = WindField.smooth((360-distance)/90) * (0.28 + 0.72*c.power());
         double time = ticks * (0.022 + 0.067*c.power());
         int span = c.topY() - c.baseY();
         int steps = Math.max(32, span/3);
-        for (int k = 0; k < 8; k++) {
-            var strip = new CurrentRibbons.Strip(out, pose, palette[k%palette.length]);
-            double radius = c.radius() * (k%2 == 0 ? 0.82 : 0.54);
-            for (int n = 0; n <= steps; n++) {
-                double h = n / (double)steps;
+        var strips = new CurrentRibbons.Strip[8];
+        for (int k=0; k<strips.length; k++)
+            strips[k] = new CurrentRibbons.Strip(out, pose, palette[k%palette.length]);
+        // All eight strands see the same pulse and switch history at this height.
+        for (int n = 0; n <= steps; n++) {
+            double h = n / (double)steps;
+            double y = c.baseY() - camera.y + h*span;
+            double pulse = 0.63 + 0.37*Math.cos(17*h - time);
+            double width = (0.6 + c.radius()*0.039) * (0.75 + 0.25*pulse);
+            double fade = alpha * pulse * WindField.smooth(h/0.11) * WindField.smooth((1-h)/0.16);
+            double opacity = wave.opacity(h);
+            for (int k = 0; k < strips.length; k++) {
+                double radius = c.radius() * (k%2 == 0 ? 0.82 : 0.54);
                 double theta = Math.PI * (k/4.0 + h*2.35) - time*0.15;
                 double x = cx + radius*Math.cos(theta), z = cz + radius*Math.sin(theta);
-                double y = c.baseY() - camera.y + h*span;
-                double pulse = 0.63 + 0.37*Math.cos(17*h - time);
                 double d = Math.hypot(x, z);
-                double w = (0.6 + c.radius()*0.039) * (0.75 + 0.25*pulse) / Math.max(1, d);
-                double a = alpha * pulse * WindField.smooth(h/0.11) * WindField.smooth((1-h)/0.16);
-                a *= WindField.smooth(Math.sqrt(d*d+y*y)/9) * wave.opacity(h);
-                strip.point(x, y, z, -z*w, 0, x*w, a);
+                double w = width / Math.max(1, d);
+                double a = fade * (WindField.smooth(Math.sqrt(d*d+y*y)/9) * opacity);
+                strips[k].point(x, y, z, -z*w, 0, x*w, a);
             }
         }
     }
 
     static void drawCrystal(VertexConsumer out, PoseStack.Pose pose, BlockPos pos, Vec3 camera, long ticks,
-                            Level level) {
+                            Level level, Frustum frustum) {
         double x = pos.getX() + .5 - camera.x, y = pos.getY() + 1 - camera.y, z = pos.getZ() + .5 - camera.z;
-        if (Math.hypot(x, z) >= 64 || Math.abs(y) >= 64) return;
+        if (x*x + z*z >= 64*64 || Math.abs(y) >= 64) return;
+        // Include the tip at the highest point of the bobbing cycle (1.007 above the base).
+        if (!frustum.isVisible(new AABB(pos.above()).inflate(.01))) return;
         int[] palette = level.dimension() == Level.END ? END : level.dimension() == Level.NETHER ? EMBER : SKY;
         crystal(out, pose, x, y, z, ticks, palette);
     }
@@ -166,7 +179,9 @@ final class SpireRenderer {
                               long age, int r, int color) {
         for (int i = 1-r; i < r; i++) {
             double intensity = WindField.smooth(1 - Math.abs(age - 22 - i*15.0/r)/8);
-            int rgb = color | ((int)(200*intensity) << 24);
+            int opacity = (int)(200*intensity);
+            if (opacity == 0) continue;
+            int rgb = color | (opacity << 24);
             for (int j = 0; j < 4; j++) {
                 double dx = x + switch (j) { case 0 -> i; case 1 -> r; case 2 -> -i; default -> -r; };
                 double dz = z + switch (j) { case 0 -> -r; case 1 -> i; case 2 -> r; default -> -i; };

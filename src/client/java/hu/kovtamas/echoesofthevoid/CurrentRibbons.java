@@ -73,7 +73,7 @@ final class CurrentRibbons {
         var pose = context.poseStack().last();
         long ticks = player.level().getGameTime();
         for (var crystal : crystals) {
-            SpireRenderer.drawCrystal(out, pose, crystal, camera, ticks, player.level());
+            SpireRenderer.drawCrystal(out, pose, crystal, camera, ticks, player.level(), frustum);
         }
         for (var column : columns) {
             SpireRenderer.draw(out, pose, column, camera, ticks, player.level(), lens, frustum);
