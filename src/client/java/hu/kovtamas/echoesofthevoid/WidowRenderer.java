@@ -31,6 +31,12 @@ final class WidowRenderer {
         EntityRenderers.register(Widow.GUARD,NoopRenderer::new);
         LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register(WidowRenderer::draw);
     }
+
+    static double animationTime(long ticks,float partial) {
+        // Adding a float directly would round away sub-tick motion in older worlds.
+        return (double)ticks+partial;
+    }
+
     private static void draw(LevelRenderContext c) {
         var mc=Minecraft.getInstance();
         if(mc.player==null || mc.level==null) return;
@@ -39,8 +45,7 @@ final class WidowRenderer {
         var fields=lens ? EbbCore.fields(mc.level) : java.util.List.<AABB>of();
         if(bosses.isEmpty() && fields.isEmpty()) return;
         float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        // Adding a float directly would round away sub-tick motion in older worlds.
-        var g=new WidowRenderer(c,(double)mc.level.getGameTime()+partial);
+        var g=new WidowRenderer(c,animationTime(mc.level.getGameTime(),partial));
         if(!bosses.isEmpty()) {
             var bounds=mc.player.getBoundingBox().inflate(150);
             for(var w:bosses) if(w.level()==mc.level && !w.isRemoved() && w.basin().getY()>0

@@ -100,7 +100,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
     }
     tasks.register('checkCage', JavaExec) {
         group = 'verification'
-        description = 'Checks the cage layout and combat boundary without launching Minecraft.'
+        description = 'Checks cage geometry, combat bounds, animation timing and trail bounds without launching Minecraft.'
         classpath = sourceSets.gametest.runtimeClasspath
         mainClass = 'hu.kovtamas.echoesofthevoid.CagePlanTest'
         enableAssertions = true

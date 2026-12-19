@@ -2,6 +2,14 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**A párbaj rajzolásának javítása.** Az [animáció](../src/client/java/hu/kovtamas/echoesofthevoid/WidowRenderer.java) a tört ütemet dupla pontossággal adja a világ idejéhez, így régebbi világokban is megmarad a képkockák közti különbség. A két peremgyűrű ugyanazt a 86 előre kiszámított élpárt használja, világra és kamerára mutató hivatkozás nélkül. A fátyol szalagonként egyszer számolja a kilengést és a végpont magasságát. A támadás jelzését attól függetlenül vizsgáljuk, hogy a támadó látszik-e. A mozgó fénycsóvák és a két modell külön látótérvizsgálatot kapnak, mert különböző időpontokban érhetnek a képernyő szélére. A teljesen elhalványult csóvaszakaszok kimaradnak. A harc szabályai és a mentési formátum változatlanok.
+
+**Utolsó ellenőrzés.** Sikeres offline `-PclientTests -Pwidow build checkCage` és JAR-ellenőrzés. A [checkCage](../src/gametest/java/hu/kovtamas/echoesofthevoid/CagePlanTest.java) négy világkorban 120–120 időmintát és három indulópontról 38 280 pályaminta befoglalását is ellenőrzi. A régi és az új rajzolóból kiemelt kód azonos animációs idővel 3689 szimulált esetben 4 165 284 látótérbe eső csúcspontmintára egyező pozíciót és színt adott. Az elfordított kameránál a korábban észlelt 240 és 2448 rejtett csúcspont kimaradt. A kamera mögül induló támadások látható jelzései megmaradtak.
+
+**Korlátok és következő lépés.** Játékindítás, FPS-mérés és headsetes próba nélkül, helyettesített harci állapotokkal ellenőriztük a geometriát. A tényleges gyorsulás mértéke ismeretlen. A következő rendes W próbán az emelvény ellenőrzése mellett érdemes figyelni arra, hogy gyors forduláskor is követhetőek-e a képernyő szélén megjelenő jelzések.
+
+### Előzmény · megidézés az emelvényen
+
 **Megidézés az emelvényen.** Tamás első visszajelzése a párbajról „Zseniálisan jó lett!!!” A medence teteje eddig is szabad kellett legyen. Most az emelvény mind a húsz lépcsőeleme felett is ellenőrizzük az Éghorgonyt, így a félretett vagy kikapcsolt jutalommal sem indul a harc. Külön üzenet segít, a beadott tárgyak megmaradnak. Az ellenőrzés csak az utolsó felajánláskor és idézési kísérletkor fut.
 
 **Utolsó ellenőrzés és következő lépés.** Az offline `-PclientTests -Pwidow build checkCage` sikerült. A játék nélküli ellenőrzés lefedi az emelvény alakját. A W próbába bekerült a középső és a szélső Éghorgony esete, ezeket most csak lefordítottuk. A következő W próbán az üzenetet és a horgony levétele utáni indítást is ellenőrizzük. A helyszínenként és játékosonként felvetett 24 órás várakozás még vitaindító, időkorlát nem került a játékba.

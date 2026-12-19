@@ -204,7 +204,7 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | PowerShell | Feladat |
 | --- | --- |
 | `.\dev.ps1 build` | Modcsomag készítése a `build/libs/` mappában |
-| `.\gradlew.bat --offline -PclientTests checkCage` | A sík padló, a négy lánc, a kiválasztás és az erőtér ellenőrzése játék nélkül |
+| `.\gradlew.bat --offline -PclientTests checkCage` | A sík padló, a négy lánc, a kiválasztás, az erőtér, az animációs idő és a fénycsóvák határainak ellenőrzése játék nélkül |
 | `.\gradlew.bat --offline -PclientTests checkWind` | A széltérkép, a központi útvonalak és a mezők működésének ellenőrzése játékindítás és mentések nélkül |
 | `.\dev.ps1 test` | Automatikus End-próba csak a Fabric API-val |
 | `.\dev.ps1 desktop` | Ugyanez a helyi asztali profil modjaival |
