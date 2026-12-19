@@ -2,6 +2,8 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Lencsés áramlatok.** A szélrajzoló a ténylegesen áttetszővé kerekített, nulla alfájú felületeket kihagyja, a látható végekhez tartozó átmeneteket megtartja. A növekvő és eltűnő áramlatoknál csak az aktív részt mintavételezi. Egy függőleges oszlop kilenc szála megosztja a magasságfüggő fényerő számítását. Az offline fordítás sikerült. A korábbi rajzolóval 640 játék nélküli esetben 2 384 216 csúcspont helye és színe egyezett, 301 456 láthatatlan csúcspont kimaradt. A tényleges képkockaidőt nem mértük. Következő lépés a Wind Spire rajzolása.
+
 **Eternal Current · helyi keresés.** A közös repülési kód egyszer 64×64-es cellákhoz rendeli a hét rögzített útvonal 1260 szakaszát. A kliens és a kopásvédelmet számoló szerver csak a közeli szakaszokat nézi, az eredeti sorrendben, így az elágazások és a kör záródása is változatlan. Az index nem tartalmaz világadatot. Az offline `verifyEternalGeometry` sikerült, a teljes és a helyi keresés 10 136 mintán egyezett, cellahatárokon és nyíló útvonalakon is. Játékindítás és időmérés nélkül. Következő lépés a szélrajzolás ismételt munkája.
 
 ### Előzmény · a párbaj rajzolása

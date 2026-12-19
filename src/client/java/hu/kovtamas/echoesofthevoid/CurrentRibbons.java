@@ -89,10 +89,13 @@ final class CurrentRibbons {
         if (age >= 0 && Math.hypot(camera.x, camera.z) < 1150 + range) {
             for (var view : LANES) drawLane(out, pose, view, camera, range, ticks, age, frustum);
         }
+        double[] fade = null;
         for (var t : winds.thermals()) {
             double d = Math.hypot(t.x() - camera.x, t.z() - camera.z);
             double alpha = smooth((range - d) / 100) * Math.clamp(d / 70, 0.25, 1);
-            if (alpha > 0 && frustum.isVisible(thermalBounds(t))) drawThermal(out, pose, t, camera, alpha);
+            if (alpha <= 0 || !frustum.isVisible(thermalBounds(t))) continue;
+            if (fade == null) fade = new double[THERMAL_STEPS+1];
+            drawThermal(out, pose, t, camera, alpha, fade);
         }
         for (var s : winds.streams()) {
             if (s.near(camera.x, camera.z, range + 40)) {
@@ -196,23 +199,34 @@ final class CurrentRibbons {
         return 1 - fade * smooth((wave - 0.2) / 0.7);
     }
 
-    private static void drawThermal(VertexConsumer out, PoseStack.Pose pose, Thermal t, Vec3 camera, double alpha) {
+    private static final int THERMAL_STEPS = 36;
+
+    private static void drawThermal(VertexConsumer out, PoseStack.Pose pose, Thermal t, Vec3 camera,
+                                    double alpha, double[] fade) {
         double seed = t.x() * 0.027 + t.z() * 0.044;
         double time = t.life().motion(0) * t.lift();
         double strength = 0.35 + 0.65*t.life().power();
+        // Keep a transparent endpoint on either side of the active part of the column.
+        int first = (int)Math.floor(t.life().start()*THERMAL_STEPS);
+        int last = (int)Math.ceil(t.life().end()*THERMAL_STEPS);
+        if (first >= last) return;
+        for (int n=first; n<=last; n++) {
+            double h = n / (double)THERMAL_STEPS;
+            double y = t.floor() + (CEILING - t.floor())*h;
+            fade[n] = alpha * strength * Math.sin(h*Math.PI) * t.life().envelope(h,.08,.08) * pulse(t.life(),y);
+        }
         for (int k = 0; k < 9; k++) {
             double phase = seed + k * 2.39996;
             double radius = t.radius() * (0.32 + (k % 4) * 0.165);
             var strip = new Strip(out, pose, color(t.life(), k, false));
-            for (int n = 0; n <= 36; n++) {
-                double h = n / 36.0;
+            for (int n = first; n <= last; n++) {
+                double h = n / (double)THERMAL_STEPS;
                 double theta = phase + h * 2.5 + 0.19 * Math.sin(h * 7 - time * 0.65 + phase);
                 double y = t.floor() + (CEILING - t.floor())*h;
                 double x = t.xAt(y) - camera.x + Math.cos(theta) * radius;
                 double z = t.zAt(y) - camera.z + Math.sin(theta) * radius;
                 double wave = Math.sin(h * 17 - time * 1.9 + phase);
-                double a = alpha * strength * Math.sin(h * Math.PI) * (0.52 + 0.48 * wave * wave * wave);
-                a *= t.life().envelope(h, 0.08, 0.08) * pulse(t.life(), y);
+                double a = fade[n] * (0.52 + 0.48 * wave * wave * wave);
                 double width = (2.6 + 1.6 * Math.sin(phase + h * 6)) / Math.max(1, Math.hypot(x, z));
                 strip.point(x, y - camera.y, z, -z*width, 0, x*width, a);
             }
@@ -230,8 +244,8 @@ final class CurrentRibbons {
                                    double range, double seconds, Frustum frustum) {
         double time = s.life().motion(seconds) * s.speed();
         double along = s.along(camera.x, camera.z);
-        int start = Math.max(0, (int)Math.floor((along - range) / 6));
-        int end = Math.min((int)Math.ceil(s.length()/6), (int)Math.ceil((along + range) / 6));
+        int start = (int)Math.floor(Math.max(along-range, s.life().start()*s.length()) / 6);
+        int end = (int)Math.ceil(Math.min(along+range, s.life().end()*s.length()) / 6);
         if (end<=start || !frustum.isVisible(streamBounds(s,start*6,Math.min(end*6,s.length())))) return;
         var strips = new Strip[9];
         for (int k=0; k<strips.length; k++) strips[k] = new Strip(out, pose, color(s.life(), k, true));
@@ -268,7 +282,8 @@ final class CurrentRibbons {
         final VertexConsumer out;
         final PoseStack.Pose pose;
         final int rgb;
-        double px, py, pz, pwx, pwy, pwz, pa = -1;
+        double px, py, pz, pwx, pwy, pwz;
+        int pa = -1;
         int previousColor;
 
         Strip(VertexConsumer out, PoseStack.Pose pose, int rgb) {
@@ -282,23 +297,25 @@ final class CurrentRibbons {
         }
 
         void point(double x, double y, double z, double wx, double wy, double wz, double a, int color) {
-            if (pa >= 0 && (pa > 0 || a > 0)) {
+            // Test the actual alpha byte. Keep zero-alpha endpoints adjacent to visible points.
+            int opacity = (int)(a * 148);
+            if (pa >= 0 && (pa > 0 || opacity > 0)) {
                 vertex(px - pwx, py - pwy, pz - pwz, 0, previousColor);
                 vertex(px, py, pz, pa, previousColor);
-                vertex(x, y, z, a, color);
+                vertex(x, y, z, opacity, color);
                 vertex(x - wx, y - wy, z - wz, 0, color);
                 vertex(px, py, pz, pa, previousColor);
                 vertex(px + pwx, py + pwy, pz + pwz, 0, previousColor);
                 vertex(x + wx, y + wy, z + wz, 0, color);
-                vertex(x, y, z, a, color);
+                vertex(x, y, z, opacity, color);
             }
             previousColor = color;
-            px = x; py = y; pz = z; pa = a;
+            px = x; py = y; pz = z; pa = opacity;
             pwx = wx; pwy = wy; pwz = wz;
         }
 
-        void vertex(double x, double y, double z, double alpha, int rgb) {
-            out.addVertex(pose, (float)x, (float)y, (float)z).setColor(((int)(alpha * 148) << 24) | rgb);
+        void vertex(double x, double y, double z, int alpha, int rgb) {
+            out.addVertex(pose, (float)x, (float)y, (float)z).setColor((alpha << 24) | rgb);
         }
     }
 }
