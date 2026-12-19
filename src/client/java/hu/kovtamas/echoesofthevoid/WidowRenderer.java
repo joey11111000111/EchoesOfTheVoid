@@ -143,18 +143,49 @@ final class WidowRenderer {
         clock=time;
     }
     private void vertex(Vec3 p,int rgb,int a) {
-        out.addVertex(pose,(float)(p.x-eye.x),(float)(p.y-eye.y),(float)(p.z-eye.z))
+        vertex(p.x,p.y,p.z,rgb,a);
+    }
+    private void vertex(double x,double y,double z,int rgb,int a) {
+        out.addVertex(pose,(float)(x-eye.x),(float)(y-eye.y),(float)(z-eye.z))
                 .setColor(clamp(a,0,255)<<24|rgb);
     }
     private void quad(Vec3 a,Vec3 b,Vec3 c,Vec3 d,int color,int alpha) {
         vertex(a,color,alpha);vertex(b,color,alpha);vertex(c,color,alpha);vertex(d,color,alpha);
     }
     private static Vec3 polar(double a,double r){return new Vec3(sin(a)*r,0,cos(a)*r);}
+    private static int segments(double r){return (int)min(128,28+r*3);}
+    private boolean ringVisible(Vec3 o,double outer) {
+        return frustum.isVisible(new AABB(o.x-outer,o.y-.01,o.z-outer,o.x+outer,o.y+.01,o.z+outer));
+    }
+
+    // Both fixed rims share the same offsets, independent of the world and camera.
+    private static final double RIM_INNER=DuelField.R-.05, RIM_OUTER=RIM_INNER+.13;
+    private record RimEdge(double x,double z,double outerX,double outerZ) {}
+    private static final RimEdge[] RIM=new RimEdge[segments(RIM_INNER)+1];
+    static {
+        for(int i=0;i<RIM.length;i++) {
+            double a=2*PI*i/(RIM.length-1), x=sin(a), z=cos(a);
+            RIM[i]=new RimEdge(x*RIM_INNER,z*RIM_INNER,x*RIM_OUTER,z*RIM_OUTER);
+        }
+    }
+
+    private void rim(Vec3 o,int rgb,int alpha) {
+        if(!ringVisible(o,RIM_OUTER)) return;
+        for(int i=1;i<RIM.length;i++) {
+            var a=RIM[i-1];
+            var b=RIM[i];
+            vertex(o.x+a.x,o.y,o.z+a.z,rgb,alpha);
+            vertex(o.x+a.outerX,o.y,o.z+a.outerZ,rgb,alpha);
+            vertex(o.x+b.outerX,o.y,o.z+b.outerZ,rgb,alpha);
+            vertex(o.x+b.x,o.y,o.z+b.z,rgb,alpha);
+        }
+    }
+
     private void ring(Vec3 o,double r,double width,int rgb,int alpha) {
         if(r<=0 || alpha<=0)return;
         double outer=r+width;
-        if(!frustum.isVisible(new AABB(o.x-outer,o.y-.01,o.z-outer,o.x+outer,o.y+.01,o.z+outer))) return;
-        int n=(int)min(128,28+r*3);
+        if(!ringVisible(o,outer)) return;
+        int n=segments(r);
         var innerEdge=o.add(0,0,r);
         var outerEdge=o.add(0,0,outer);
         for(int i=1;i<=n;i++) {
@@ -310,8 +341,8 @@ final class WidowRenderer {
         double seal=forming?ease(t,0,20):1;
         double high=DuelField.HEIGHT+1.8;
         int tint=w.aerial()?MINT:MAUVE;
-        ring(c.add(0,.055,0),r-.05,.13,tint,176);
-        ring(c.add(0,high,0),r-.05,.13,tint,115);
+        rim(c.add(0,.055,0),tint,176);
+        rim(c.add(0,high,0),tint,115);
         double pulse=forming ? 1-ease(t,13,39):w.action()==RELEASE?1-ease(t,10,40):0;
         // The four portcullises are spectral. No temporary blocks survive a logout.
         for(int i=0;i<4;i++) {
@@ -442,20 +473,22 @@ final class WidowRenderer {
         for(int j=0;j<16;j++) {
             double angle=j*PI/8;
             boolean veil=j>=4 && j<=12;
-            var last=f.at(0,0,0);
-            Vec3 edge=last;
+            double sway=sin(clock*.071+j*.5);
+            double endY=.24+.17*cos(j*2.7+clock*.084);
+            Vec3 last=null, edge=null, highlight=null;
             for(int i=0;i<=7;i++) {
-                double u=i/7., b=angle+.38*u*sin(clock*.071+j*.5);
+                double u=i/7., b=angle+.38*u*sway;
                 double r=(veil?.42:.235)+u*(veil?.43:.34);
-                double y=(veil?2.9:1.52)*(1-u)+u*(.24+.17*cos(j*2.7+clock*.084));
+                double y=(veil?2.9:1.52)*(1-u)+u*endY;
                 double tail=-u*u*(veil?1.18:.45);
                 var p=f.at(sin(b)*r,y,cos(b)*r+tail);
                 var q=f.at(sin(b+.45)*r,y,cos(b+.45)*r+tail);
+                var nextHighlight=p.lerp(q,.09);
                 if(i>0) {
                     quad(last,edge,q,p,j%3==0?accent:0x7253bd,(int)(a*(.74-.55*u)));
-                    quad(last,last.lerp(edge,.09),p.lerp(q,.09),p,ICE,(int)(a*(.86-.48*u)));
+                    quad(last,highlight,nextHighlight,p,ICE,(int)(a*(.86-.48*u)));
                 }
-                last=p;edge=q;
+                last=p;edge=q;highlight=nextHighlight;
             }
         }
         if(end<55) jewel(f.at(0,1.96,.36),(.225+bob)*(1-ease(end,38,55)),MINT);
