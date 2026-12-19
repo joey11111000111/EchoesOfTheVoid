@@ -11,6 +11,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.*;
@@ -36,6 +40,13 @@ final class EbbCore extends BaseEntityBlock {
     static boolean contains(Player player) {
         for(var box:fields(player.level()).values()) if(box.contains(player.position())) return true;
         return false;
+    }
+
+    private static final VoxelShape SHAPE = Shapes.or(box(2,0,2,14,4,14),
+            box(1,4,1,15,12,15),box(3,12,3,13,15,13));
+
+    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return SHAPE;
     }
 
     EbbCore(Properties p) { super(p); registerDefaultState(defaultBlockState().setValue(FIELD,0)); }

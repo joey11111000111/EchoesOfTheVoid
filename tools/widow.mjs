@@ -1,6 +1,6 @@
 import {sprite,item,json,assets} from './pixels.mjs'
 const ink='241b45', shadow='524375', ivory='f5e6ca', lavender='af94df', teal='3fb3bc', frost='a2fff6'
-for (const name of ['tide_antler','bell_plate','ebb_core']) item(name)
+for (const name of ['tide_antler','bell_plate']) item(name)
 sprite('item/tide_antler',dot=>{
     const lines=[[3,14,9,8],[9,8,11,2],[6,11,4,6],[9,8,14,5],[5,8,6,3],[11,7,14,3]]
     for(const n of [1,0]) for(const [x,y,a,b] of lines) for(let k=0;k<=16;k++){
@@ -20,7 +20,6 @@ function heart(x,y) {
     if(d<6.2||a+b<7.2)return x+y<13?lavender:shadow
     if((a<1||b<1)&&d<8)return frost
 }
-sprite('item/ebb_core',(_,fill)=>fill(heart))
 const ns='echoes_of_the_void:block/'
 const variants={}
 for(let i=0;i<=16;i++) variants['offerings='+i]={model:ns+(i===16?'tidal_prize':i===15?'tidal_ready':'tidal_basin')}

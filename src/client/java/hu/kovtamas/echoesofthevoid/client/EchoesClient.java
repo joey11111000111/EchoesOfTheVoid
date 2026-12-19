@@ -12,6 +12,7 @@ import hu.kovtamas.echoesofthevoid.MendingScreen;
 public final class EchoesClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        hu.kovtamas.echoesofthevoid.SkyAnchorModel.register();
         WindBloomSound.register();
         VoidCurrents.register();
         WhaleRenderer.register();

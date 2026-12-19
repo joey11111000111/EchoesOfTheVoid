@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 18.
+## Legfrissebb állapot · 2026. december 19.
+
+**Éghorgony · közös térbeli modell.** Tamásnak tetszik a név, a határ és az Endben készült képeken látott forma. A külön ikon és a kocka helyén egyetlen modell van, hogy a tárgy lehelyezve is felismerhető maradjon. Három jádezöld kar és keskeny aranyszegély fogja körbe a lebegő magot. A kijelölés és az ütközés lépcsőzetes közelítés, hogy a vékony részeket is könnyű legyen eltalálni. A paletta forrása a tools/ebb.mjs.
+
+**Ellenőrzés.** Sikeres offline build. A már leállított klienspróbából két képen ellenőriztük a nyugalmi formát. A próba az inventory képe előtt megszakadt. Az ideiglenes képkészítést kivettük a Wind Spire-próbából. Tamás kérésére az AGENTS.md rögzíti a takarékos, célzott tesztelést. Következő lépés a működő horgony mozgása és fénye.
+
+## Előzmény · 2026. december 18.
 
 **Wind Spire · indulás az alapnál.** Tamás kérésére az épített torony feláramlása a legalsó hiánytalan réteg aljától hat, így a piramis mellett állva is elérhető. Eddig a szélszív Y-szintjétől emelt, a spirál egy blokkal feljebb indult. Most az emelés és a lencsés spirál közös kezdőszintje a szélszívhez képest 0, −1, −2 blokk. A felső határ és a sugár megmaradt, hogy a már kiépített útvonalak tovább működjenek.
 

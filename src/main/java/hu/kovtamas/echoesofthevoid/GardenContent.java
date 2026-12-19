@@ -40,7 +40,7 @@ final class GardenContent {
     static final Item SHELL = item("bell_plate",Item::new,new Item.Properties());
     static final Block EBB = Registry.register(BuiltInRegistries.BLOCK,id("ebb_core"),
             new EbbCore(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK,id("ebb_core")))
-            .strength(2,1200).pushReaction(PushReaction.BLOCK).sound(SoundType.AMETHYST)
+            .strength(2,1200).noOcclusion().pushReaction(PushReaction.BLOCK).sound(SoundType.AMETHYST)
             .lightLevel(s->s.getValue(EbbCore.FIELD)>0 ? 12 : 4)));
     static final Item CORE = item("ebb_core",p->new BlockItem(EBB,p),
             new Item.Properties().stacksTo(1).useBlockDescriptionPrefix());
