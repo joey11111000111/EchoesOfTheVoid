@@ -3,22 +3,24 @@
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
 A 0.4.0-dev változatban megidézhető A mélység özvegye. Az Eternal Current külső végpontjain kör alakú kikötők várnak. A bálna hátán egy kis ikon jelzi, mikor kérhetsz emelést. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
 
-## A mélység özvegye · első játékpróba
+## A mélység özvegye · párbaj a függő ketrecben
 
-Indítsd el a [Play.bat](Play.bat) fájlt és nyomd meg a **W** billentyűt. A szerkezet már készen áll. Ha indulhat a harc, kattints jobb gombbal az [emelvény közepén álló medencére](docs/tidal-basin.png). Ha eltávolodtál, a rajthelyre az `/execute in minecraft:the_end run tp @s -1720.5 82 7080.5 0 12` paranccsal térhetsz vissza.
+Indítsd el a [Play.bat](Play.bat) fájlt és nyomd meg a **W** billentyűt. A szerkezet már készen áll. Ha indulhat a harc, kattints jobb gombbal az [emelvény közepén álló medencére](docs/tidal-basin.png). Ha eltávolodtál, a rajthelyre az `/execute in minecraft:the_end run tp @s -1720.5 82 7092.5 0 12` paranccsal térhetsz vissza.
 
 **R – Éghorgony kipróbálása a győzelem után.** A [Play.bat](Play.bat) R gombja minden alkalommal a W sablon friss másolatát nyitja meg. Az Éghorgony a medence tetején áll. Jobb kattintással rögtön megnyithatod a menüjét. A felszerelésed mellé 64 gravititszilánkot és egy Echo Lenst kapsz. A perem megtekintéséhez vedd fel a lencsét a sisak helyére.
 
 A próbában normál nehézségű túlélő mód, bekapcsolt esési sérülés, megtartott felszerelés és kikapcsolt természetes mobmegjelenés vár. A szigeten a sárkányt egyszer már legyőztük. Mind a négy gyémántpáncéldarabon Protection IV van. A pajzs a másik kézben, a két Sharpness V-ös gyémántfegyver, a 64 aranyrépa, a 16 endergyöngy és az első 64 repülési rakéta a gyorselérési sávban van. A Power V-ös íj a 6-os gyorshelyre került. Az elytrát, a második 64 rakétát és a két 64-es köteg nyilat a leltár első sorában találod. A repülés választható. A lencsét bátran otthon hagyhatod.
 
-**A víz csak a küzdőtér alatt véd.** A harc alatt látod a határát. Ha beleesel, kis idő múlva visszajutsz a medencéhez. A védelem a győzelem után még tíz másodpercig tart. A külső void veszélyes marad. Kilépés előtt állj szilárd talajra. A harc megszakításakor a felajánlások megmaradnak, az ellenfél a következő idézéskor újra teljes életerővel indul.
+**A párbaj kezdetén a ketrec bezárul.** Mindenki a medence közelében, a küzdőtéren készüljön fel. Aki csak nézné, a négy különálló lelátó egyikéről figyelhet. A harc végéig a belső térben a saját Éghorgonyod hatása szünetel, akkor is, ha a mező kívülről nyúlik be. A kitéréshez nem kell lépcsőkkel számolnod a központi emelvényen kívül. A ketrec alatt a void van. Kilépés előtt állj szilárd talajra. Megszakított harc után a felajánlások megmaradnak.
 
-Halál után ugyanabban a világban ismét megérintheted a medencét. A készleteid fogynak és a tárgyaid kopnak. A **W** minden új indításkor friss másolatot készít a `run-widow/template-bow` sablonból, így azonos felszereléssel is újrakezdheted. A korábbi menetek megmaradnak a `run-widow/saves` könyvtárban.
+Halál után ugyanabban a világban ismét megérintheted a medencét. A készleteid fogynak és a tárgyaid kopnak. A **W** minden új indításkor friss másolatot készít a `run-widow/template-cage` sablonból, így azonos felszereléssel is újrakezdheted. A korábbi menetek megmaradnak a `run-widow/saves` könyvtárban.
 
 <details>
 <summary>Megidézés másik világban és a jutalom használata</summary>
 
-Újonnan generált Inverted Peaks területen keresd a medencét a világos kőgyűrűk közepén. A régebbi világokban a talajba süllyesztett medence is működik. Üres főkézzel kattints jobb gombbal egy dagályőzre és egy harangrákra. Egy állat egy játéknap után ad újra tárgyat. Az agancságat, a levedlett lemezt, a gravititszilánkot és egy endergyöngyöt tetszőleges sorrendben helyezd be jobb gombbal. A következő kattintásra indul a harc. Békés módban az Özvegy alszik.
+Az új Inverted Peaks-hegységek nagyjából negyedében található ketrec. A már bejárt területeken a meglévő medencénél lehet elindítani a párbajt, a régi terep megmarad. Üres főkézzel kattints jobb gombbal egy dagályőzre és egy harangrákra. Egy állat egy játéknap után ad újra tárgyat. Az agancságat, a levedlett lemezt, a gravititszilánkot és egy endergyöngyöt tetszőleges sorrendben helyezd be jobb gombbal. A következő kattintásra indul a harc. Békés módban az Özvegy alszik.
+
+Nyolc üveg közé tett gravititszilánkból nyolc Örvényüveg készül. Négy blokkot negyedfordulatonként más irányba nézve tegyél le, hogy a minta összeálljon. A 16 Zátonyrácshoz rakj alulra három vasrudat, föléjük középre egy gravititszilánkot, a két szélére még egy-egy vasrudat.
 
 A győzelem után az [Éghorgony a medence tetején](docs/sky-anchor-dais.png) jelenik meg. Hagyd szabadon a felette lévő blokkot. Ha valami útban van, a horgony megvárja, amíg felszabadul a hely. A helyén beállíthatod, vagy kibányászhatod és magaddal viheted. A korábbi mentésben szélszívbe illesztett horgony üres kézzel, jobb kattintással visszavehető.
 
@@ -200,6 +202,7 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | PowerShell | Feladat |
 | --- | --- |
 | `.\dev.ps1 build` | Modcsomag készítése a `build/libs/` mappában |
+| `.\gradlew.bat --offline -PclientTests checkCage` | A sík padló, a négy lánc, a kiválasztás és az erőtér ellenőrzése játék nélkül |
 | `.\gradlew.bat --offline -PclientTests checkWind` | A széltérkép, a központi útvonalak és a mezők működésének ellenőrzése játékindítás és mentések nélkül |
 | `.\dev.ps1 test` | Automatikus End-próba csak a Fabric API-val |
 | `.\dev.ps1 desktop` | Ugyanez a helyi asztali profil modjaival |
