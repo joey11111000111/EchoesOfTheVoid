@@ -6,8 +6,10 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 final class SpireRenderer {
@@ -60,12 +62,17 @@ final class SpireRenderer {
     };
 
     static void draw(VertexConsumer out, PoseStack.Pose pose, Wave wave, Vec3 camera, long ticks,
-                     Level level, boolean lens) {
+                     Level level, boolean lens, Frustum frustum) {
         var c = wave.column;
         double cx = c.pos().getX() + 0.5 - camera.x, cz = c.pos().getZ() + 0.5 - camera.z;
         double cy = c.pos().getY() + 1 - camera.y;
         double distance = Math.hypot(cx, cz);
         if (distance > 360) return;
+        if (lens) {
+            double x = c.pos().getX() + .5, z = c.pos().getZ() + .5;
+            double r = c.radius() + 4;
+            if (!frustum.isVisible(new AABB(x-r, c.baseY(), z-r, x+r, c.topY(), z+r))) return;
+        }
         if (!c.hasCore()) {
             if (lens) drawHeart(out, pose, wave, cx, cy, cz, ticks, WindField.smooth((360-distance)/90));
             return;

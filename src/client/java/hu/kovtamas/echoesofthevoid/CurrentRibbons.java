@@ -2,12 +2,15 @@ package hu.kovtamas.echoesofthevoid;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import static hu.kovtamas.echoesofthevoid.WindField.*;
@@ -27,6 +30,29 @@ final class CurrentRibbons {
             LILAC, mix(TURQUOISE, VIOLET, 0.66), TURQUOISE, mix(LILAC, VIOLET, 0.74)
     };
 
+    // Consecutive sections share an endpoint. This keeps the visible strip complete
+    // even when the previous section is outside the camera, including on the ring.
+    private static final int SECTION = 16;
+    private record LaneView(EternalCurrent.Lane lane, AABB[] bounds) {
+        static LaneView of(EternalCurrent.Lane lane) {
+            var points = lane.points();
+            var bounds = new AABB[Math.ceilDiv(points.size()-1, SECTION)];
+            for (int i=0; i<bounds.length; i++) {
+                var p = points.get(i*SECTION);
+                var box = new AABB(p.x(), EternalCurrent.Y, p.z(), p.x(), EternalCurrent.Y, p.z());
+                for (int j=i*SECTION+1; j<=Math.min((i+1)*SECTION,points.size()-1); j++) {
+                    var q = points.get(j);
+                    box = box.minmax(new AABB(q.x(), EternalCurrent.Y, q.z(), q.x(), EternalCurrent.Y, q.z()));
+                }
+                // Largest harbour radius 24.8, ribbon half-width at most 2.73.
+                bounds[i] = box.inflate(28);
+            }
+            return new LaneView(lane,bounds);
+        }
+    }
+
+    private static final List<LaneView> LANES = EternalCurrent.LANES.stream().map(LaneView::of).toList();
+
     static void register() {
         SpireRenderer.register();
         LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register(CurrentRibbons::draw);
@@ -41,6 +67,7 @@ final class CurrentRibbons {
         var crystals = WindSpire.crystals(player.level());
         if (!natural && columns.isEmpty() && crystals.isEmpty()) return;
         var camera = context.levelState().cameraRenderState.pos;
+        var frustum = context.levelState().cameraRenderState.cullFrustum;
         var type = RenderTypes.debugQuads();
         var out = context.bufferSource().getBuffer(type);
         var pose = context.poseStack().last();
@@ -49,40 +76,65 @@ final class CurrentRibbons {
             SpireRenderer.drawCrystal(out, pose, crystal, camera, ticks, player.level());
         }
         for (var column : columns) {
-            SpireRenderer.draw(out, pose, column, camera, ticks, player.level(), lens);
+            SpireRenderer.draw(out, pose, column, camera, ticks, player.level(), lens, frustum);
         }
-        if (natural) drawNatural(out, pose, camera, ticks);
+        if (natural) drawNatural(out, pose, camera, ticks, frustum);
         context.bufferSource().endBatch(type);
     }
 
-    private static void drawNatural(VertexConsumer out, PoseStack.Pose pose, Vec3 camera, long ticks) {
+    private static void drawNatural(VertexConsumer out, PoseStack.Pose pose, Vec3 camera, long ticks, Frustum frustum) {
         var winds = FlightWind.nearby(Minecraft.getInstance().level,camera);
         double range = 350 + 180 * smooth((camera.y - 65) / 135);
         long age = VoidCurrents.age(ticks);
         if (age >= 0 && Math.hypot(camera.x, camera.z) < 1150 + range) {
-            for (var lane : EternalCurrent.LANES) drawLane(out, pose, lane, camera, range, ticks, age);
+            for (var view : LANES) drawLane(out, pose, view, camera, range, ticks, age, frustum);
         }
         for (var t : winds.thermals()) {
             double d = Math.hypot(t.x() - camera.x, t.z() - camera.z);
             double alpha = smooth((range - d) / 100) * Math.clamp(d / 70, 0.25, 1);
-            if (alpha > 0) drawThermal(out, pose, t, camera, alpha);
+            if (alpha > 0 && frustum.isVisible(thermalBounds(t))) drawThermal(out, pose, t, camera, alpha);
         }
         for (var s : winds.streams()) {
             if (s.near(camera.x, camera.z, range + 40)) {
-                drawStream(out, pose, s, camera, range, winds.ticks()/20.0);
+                drawStream(out, pose, s, camera, range, winds.ticks()/20.0, frustum);
             }
         }
     }
 
-    private static void drawLane(VertexConsumer out, PoseStack.Pose pose, EternalCurrent.Lane lane,
-                                 Vec3 camera, double range, long ticks, long age) {
+    static AABB thermalBounds(Thermal t) {
+        double r = t.radius() + 4.2;
+        return new AABB(t.xAt(t.floor()), t.floor(), t.zAt(t.floor()), t.xAt(CEILING), CEILING, t.zAt(CEILING))
+                .inflate(r, 0, r);
+    }
+
+    private static void drawLane(VertexConsumer out, PoseStack.Pose pose, LaneView view,
+                                 Vec3 camera, double range, long ticks, long age, Frustum frustum) {
+        var lane = view.lane;
         int[] colors = lane.loop() ? RING_COLORS : BRANCH_COLORS;
-        int count = colors.length;
+        Strip[] strips = null;
+        int previous = -1;
+        for (int i=0; i<view.bounds.length; i++) {
+            var box = view.bounds[i];
+            if (box.distanceToSqr(camera)>range*range || !frustum.isVisible(box)) continue;
+            if (strips == null) {
+                strips = new Strip[colors.length];
+                for (int k=0; k<colors.length; k++) strips[k] = new Strip(out, pose, colors[k]);
+            }
+            int first = i*SECTION;
+            if (first == previous) first++;
+            else for (var strip : strips) strip.pa = -1;
+            previous = Math.min((i+1)*SECTION,lane.points().size()-1);
+            drawSection(strips, lane, camera, range, ticks, age, first, previous);
+        }
+    }
+
+    private static void drawSection(Strip[] strips, EternalCurrent.Lane lane, Vec3 camera, double range,
+                                    long ticks, long age, int first, int last) {
+        int count = strips.length;
         double opacity = lane.loop() ? 0.80 : 0.70;
         double direction = lane.inbound() ? -1 : 1;
-        var strips = new Strip[count];
-        for (int k = 0; k < count; k++) strips[k] = new Strip(out, pose, colors[k]);
-        for (var point : lane.points()) {
+        for (int i=first; i<=last; i++) {
+            var point = lane.points().get(i);
             double cx = point.x()-camera.x, cz = point.z()-camera.z;
             if (cx*cx + cz*cz > (range+36)*(range+36)) continue;
             double tx = Math.cos(point.heading()), tz = Math.sin(point.heading());
@@ -167,34 +219,46 @@ final class CurrentRibbons {
         }
     }
 
+    static AABB streamBounds(Stream s, double start, double end) {
+        // Enclose the bend on both sides of the straight chord and include the ribbon edges.
+        double r = Math.abs(s.bend()) + s.radius() + 3;
+        return new AABB(s.x()+s.dx()*start, s.y(), s.z()+s.dz()*start,
+                s.x()+s.dx()*end, s.y(), s.z()+s.dz()*end).inflate(r, s.verticalRadius()+3, r);
+    }
+
     private static void drawStream(VertexConsumer out, PoseStack.Pose pose, Stream s, Vec3 camera,
-                                   double range, double seconds) {
+                                   double range, double seconds, Frustum frustum) {
         double time = s.life().motion(seconds) * s.speed();
         double along = s.along(camera.x, camera.z);
         int start = Math.max(0, (int)Math.floor((along - range) / 6));
         int end = Math.min((int)Math.ceil(s.length()/6), (int)Math.ceil((along + range) / 6));
-        for (int k = 0; k < 9; k++) {
-            var strip = new Strip(out, pose, color(s.life(), k, true));
-            double phase = k * 2.39996;
-            double fraction = 0.46 + 0.14*(k % 4);
-            double radius = s.radius() * fraction;
-            for (int n = start; n <= end; n++) {
-                double d = Math.min(n*6, s.length());
+        if (end<=start || !frustum.isVisible(streamBounds(s,start*6,Math.min(end*6,s.length())))) return;
+        var strips = new Strip[9];
+        for (int k=0; k<strips.length; k++) strips[k] = new Strip(out, pose, color(s.life(), k, true));
+        double strength = 0.25 + 0.75*s.life().power();
+        for (int n = start; n <= end; n++) {
+            double d = Math.min(n*6, s.length());
+            double cx = s.xAt(d) - camera.x, cz = s.zAt(d) - camera.z;
+            double slope = s.slope(d);
+            double tx = s.dx() - s.dz()*slope, tz = s.dz() + s.dx()*slope;
+            double envelope = pulse(s.life(), d) * s.life().envelope(d/s.length(), 55/s.length(), 75/s.length());
+            for (int k = 0; k < strips.length; k++) {
+                double phase = k * 2.39996;
+                double fraction = 0.46 + 0.14*(k % 4);
+                double radius = s.radius() * fraction;
                 double twist = phase + 0.009*d + 0.10*Math.sin(0.041*d - time*0.45 + phase);
                 double side = radius*Math.cos(twist);
-                double x = s.xAt(d) - camera.x - s.dz()*side;
+                double x = cx - s.dz()*side;
                 double y = s.y() - camera.y + s.verticalRadius()*fraction*Math.sin(twist);
-                double z = s.zAt(d) - camera.z + s.dx()*side;
+                double z = cz + s.dx()*side;
                 double distance = Math.sqrt(x*x + y*y + z*z);
                 double fade = smooth((range - distance)/95) * smooth(distance/55);
                 double pulse = 0.5 + 0.5*Math.cos(d*0.082 - time*1.35 + phase);
-                double a = fade * pulse(s.life(), d) * s.life().envelope(d/s.length(), 55/s.length(), 75/s.length())
-                        * (0.25 + 0.75*s.life().power()) * (0.16 + 0.84*pulse*pulse*pulse);
+                double a = fade * envelope * strength * (0.16 + 0.84*pulse*pulse*pulse);
                 // Face the viewer even from directly above the lane.
-                double tx = s.dx() - s.dz()*s.slope(d), tz = s.dz() + s.dx()*s.slope(d);
                 double wx = -tz*y, wy = tz*x - tx*z, wz = tx*y;
                 double w = (1.3 + 1.3*pulse) / Math.max(1, Math.sqrt(wx*wx + wy*wy + wz*wz));
-                strip.point(x, y, z, wx*w, wy*w, wz*w, a);
+                strips[k].point(x, y, z, wx*w, wy*w, wz*w, a);
             }
         }
     }
