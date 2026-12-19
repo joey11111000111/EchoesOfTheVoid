@@ -23,6 +23,7 @@ final class WidowRenderer {
     private final VertexConsumer out;
     private final PoseStack.Pose pose;
     private final Vec3 eye;
+    private final Frustum frustum;
     private final double clock;
 
     static void register() {
@@ -48,20 +49,20 @@ final class WidowRenderer {
         }
         if(!fields.isEmpty()) {
             var feet=mc.player.getPosition(partial);
-            var frustum=c.levelState().cameraRenderState.cullFrustum;
+            var frustum=g.frustum;
             for(var box:fields) {
                 if(box.distanceToSqr(g.eye)>128*128 || !frustum.isVisible(box)) continue;
                 var origin=new Vec3(box.minX,box.minY,box.minZ);
                 double size=box.getXsize();
-                g.anchorFaces(frustum,origin,X,Y,Z,size,feet,0);
-                g.anchorFaces(frustum,origin,Z,Y,X,size,feet,2);
-                g.anchorFaces(frustum,origin,X,Z,Y,size,feet,4);
+                g.anchorFaces(origin,X,Y,Z,size,feet,0);
+                g.anchorFaces(origin,Z,Y,X,size,feet,2);
+                g.anchorFaces(origin,X,Z,Y,size,feet,4);
             }
         }
         c.bufferSource().endBatch(RenderTypes.debugQuads());
     }
 
-    private void anchorFaces(Frustum frustum,Vec3 origin,Vec3 u,Vec3 v,Vec3 normal,double size,Vec3 feet,int seed) {
+    private void anchorFaces(Vec3 origin,Vec3 u,Vec3 v,Vec3 normal,double size,Vec3 feet,int seed) {
         for(int side=0;side<2;side++) {
             // Stay just inside the field so a flush wall doesn't flicker.
             var base=origin.add(normal.scale(side==0?.015:size-.015));
@@ -139,6 +140,7 @@ final class WidowRenderer {
         out=c.bufferSource().getBuffer(RenderTypes.debugQuads());
         pose=c.poseStack().last();
         eye=c.levelState().cameraRenderState.pos;
+        frustum=c.levelState().cameraRenderState.cullFrustum;
         clock=time;
     }
     private void vertex(Vec3 p,int rgb,int a) {
@@ -151,24 +153,36 @@ final class WidowRenderer {
     private static Vec3 polar(double a,double r){return new Vec3(sin(a)*r,0,cos(a)*r);}
     private void ring(Vec3 o,double r,double width,int rgb,int alpha) {
         if(r<=0 || alpha<=0)return;
+        double outer=r+width;
+        if(!frustum.isVisible(new AABB(o.x-outer,o.y-.01,o.z-outer,o.x+outer,o.y+.01,o.z+outer))) return;
         int n=(int)min(128,28+r*3);
-        for(int i=0;i<n;i++) {
-            double a=2*PI*i/n,b=2*PI*(i+1)/n;
-            quad(o.add(polar(a,r)),o.add(polar(a,r+width)),o.add(polar(b,r+width)),o.add(polar(b,r)),rgb,alpha);
+        var innerEdge=o.add(0,0,r);
+        var outerEdge=o.add(0,0,outer);
+        for(int i=1;i<=n;i++) {
+            double a=2*PI*i/n, x=sin(a), z=cos(a);
+            var nextInner=o.add(x*r,0,z*r);
+            var nextOuter=o.add(x*outer,0,z*outer);
+            quad(innerEdge,outerEdge,nextOuter,nextInner,rgb,alpha);
+            innerEdge=nextInner;
+            outerEdge=nextOuter;
         }
     }
     private void sea(Vec3 o,double r,double intensity) {
+        double extent=r+3;
+        if(intensity<=0 || !frustum.isVisible(new AABB(o.x-extent,o.y-.1,o.z-extent,
+                o.x+extent,o.y+.2,o.z+extent))) return;
         // Thin shifting bands of light on a continuous, transparent water surface.
-        for(int i=0;i<96;i++) {
-            double a=2*PI*i/96,b=2*PI*(i+1)/96;
-            var u=polar(a,r);
-            var v=polar(b,r);
-            quad(o,o.add(u),o.add(v),o,0x409fb7,(int)(69*intensity));
+        var rim=o.add(0,0,r);
+        for(int i=1;i<=96;i++) {
+            var next=o.add(polar(2*PI*i/96,r));
+            quad(o,rim,next,o,0x409fb7,(int)(69*intensity));
+            rim=next;
         }
         // Broken crests are visible from the ledges as well as right above the surface.
         for(int k=-14;k<=14;k++) {
             double z=k*r/15+.42*sin(clock*.045+k);
             double width=sqrt(max(0,r*r-z*z))*.99;
+            if(!frustum.isVisible(new AABB(o.x-width,o.y,o.z+z-1,o.x+width,o.y+.2,o.z+z+1))) continue;
             Vec3 prev=null;
             for(int i=0;i<=56;i++) {
                 double x=width*(i/28.-1);
@@ -196,17 +210,31 @@ final class WidowRenderer {
         }
     }
 
+    private record Facet(double x,double y,double light) {}
+    private static final Facet[] HEXAGON=new Facet[6];
+    static {
+        for(int j=0;j<HEXAGON.length;j++) {
+            double a=j*PI/3;
+            HEXAGON[j]=new Facet(cos(a),sin(a),.77+.23*sin(a+.5));
+        }
+    }
+
     private void rod(Vec3 start,Vec3 end,double r,double s,int rgb,int alpha) {
         var axis=end.subtract(start).normalize();
         var u=axis.cross(abs(axis.y)>.9?X:Y).normalize();
         var v=axis.cross(u);
-        for(int j=0;j<6;j++){
-            double a=j*PI/3,b=a+PI/3;
-            var x=u.scale(cos(a)).add(v.scale(sin(a)));
-            var y=u.scale(cos(b)).add(v.scale(sin(b)));
-            double light=.77+.23*sin(a+.5);
+        var base=start.add(u.scale(r));
+        var tip=end.add(u.scale(s));
+        for(int j=0;j<HEXAGON.length;j++){
+            var next=HEXAGON[(j+1)%HEXAGON.length];
+            var radial=u.scale(next.x).add(v.scale(next.y));
+            var nextBase=start.add(radial.scale(r));
+            var nextTip=end.add(radial.scale(s));
+            double light=HEXAGON[j].light;
             int tint=(int)((rgb>>16)*light)<<16 | (int)(((rgb>>8)&255)*light)<<8 | (int)((rgb&255)*light);
-            quad(start.add(x.scale(r)),start.add(y.scale(r)),end.add(y.scale(s)),end.add(x.scale(s)),tint,alpha);
+            quad(base,nextBase,nextTip,tip,tint,alpha);
+            base=nextBase;
+            tip=nextTip;
         }
     }
     private void jewel(Vec3 at,double r,int rgb) {
@@ -308,23 +336,25 @@ final class WidowRenderer {
             }
         }
         // Ribbed mantle flowing backwards. A small negative space between ribbons reveals the core.
+        boolean exposed=w.exposed(), finished=w.finished();
         for(int j=0;j<17;j++) {
             double a=2*PI*j/17;
+            double dx=sin(a),dy=cos(a),span=7+2.5*sin(j*15);
             Vec3 last=null,edge=null;
             for(int i=0;i<=17;i++) {
-                double u=i/17., length=u*(7+2.5*sin(j*15));
+                double u=i/17., length=u*span;
                 double drift=sin(motion*.082-5*u+j*.3);
-                double radius=1.6+u*(w.exposed()?3.6:1.35);
-                var point=heart.add(f.offset(sin(a)*radius+drift*u,cos(a)*radius+.38+u*(drift-1.6),.85-length));
-                var end=point.add(f.offset(.64*cos(a)*(1-u*.95),-.64*sin(a)*(1-u*.95),.12));
-                if(w.finished()) {
+                double radius=1.6+u*(exposed?3.6:1.35);
+                var point=heart.add(f.offset(dx*radius+drift*u,dy*radius+.38+u*(drift-1.6),.85-length));
+                var end=point.add(f.offset(.64*dy*(1-u*.95),-.64*dx*(1-u*.95),.12));
+                if(finished) {
                     double curl=ease(t,17+12*(1-u)+j%5,53+14*(1-u)+j%5);
                     var arc=f.up().scale(2*u*sin(PI*curl));
                     point=point.lerp(heart,curl).add(arc);
                     end=end.lerp(heart,curl).add(arc);
                 }
                 if(i>0) {
-                    quad(last,edge,end,point,j%3==0?0xc2a5ff:0x9974dc,(int)((w.exposed()?82:148)*(1-u*.84)));
+                    quad(last,edge,end,point,j%3==0?0xc2a5ff:0x9974dc,(int)((exposed?82:148)*(1-u*.84)));
                     quad(last,last.lerp(edge,.09),point.lerp(end,.09),point,0xedc9ff,(int)(220*(1-u*.7)));
                 }
                 last=point;edge=end;
@@ -341,14 +371,15 @@ final class WidowRenderer {
         for(int j=0;j<14;j++) {
             int side=(j%2==0?1:-1);
             double a=1+j/2*.31;
+            double dx=1.9*sin(a),dz=1.9*cos(a),span=9+3*cos(j);
             Vec3 prev=null,tip=null;
             for(int i=0;i<=18;i++) {
                 double u=i/18., wave=sin(motion*.082+j*.77-5*u);
-                double x=side*(1.9*sin(a)+u*(3.25+1.6*wave));
+                double x=side*(dx+u*(3.25+1.6*wave));
                 double y=.28+u*(wave*1.1-.63*(j%5))+sin(PI*u)*.85;
-                var p=face.add(f.offset(x,y,1.9*cos(a)-u*(9+3*cos(j))));
+                var p=face.add(f.offset(x,y,dz-u*span));
                 var q=p.add(f.offset(side*.35*(1-u),-(1-u)*(.87+u),.05));
-                if(w.finished()) {
+                if(finished) {
                     double curl=ease(t,20+14*(1-u),55+12*(1-u));
                     p=p.lerp(heart,curl);
                     q=q.lerp(heart,curl);
