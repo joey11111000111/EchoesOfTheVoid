@@ -33,12 +33,26 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
         var r = PeakRoutes.at(p.getX()+8,p.getZ()+8);
         if (r == null) return false;
         var chunk = context.level().getChunk(p);
-        var plan = new Plan(r,context.level().getSeed());
+        var plan = planFor(r,context.level().getSeed());
+        var rims = new int[256];
         var pos = new BlockPos.MutableBlockPos();
         for (int x=p.getX(); x<p.getX()+16; x++) for (int z=p.getZ(); z<p.getZ()+16; z++)
-            plan.build(chunk,pos,x,z);
-        plan.fringe(chunk,pos,p.getX(),p.getZ());
+            plan.build(chunk,pos,x,z,rims);
+        plan.fringe(chunk,pos,p.getX(),p.getZ(),rims);
         return true;
+    }
+
+    // Neighbouring chunks share a mountain layout, never their terrain or rim heights.
+    // Retain only the last layout on each worker, with no reference to a world.
+    private static final ThreadLocal<Plan> LAST_PLAN = new ThreadLocal<>();
+
+    private static Plan planFor(PeakRoutes.Range range, long worldSeed) {
+        Plan plan = LAST_PLAN.get();
+        if (plan == null || plan.range != range || plan.seed != (worldSeed ^ range.salt())) {
+            plan = new Plan(range, worldSeed);
+            LAST_PLAN.set(plan);
+        }
+        return plan;
     }
 
     private record Island(double u, double v, double width, double length, double height,
@@ -58,7 +72,9 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
         final double phase, width, reach, plateau, side, shore;
         final boolean port, broken, split, highArch;
         final long seed;
-        final int[] rims = new int[256];
+        private static final int[] NEIGHBOURS = {16,-16,1,-1};
+        private static final int MAX_CAP = 211;
+        final double[] strata = new double[MAX_CAP+1];
 
         Plan(PeakRoutes.Range r, long worldSeed) {
             range = r;
@@ -66,6 +82,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
             seed = worldSeed ^ r.salt();
             var rand = new SplittableRandom(seed);
             phase = rand.nextDouble(2*PI);
+            for (int y=0;y<=MAX_CAP;y++) strata[y]=4*sin(y*.16+phase);
             width = rand.nextDouble(176,216);
             reach = rand.nextDouble(64,84);
             plateau = rand.nextInt(186,206);
@@ -117,7 +134,39 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
             return (1-g)*((1-f)*hash(a,b)+f*hash(a+1,b))+g*((1-f)*hash(a,b+1)+f*hash(a+1,b+1));
         }
 
-        void build(ChunkAccess chunk, BlockPos.MutableBlockPos pos, int x, int z) {
+        // A seam samples the same horizontal noise coordinate from bottom to top.
+        // Interpolate each grid row once, in the same arithmetic order as noise().
+        private final class VerticalNoise {
+            final int a;
+            final double f, scale;
+            int row = Integer.MIN_VALUE;
+            double lower, upper;
+
+            VerticalNoise(double x, double scale) {
+                this.scale=scale;
+                x/=scale;
+                a=(int)floor(x);
+                f=WindField.smooth(x-a);
+            }
+
+            private double sampleRow(int b) {
+                return (1-f)*hash(a,b)+f*hash(a+1,b);
+            }
+
+            double at(double y) {
+                y/=scale;
+                int b=(int)floor(y);
+                if (b!=row) {
+                    lower=b==row+1 ? upper : sampleRow(b);
+                    upper=sampleRow(b+1);
+                    row=b;
+                }
+                double g=WindField.smooth(y-b);
+                return (1-g)*lower+g*upper;
+            }
+        }
+
+        void build(ChunkAccess chunk, BlockPos.MutableBlockPos pos, int x, int z, int[] rims) {
             var lane = range.lane();
             double d = sqrt(range.distance2(x,z));
             double px=x-range.x(), pz=z-range.z();
@@ -209,6 +258,12 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                 bottom=top-4-s.depth*depth*min(1,e*4)-abs(grit*.5);
                 break;
             }
+            int water=(int)shore;
+            if (!main && !massif && top==0) {
+                // Bridges can still span empty columns.
+                docks(chunk,pos,x,z,u,v,water,stream);
+                return;
+            }
             // The same old watercourses that shape the skyline continue through the cliff.
             double fold=noise(x+184,z-32,21)+.41*mid;
             double gully=abs(fold+.24*sin(u*.07+v*.025));
@@ -217,8 +272,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                         +2*noise(x-61,z+15,7);
                 bottom=min(bottom,top-2);
             }
-            int water=(int)shore;
-            int cap=(int)min(211,top), base=(int)max(28,bottom);
+            int cap=(int)min(MAX_CAP,top), base=(int)max(28,bottom);
             if((main || massif) && cap>base+1) rims[(x&15)*16+(z&15)]=cap;
             double reef=noise(x+14,z-80,22)+.38*mid;
             double band=shore+sin(u*.064+phase)+mid*1.3+fine;
@@ -233,22 +287,27 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
             double fissure=u-28+grit*.5+9*sin(v*.095+phase);
             int caveRoof=0, caveFloor=0;
             boolean belowAir=false;
+            var coarseSeam = new VerticalNoise(x+.41*z,11);
+            var fineSeam = new VerticalNoise(z-.3*x,4);
+            double wallBase=abs(stream)<100 ? lane.radius()+19+6*sin(phase+v*.052)+9*mid : 0;
+            double galleryBase=main ? v+12+9*sin(u*.052+phase)+mid*7 : 0;
+            double drift=main && port ? u-94-6*WindField.smooth((v+36)/26)*sin((v+31)*.108) : 0;
+            double portWidth=main && port ? 9+11*WindField.smooth((v+33)/28)+grit*.32 : 0;
             for (int y=base;y<=cap;y++) {
                 double dy=y-lane.y();
-                double seam=noise(x+.41*z,y+mid*4,11)*4+noise(z-.3*x,y,4)*1.6;
                 boolean open=sq(stream)+sq(dy)<sq(lane.radius()+4);
-                if(massif && abs(arch)<43 && y<cap-7)
-                    open|=abs(arch+seam+.22*(y-arcade))+.58*abs(y-arcade+seam)<23+mid*6;
+                double seam=open ? 0 : coarseSeam.at(y+mid*4)*4+fineSeam.at(y)*1.6;
+                if(!open && massif && abs(arch)<43 && y<cap-7)
+                    open=abs(arch+seam+.22*(y-arcade))+.58*abs(y-arcade+seam)<23+mid*6;
                 if (!open && abs(stream)<100) {
                     // Opposite walls retreat by different amounts across successive beds.
-                    double wall=lane.radius()+19+6*sin(phase+v*.052)+9*mid
-                            +.13*dy-abs(dy)*.36+seam+4*sin(y*.26+fold);
+                    double wall=wallBase+.13*dy-abs(dy)*.36+seam+4*sin(y*.26+fold);
                     open=abs(bank+.23*dy)<wall && y<lip+seam && y>bed+seam*.63;
                 }
                 if (main && !open) {
                     double ledge=seam+2*sin(.33*y+v*.12);
                     double slot=abs(chamber+.29*(y-120)+ledge)-30-8*fold+max(0,abs(v+19)-26)*.55;
-                    double gallery=abs(v+12+9*sin(u*.052+phase)+mid*7+ledge*.6);
+                    double gallery=abs(galleryBase+ledge*.6);
                     boolean buttress=hypot(chamber-7+(y-120)*.1,v+22+mid*4)<4.2+sq((y-125)/11)+fine;
                     open=(!buttress && slot<0 && y>shelf+seam*.36 && y<roof+ledge)
                             || (u<6 && u>-137 && gallery<12+fold*6 &&
@@ -256,8 +315,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                             || (abs(fissure+ledge*.6)<6+4*broad+fine*.8 && abs(v-15)<28+grit && y>130)
                             || (abs(chamber+14+ledge)<6+mid*4 && abs(v+10)<12+grit*.4 && y>134);
                     if (port && y>water) {
-                        double drift=u-94-6*WindField.smooth((v+36)/26)*sin((v+31)*.108);
-                        double chamberWidth=9+11*WindField.smooth((v+33)/28)+grit*.32+seam*.6;
+                        double chamberWidth=portWidth+seam*.6;
                         open|=v<24+grit && abs(drift)<chamberWidth &&
                                 y<water+13+chamberWidth*.58+ledge-.49*abs(drift);
                     }
@@ -270,7 +328,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                 if(belowAir) caveRoof=y;
                 belowAir=false;
                 Block material = y>cap-4 ? Blocks.END_STONE : abs(y-band)<1.4+mid*.9 ? STRAND :
-                        y<cap-43+grit+4*sin(y*.16+phase)+seam ? DEEP : SHALE;
+                        y<cap-43+grit+strata[y]+seam ? DEEP : SHALE;
                 double lamina=y+mid*3+broad*4+seam*.48;
                 if (y<cap-6 && abs(y-band)>3 && floorMod((int)lamina,29)<2)
                     material=material==DEEP?SHALE:DEEP;
@@ -308,6 +366,12 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                     && !chunk.getBlockState(pos.set(x,base,z)).isAir()) {
                 trail(chunk,pos,x,z,base-1,4+(int)(reef*9+3*fine));
             }
+            docks(chunk,pos,x,z,u,v,water,stream);
+        }
+
+        void docks(ChunkAccess chunk, BlockPos.MutableBlockPos pos, int x, int z, double u, double v,
+                   int water, double stream) {
+            var lane=range.lane();
             if (port && abs(u-94)<48 && v>-204 && v<10 &&
                     (abs(stream)>lane.radius()+6 || abs(water-lane.y())>lane.radius()+23))
                 port(chunk,pos,x,z,u,v,water);
@@ -327,7 +391,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
 
         // Anchor at the side of the uppermost block, so climbing all the way up leads onto land.
         // Use the finished columns of this chunk only, including any harbour cuts.
-        void fringe(ChunkAccess c,BlockPos.MutableBlockPos p,int x0,int z0) {
+        void fringe(ChunkAccess c,BlockPos.MutableBlockPos p,int x0,int z0,int[] rims) {
             var lane=range.lane();
             for(int k=0;k<256;k++) {
                 int x=x0+(k>>4),z=z0+(k&15),top=rims[k];
@@ -335,7 +399,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
                 if(abs(lane.across(x,z)-lane.offset(lane.along(x,z)))<lane.radius()+10) continue;
                 var anchor=c.getBlockState(p.set(x,top,z));
                 if(!(anchor.is(Blocks.END_STONE)||anchor.is(STRAND)||anchor.is(MOSS)||anchor.is(NACRE))) continue;
-                for(int off:new int[]{16,-16,1,-1}) {
+                for(int off:NEIGHBOURS) {
                     int n=k+off;
                     if(n<0 || n>=256 || abs((k&15)-(n&15))>1 || rims[n]>top-5) continue;
                     int a=x0+(n>>4), b=z0+(n&15);

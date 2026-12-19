@@ -27,8 +27,9 @@ final class WidowReef {
     // Only during generation, before the usual peak decorations. Leave other mods' blocks alone.
     static boolean build(ChunkAccess c, BlockPos.MutableBlockPos pos, BlockPos origin, int x, int z, double grit) {
         int i=x-origin.getX(), j=z-origin.getZ(), y=origin.getY()-1;
-        double d=hypot(i,j), r=hypot(i,j+12);
-        if(d>36+grit*.45) return false;
+        double radius=36+grit*.45;
+        if(abs(i)>radius || abs(j)>radius || hypot(i,j)>radius) return false;
+        double r=hypot(i,j+12);
         double edge=grit*.27+sin(j*.65)+cos(i*.47);
         double wall=hypot(i*.74,j-23);
         double rib=sin(i*1.58+j*.74)+cos(i*.38-j*.28);
