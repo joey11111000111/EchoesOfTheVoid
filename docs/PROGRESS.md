@@ -2,9 +2,13 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Aktív Éghorgony.** Tamás az elfogadott forma mellett mozgást és lassú fénylést kért. Csak az aktív blokk közepén mozog a kristály, így a horgony karjai szilárdan állnak. Ugyanazt a csiszolt formát rajzoljuk külön, 24 másodperces fordulattal és hat másodperces lebegéssel. A mentazöld derengés kissé késve követi az emelkedést. A környezet fényereje állandó, hogy az építkezés közben ne változzon a megvilágítás. Az animációhoz nem kell lencse. A redstone letiltja az animációt is.
+
+**Utolsó ellenőrzés és következő lépés.** Sikeres offline build és JAR-ellenőrzés. Játékindítás nélkül, a renderelőből kiemelt képletekkel egy teljes ciklus nyolcad tickenkénti mintái folytonosak. A kristály 4,45 és 14,25 közötti tartományban marad a 16 egység magas blokkban. Az aktív kristály külön kirajzolásának határa 128 blokk. A mozgást, a derengést és az inventory olvashatóságát még nem láttuk játékban. A következő R játékpróbán kérj visszajelzést Tamástól a fény erősségéről és a mozgás tempójáról.
+
 **Éghorgony · közös térbeli modell.** Tamásnak tetszik a név, a határ és az Endben készült képeken látott forma. A külön ikon és a kocka helyén egyetlen modell van, hogy a tárgy lehelyezve is felismerhető maradjon. Három jádezöld kar és keskeny aranyszegély fogja körbe a lebegő magot. A kijelölés és az ütközés lépcsőzetes közelítés, hogy a vékony részeket is könnyű legyen eltalálni. A paletta forrása a tools/ebb.mjs.
 
-**Ellenőrzés.** Sikeres offline build. A már leállított klienspróbából két képen ellenőriztük a nyugalmi formát. A próba az inventory képe előtt megszakadt. Az ideiglenes képkészítést kivettük a Wind Spire-próbából. Tamás kérésére az AGENTS.md rögzíti a takarékos, célzott tesztelést. Következő lépés a működő horgony mozgása és fénye.
+**Ellenőrzés.** Sikeres offline build. A már leállított klienspróbából két képen ellenőriztük a nyugalmi formát. A próba az inventory képe előtt megszakadt. Az ideiglenes képkészítést kivettük a Wind Spire-próbából. Tamás kérésére az AGENTS.md rögzíti a takarékos, célzott tesztelést.
 
 ## Előzmény · 2026. december 18.
 

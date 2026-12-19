@@ -1,8 +1,11 @@
 package hu.kovtamas.echoesofthevoid;
 
+import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.model.loading.v1.SimpleUnbakedExtraModel;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperUnbakedModel;
 import net.minecraft.client.model.geom.builders.UVPair;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.geometry.UnbakedGeometry;
@@ -14,19 +17,26 @@ import static java.lang.Math.*;
 
 /** The item and both block states share a mesh baked once per resource reload. */
 public final class SkyAnchorModel {
+    static final ExtraModelKey<QuadCollection> GEM = ExtraModelKey.create(() -> "Sky Anchor crystal");
+
     public static void register() {
         var idle = GardenContent.id("block/ebb_core");
         var awake = GardenContent.id("block/ebb_awake");
-        ModelLoadingPlugin.register(plugin -> plugin.modifyModelOnLoad().register((model, context) -> {
-            boolean lit = context.id().equals(awake);
-            if (!lit && !context.id().equals(idle)) return model;
-            return new WrapperUnbakedModel(model) {
-                @Override public UnbakedGeometry geometry() {
-                    return (slots, baker, state, name) -> new SkyAnchorModel(
-                            baker.materials().resolveSlot(slots, "particle", name), lit).build();
-                }
-            };
-        }));
+        ModelLoadingPlugin.register(plugin -> {
+            plugin.addModel(GEM, new SimpleUnbakedExtraModel<>(awake, (model, baker) ->
+                    new SkyAnchorModel(model.resolveParticleMaterial(model.getTopTextureSlots(), baker), true).gem()));
+            plugin.modifyModelOnLoad().register((model, context) -> {
+                boolean lit = context.id().equals(awake);
+                if (!lit && !context.id().equals(idle)) return model;
+                return new WrapperUnbakedModel(model) {
+                    @Override public UnbakedGeometry geometry() {
+                        return (slots, baker, state, name) -> new SkyAnchorModel(
+                                baker.materials().resolveSlot(slots, "particle", name), lit).build();
+                    }
+                };
+            });
+        });
+        BlockEntityRenderers.register(GardenContent.RESERVOIR, context -> new SkyAnchorRenderer());
     }
 
     private final QuadCollection.Builder mesh = new QuadCollection.Builder();
@@ -114,6 +124,11 @@ public final class SkyAnchorModel {
             face(ridge,r,root[0],5);
         }
 
+        // The active crystal is drawn separately so the pedestal stays fixed.
+        return lit ? mesh.build() : gem();
+    }
+
+    private QuadCollection gem() {
         // Suspended seed with a bright equator and a dark, pointed keel.
         var belly = ring(10.3,3.55);
         var edge = ring(10.85,3.55);
