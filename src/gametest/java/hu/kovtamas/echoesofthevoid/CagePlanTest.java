@@ -1,0 +1,35 @@
+package hu.kovtamas.echoesofthevoid;
+
+import static hu.kovtamas.echoesofthevoid.CagePlan.Tile.*;
+
+public final class CagePlanTest {
+    public static void main(String[] args) {
+        var plan=CagePlan.INSTANCE;
+        int floor=0,glass=0,steps=0;
+        for(int x=-20;x<=20;x++) for(int z=-20;z<=20;z++) {
+            if(x*x+z*z>20*20) continue;
+            var col=plan.column(x,z);
+            assert col[0]!=null;
+            floor++;
+            if(col[0].ordinal()>=NORTH.ordinal()) glass++;
+            if(x==0 && z==0) assert col[1]==BASIN;
+            else if(col[1]==STEP) { assert x*x+z*z<=5; steps++; }
+            else assert col[1]==null : x+" "+z;
+            for(int y=1;y<12;y++) assert col[y+1]==null;
+        }
+        assert steps==20 && glass>floor*.55;
+        for(int z=21;z<=54;z++) for(int x=-12;x<=12;x++) {
+            var a=plan.column(x,z);
+            assert java.util.Arrays.equals(a,plan.column(z,-x));
+            assert java.util.Arrays.equals(a,plan.column(-x,-z));
+            assert java.util.Arrays.equals(a,plan.column(-z,x));
+        }
+        assert plan.column(0,21)[1+CagePlan.LUG]==JADE;
+        assert plan.column(0,35)[20]==JADE;
+        assert CagePlan.selected(2612 ^ PeakRoutes.at(-1588,6991).salt());
+        int count=0;
+        for(int i=0;i<10000;i++) if(CagePlan.selected(i)) count++;
+        assert count>2300 && count<2700;
+        System.out.println("Flat deck "+floor+", patterned "+glass+", steps "+steps+", selected "+count+"/10000");
+    }
+}

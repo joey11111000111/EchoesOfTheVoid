@@ -98,6 +98,14 @@ if (providers.gradleProperty('clientTests').isPresent()) {
             enableAssertions = true
         }
     }
+    tasks.register('checkCage', JavaExec) {
+        group = 'verification'
+        description = 'Checks the cage layout and combat boundary without launching Minecraft.'
+        classpath = sourceSets.gametest.runtimeClasspath
+        mainClass = 'hu.kovtamas.echoesofthevoid.CagePlanTest'
+        enableAssertions = true
+    }
+
     tasks.register('checkWind') {
         group = 'verification'
         description = 'Checks the wind map, flight paths and field index without starting Minecraft.'
