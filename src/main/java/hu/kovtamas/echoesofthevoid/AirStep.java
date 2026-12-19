@@ -39,9 +39,10 @@ public final class AirStep {
         boolean tapped = jump && !pressed;
         pressed = jump;
         boolean hovering = AirMovement.hovering(player);
-        boolean thermal = !hovering && canUseBoots(player) && AirMovement.inThermal(player);
+        boolean boots = !hovering && canUseBoots(player);
+        boolean thermal = boots && AirMovement.inThermal(player);
         if (hovering || thermal) player.resetFallDistance();
-        if (hovering || !canUseBoots(player)) {
+        if (!boots) {
             available = false;
             releasedInAir = false;
             return;

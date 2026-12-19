@@ -1,8 +1,8 @@
 package hu.kovtamas.echoesofthevoid;
 
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class WindSpire {
     // Built spires follow loaded cores. The Heart follows the open exit portal.
-    private static final ThreadLocal<Map<Level, Map<BlockPos, Column>>> ACTIVE =
+    private static final ThreadLocal<Map<Level, FieldIndex<Column>>> ACTIVE =
             ThreadLocal.withInitial(WeakHashMap::new);
     // Mounted crystals are visible even when their column is disabled or incomplete.
     private static final Map<Level, Set<BlockPos>> CRYSTALS = new WeakHashMap<>();
@@ -36,7 +36,17 @@ public final class WindSpire {
     }
 
     static Collection<Column> columns(Level level) {
-        return ACTIVE.get().getOrDefault(level, Map.of()).values();
+        var index = ACTIVE.get().get(level);
+        return index == null ? List.of() : index.all();
+    }
+
+    static List<Column> columnsAt(Level level, Vec3 point) {
+        var index = ACTIVE.get().get(level);
+        return index == null ? List.of() : index.at(point);
+    }
+
+    private static FieldIndex<Column> index(Level level) {
+        return ACTIVE.get().computeIfAbsent(level, key -> new FieldIndex<>(c -> (int)Math.ceil(c.radius)));
     }
 
     static Set<BlockPos> crystals(Level level) {
@@ -51,13 +61,14 @@ public final class WindSpire {
     static void activatePortal(Level level, BlockPos pos, long start) {
         if (level.dimension() != Level.END) return;
         // Tier zero has no built core. The fountain pillar and egg are inside the column.
-        var map = ACTIVE.get().computeIfAbsent(level, key -> new HashMap<>());
-        map.computeIfAbsent(pos, center -> new Column(center, 0, 100, 20, 1, start));
+        var map = index(level);
+        if (map.get(pos) == null) map.put(pos, new Column(pos, 0, 100, 20, 1, start));
     }
 
     static void removePortal(Level level, BlockPos pos) {
         var map = ACTIVE.get().get(level);
-        if (map != null) map.computeIfPresent(pos, (key, column) -> column.hasCore() ? column : null);
+        var column = map == null ? null : map.get(pos);
+        if (column != null && !column.hasCore()) map.remove(pos);
     }
 
     static void remove(Level level, BlockPos pos) {
@@ -74,7 +85,7 @@ public final class WindSpire {
         int radius = switch (tier) { case 1 -> 12; case 2 -> 28; default -> 55; };
         if (!nether) max = Math.min(max, level.getMaxY() - pos.getY());
         int height = openHeight(level, pos, max);
-        var map = ACTIVE.get().computeIfAbsent(level, key -> new HashMap<>());
+        var map = index(level);
         if (height < 3) map.remove(pos);
         else {
             var old = map.get(pos);
@@ -115,7 +126,11 @@ public final class WindSpire {
         if (player.isSpectator() || player.getAbilities().flying || player.isPassenger()
                 || player.isInLiquid() || !player.isAlive()) return 0;
         double best = 0;
-        for (var c : columns(player.level())) best = Math.max(best, c.strength(player.position()));
+        var point = player.position();
+        for (var c : columnsAt(player.level(), point)) {
+            best = Math.max(best, c.strength(point));
+            if (best == 1) break;
+        }
         return best;
     }
 

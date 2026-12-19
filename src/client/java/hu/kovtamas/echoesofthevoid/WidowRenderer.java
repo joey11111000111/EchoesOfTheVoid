@@ -37,7 +37,7 @@ final class WidowRenderer {
         if(mc.player==null || mc.level==null) return;
         var bosses=ClientWidows.LOADED;
         boolean lens=mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(GardenContent.LENS);
-        var fields=lens ? EbbCore.fields(mc.level).values() : java.util.List.<AABB>of();
+        var fields=lens ? EbbCore.fields(mc.level) : java.util.List.<AABB>of();
         if(bosses.isEmpty() && fields.isEmpty()) return;
         float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var g=new WidowRenderer(c,mc.level.getGameTime()+partial);

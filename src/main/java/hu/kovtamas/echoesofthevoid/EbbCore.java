@@ -32,14 +32,23 @@ final class EbbCore extends BaseEntityBlock {
     // Keep all nine inventory slots so existing stored shards survive the upgrade.
     static final int CAPACITY=9;
 
-    private static final ThreadLocal<Map<Level,Map<BlockPos,AABB>>> ACTIVE=ThreadLocal.withInitial(WeakHashMap::new);
-    static Map<BlockPos,AABB> fields(Level level) {
-        return ACTIVE.get().getOrDefault(level,Map.of());
+    private static final ThreadLocal<Map<Level,FieldIndex<AABB>>> ACTIVE=ThreadLocal.withInitial(WeakHashMap::new);
+    static Collection<AABB> fields(Level level) {
+        var fields=ACTIVE.get().get(level);
+        return fields==null ? List.of() : fields.all();
     }
 
     static boolean contains(Player player) {
-        for(var box:fields(player.level()).values()) if(box.contains(player.position())) return true;
+        var fields=ACTIVE.get().get(player.level());
+        if(fields==null) return false;
+        var point=player.position();
+        for(var box:fields.at(point)) if(box.contains(point)) return true;
         return false;
+    }
+
+    private static void removeField(Level level,BlockPos pos) {
+        var fields=ACTIVE.get().get(level);
+        if(fields!=null) fields.remove(pos);
     }
 
     private static final VoxelShape SHAPE = Shapes.or(box(2,0,2,14,4,14),
@@ -89,7 +98,7 @@ final class EbbCore extends BaseEntityBlock {
             data[0]=Math.clamp(in.getIntOr("Range",0),0,data[1]);
         }
         @Override public void setRemoved(){
-            if(level!=null && indexed>0) fields(level).remove(worldPosition);
+            if(level!=null && indexed>0) removeField(level,worldPosition);
             indexed=-1;
             super.setRemoved();
         }
@@ -102,11 +111,11 @@ final class EbbCore extends BaseEntityBlock {
                 tier=next;
             }
             if(tier==tank.indexed) return;
-            var map=ACTIVE.get().computeIfAbsent(level,k->new HashMap<>());
-            if(tier==0) map.remove(pos);
+            if(tier==0) removeField(level,pos);
             else {
+                var map=ACTIVE.get().computeIfAbsent(level,k->new FieldIndex<>(box->(int)box.getXsize()/2));
                 int r=AnchorRules.width(tier)/2;
-                map.put(pos.immutable(),new AABB(pos.getX()-r,pos.getY()-r,pos.getZ()-r,
+                map.put(pos,new AABB(pos.getX()-r,pos.getY()-r,pos.getZ()-r,
                         pos.getX()+r,pos.getY()+r,pos.getZ()+r));
             }
             tank.indexed=tier;

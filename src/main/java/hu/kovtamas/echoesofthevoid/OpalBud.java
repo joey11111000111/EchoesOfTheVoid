@@ -36,7 +36,7 @@ final class OpalBud extends Block {
         // Read wind at the growing end, never at the roof. A blocked side of a spire
         // can't feed a farm through a floor even if the central shaft is open.
         var point=Vec3.atCenterOf(pos);
-        for (var c:WindSpire.columns(level)) {
+        for (var c:WindSpire.columnsAt(level,point)) {
             if (c.hasCore() && c.strength(point)>0 && clear(level,pos,c.pos().getY())) return true;
         }
         if (level.dimension()!=Level.END || pos.getY()<0) return false;
