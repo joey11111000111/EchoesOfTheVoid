@@ -2,6 +2,8 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Teljesítmény.** Tamás az erős gépén eddig nem tapasztalt szaggatást. Az [AGENTS.md](../AGENTS.md) rögzíti, hogy a szerényebb gépek teljesítményét már kódolás közben vegyük figyelembe. A mostani kódáttekintés alapján elsőként az Özvegy képkockánkénti keresését és több közeli Éghorgony lencsés határának kirajzolását érdemes felülvizsgálni. Játékot nem indítottunk. Mérés nélkül nem tudjuk, okoznak-e észrevehető lassulást. Külön mérést csak Tamás kérésére végzünk. A W és R próba következő visszajelzési pontjai változatlanok.
+
 **Az Özvegy utolsó mozdulata és a medence.** Tamás szerint az utolsó ütéskor „egyből eltűnik a boss”, így nem érződik az átalakulás. A korábbi tíz másodperces védett időben az utolsó testtartásból indulunk. A lábak sorban behajlanak, a fátyol visszahúzódik, majd a szív a medence felé viszi a tekintetet. A 150. ticknél már a tényleges Éghorgony kerül a medencére. Az átmenet a horgony eredeti kristályát és karjait rajzolja, hogy egyetlen folytonos mozdulat legyen. Az Éghorgony kinézete és rendes működése változatlan.
 
 **A jutalom.** Az utolsó találatkor a medence menthető állapota és ütemezett blokkfrissítése őrzi a győzelmet, mert az ellenfél kilépéskor eltűnik. A horgony egyetlen normál, helyben beállítható blokk, a megszokott szilánkköltséggel. Nem igényel üres leltárhelyet. Ha a helyét elfoglalják, másodpercenként újrapróbálja a lerakást. Régi, át nem vett győzelemnél a medence megérintése beütemezi a hiányzó frissítést.
