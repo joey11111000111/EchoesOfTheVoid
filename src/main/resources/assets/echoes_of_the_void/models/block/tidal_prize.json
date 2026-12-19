@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "echoes_of_the_void:block/tidal_basin",
   "textures": {
-    "all": "echoes_of_the_void:block/tidal_prize"
+    "top": "echoes_of_the_void:block/tidal_prize"
   }
 }

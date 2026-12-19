@@ -33,7 +33,7 @@ final class WidowRenderer {
         var mc=Minecraft.getInstance();
         if(mc.player==null || mc.level==null) return;
         var bosses=mc.level.getEntitiesOfClass(Widow.class,mc.player.getBoundingBox().inflate(150),
-                w->w.getType()==Widow.BODY && w.origin().getY()>0);
+                w->w.getType()==Widow.BODY && w.basin().getY()>0);
         var fields=EbbCore.fields(mc.level);
         boolean lens=mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(GardenContent.LENS);
         if(bosses.isEmpty() && (!lens || fields.isEmpty())) return;
@@ -373,13 +373,13 @@ final class WidowRenderer {
 
     private void homecoming(Widow w,Vec3 heart,double t) {
         if(t<40) return;
-        var above=WidowReef.basin(w.origin()).above();
+        var above=w.basin().above();
         var base=Vec3.atBottomCenterOf(above);
         var target=base.add(0,.625,0);
         if(t>116) {
             for(int i=0;i<3;i++) {
                 double front=clamp((t-116-i*14)/44,0,1);
-                if(front>0 && front<1) ring(base.add(0,.022,0),.24+front*2.9,.09*(1-front),
+                if(front>0 && front<1) ring(base.add(0,.022-front*.65,0),.24+front*2.9,.09*(1-front),
                         i==1?GOLD:MINT,(int)(210*sin(PI*front)));
             }
         }

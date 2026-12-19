@@ -48,7 +48,10 @@ final class GardenContent {
             id("ebb_core"), FabricBlockEntityTypeBuilder.create(EbbCore.Reservoir::new,EBB).build());
     static final SoundEvent WHALE_REPLY = Registry.register(BuiltInRegistries.SOUND_EVENT,
             id("whale.reply"), SoundEvent.createVariableRangeEvent(id("whale.reply")));
-    static final Block BASIN = block("tidal_basin",TidalBasin::new,BlockBehaviour.Properties.of()
+    static final Block TIDAL_STEP = Registry.register(BuiltInRegistries.BLOCK,id("tidal_step"),
+            new TidalStep(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK,id("tidal_step")))
+                    .noOcclusion().strength(2,1200).sound(SoundType.AMETHYST).lightLevel(s -> 6)));
+    static final Block BASIN = block("tidal_basin",TidalBasin::new,BlockBehaviour.Properties.of().noOcclusion()
             .strength(-1,3600000).pushReaction(PushReaction.BLOCK).sound(SoundType.AMETHYST)
             .lightLevel(s -> s.getValue(TidalBasin.OFFERINGS)==0 ? 8 : 15));
     static final SoundEvent WALTZ = Registry.register(BuiltInRegistries.SOUND_EVENT,

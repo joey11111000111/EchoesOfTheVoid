@@ -17,7 +17,12 @@ final class WidowReef {
                 (int)round(r.z()-u*s.dx()+105*s.dz()));
     }
 
-    static BlockPos basin(BlockPos center) { return center.north(12).below(); }
+    static BlockPos basin(BlockPos center) { return center.north(12); }
+
+    // A previous generation placed the basin flush with the ground.
+    static BlockPos arena(BlockPos basin) {
+        return basin.south(12).above(basin.getY()==SHORE ? 0 : 1);
+    }
 
     // Only during generation, before the usual peak decorations. Leave other mods' blocks alone.
     static boolean build(ChunkAccess c, BlockPos.MutableBlockPos pos, BlockPos origin, int x, int z, double grit) {
@@ -51,7 +56,6 @@ final class WidowReef {
                 if(abs(i)==1 && j>=-7 && j<7 && floorMod(j,4)==(i==1?0:1)) b=OPAL;
                 if(abs(r-3.5)<.52 && (i==0 || j==-12 || abs(i)==abs(j+12))) b=GLASS;
                 if(r<1.6) b=OPAL;
-                if(r==0) b=BASIN;
             } else if((h+floor(edge*.8))%7==0) b=STRAND;
             if(cliff && h>0) {
                 if(rib>.66 && h>5) b=REEF;
@@ -59,6 +63,11 @@ final class WidowReef {
                 if(h==4 || h==5 && (i&3)==0 || h==rise && rib>1) b=OPAL;
             }
             c.setBlockState(pos,b.defaultBlockState());
+        }
+        if(r<2.5) {
+            var tile=r==0 ? BASIN.defaultBlockState() : TidalStep.at(i,j+12);
+            pos.set(x,y+1,z);
+            if(tile!=null && c.getBlockState(pos).isAir()) c.setBlockState(pos,tile);
         }
         // A broken arch high enough for a gliding pass. Suspended crystals mark the old shore.
         if (j>=14+floor(rib*1.4) && j<=22+floor(edge) && abs(i)<=17+floor(edge*.9)) {

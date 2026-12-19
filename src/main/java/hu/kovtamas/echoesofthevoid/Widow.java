@@ -85,10 +85,10 @@ final class Widow extends PathfinderMob {
     @Override public void knockback(double a,double b,double c){}
 
     static boolean summon(ServerLevel end,BlockPos basin) {
-        var origin=basin.south(12).above();
+        var origin=WidowReef.arena(basin);
         if(!end.getEntitiesOfClass(Widow.class,new AABB(origin).inflate(90),w->w.getType()==BODY).isEmpty()) return false;
         var w=new Widow(BODY,end);
-        w.entityData.set(HOME,origin);
+        w.entityData.set(HOME,basin);
         w.snapTo(w.center().add(0,4.35,5));
         w.bar=new ServerBossEvent(w.getUUID(),w.getName(),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.PROGRESS);
         if(!end.addFreshEntity(w)) return false;
@@ -96,7 +96,8 @@ final class Widow extends PathfinderMob {
         return true;
     }
 
-    BlockPos origin(){return entityData.get(HOME);}
+    BlockPos basin(){return entityData.get(HOME);}
+    BlockPos origin(){return WidowReef.arena(basin());}
     Vec3 center(){return Vec3.atBottomCenterOf(origin());}
     Vec3 aim(){return center().add(new Vec3(entityData.get(AIM)));}
     Vec3 heart(){return position().add(0,1.05,0);}
@@ -195,7 +196,7 @@ final class Widow extends PathfinderMob {
     @Override public void die(DamageSource source) {
         // Keep the sea alive during the retreat. No vanilla drops on the killing coordinate.
         if(getType()!=BODY || !(level() instanceof ServerLevel end) || finished()) return;
-        var pos=WidowReef.basin(origin());
+        var pos=basin();
         if(!TidalBasin.victory(end,pos,TidalBasin.ARRIVAL)) {discard();return;}
         // Freeze the last attack pose, including the target, wall angle and planted feet.
         setHealth(1);
@@ -223,15 +224,15 @@ final class Widow extends PathfinderMob {
         if(finished()) {
             long elapsed=end.getGameTime()-returnStart();
             if(elapsed==65) playSound(CHIME,2,.7f);
-            if(elapsed==TidalBasin.ARRIVAL && !end.isEmptyBlock(WidowReef.basin(origin()).above())
-                    && !end.getBlockState(WidowReef.basin(origin()).above()).is(EBB))
+            if(elapsed==TidalBasin.ARRIVAL+1 && end.getBlockState(basin()).is(BASIN)
+                    && end.getBlockState(basin()).getValue(TidalBasin.OFFERINGS)==TidalBasin.WON)
                 for(var p:end.players()) if(inside(p)) p.sendOverlayMessage(Component.translatable("echoes.basin.blocked"));
             for(var p:end.players()) if(inside(p)) rescue(end,p);
             if(elapsed>200) discard();
             return;
         }
         if(bar==null || end.getDifficulty()==Difficulty.PEACEFUL ||
-                !end.getBlockState(WidowReef.basin(origin())).is(BASIN)) {discard();return;}
+                !end.getBlockState(basin()).is(BASIN)) {discard();return;}
         var targets=end.players().stream().filter(this::inside).filter(p->!p.isCreative()).toList();
         for(var p:List.copyOf(bar.getPlayers())) if(!targets.contains(p)) bar.removePlayer(p);
         if(targets.isEmpty()) {
@@ -263,7 +264,7 @@ final class Widow extends PathfinderMob {
             end.sendParticles(ParticleTypes.END_ROD,p.getX(),p.getY(),p.getZ(),36,1,.25,1,.12);
         }
         if(n<26 && p.getY()>=center().y-DEPTH-.1 && p.position().subtract(center()).horizontalDistance()<RADIUS-2) return;
-        var landing=WidowReef.basin(origin()).above().north(3);
+        var landing=origin().north(15);
         for(int h=0;h<16;h++) {
             var v=Vec3.atBottomCenterOf(landing.above(h));
             if(!end.getBlockState(landing.above(h).below()).isAir() && end.noCollision(p,p.getBoundingBox().move(v.subtract(p.position())))) {

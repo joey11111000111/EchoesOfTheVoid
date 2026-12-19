@@ -36,9 +36,9 @@ public final class WidowTrial {
             server.runCommand("gamerule minecraft:keep_inventory true");
             server.runCommand("gamerule minecraft:spawn_mobs false");
             Victory.unlock(c,server);
-            var spawn=B.north(3).above();
+            var spawn=B.north(3);
             String xyz=spawn.getX()+" "+spawn.getY()+" "+spawn.getZ();
-            server.runCommand(END+"tp @a "+(spawn.getX()+.5)+" "+spawn.getY()+" "+(spawn.getZ()+.5)+" 0 29");
+            server.runCommand(END+"tp @a "+(spawn.getX()+.5)+" "+spawn.getY()+" "+(spawn.getZ()+.5)+" 0 12");
             c.waitFor(m->m.level.getBlockState(B).is(BASIN),800);
             server.runCommand(END+"spawnpoint @a "+xyz+" 0 29");
             server.runCommand("gamemode survival @a");

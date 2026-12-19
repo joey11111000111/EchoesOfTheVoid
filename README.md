@@ -5,7 +5,7 @@ A 0.4.0-dev változatban megidézhető A mélység özvegye. Az Eternal Current 
 
 ## A mélység özvegye · első játékpróba
 
-Indítsd el a [Play.bat](Play.bat) fájlt és nyomd meg a **W** billentyűt. A szerkezet már készen áll. A célkereszt alatt lévő türkiz közepű blokkra kattints jobb gombbal, amikor indulhat a harc. Ha eltávolodtál, a rajthelyre az `/execute in minecraft:the_end run tp @s -1720.5 82 7080.5 0 29` paranccsal térhetsz vissza.
+Indítsd el a [Play.bat](Play.bat) fájlt és nyomd meg a **W** billentyűt. A szerkezet már készen áll. Ha indulhat a harc, kattints jobb gombbal az [emelvény közepén álló medencére](docs/tidal-basin.png). Ha eltávolodtál, a rajthelyre az `/execute in minecraft:the_end run tp @s -1720.5 82 7080.5 0 12` paranccsal térhetsz vissza.
 
 **R – Éghorgony kipróbálása a győzelem után.** A [Play.bat](Play.bat) R gombja minden alkalommal a W sablon friss másolatát nyitja meg. Az Éghorgony a medence tetején áll. Jobb kattintással rögtön megnyithatod a menüjét. A felszerelésed mellé 64 gravititszilánkot és egy Echo Lenst kapsz. A perem megtekintéséhez vedd fel a lencsét a sisak helyére.
 
@@ -18,9 +18,9 @@ Halál után ugyanabban a világban ismét megérintheted a medencét. A készle
 <details>
 <summary>Megidézés másik világban és a jutalom használata</summary>
 
-Újonnan generált Inverted Peaks területen keresd a medencét a világos kőgyűrűk közepén. Üres főkézzel kattints jobb gombbal egy dagályőzre és egy harangrákra. Egy állat egy játéknap után ad újra tárgyat. Az agancságat, a levedlett lemezt, a gravititszilánkot és egy endergyöngyöt tetszőleges sorrendben helyezd be jobb gombbal. A következő kattintásra indul a harc. Békés módban az Özvegy alszik.
+Újonnan generált Inverted Peaks területen keresd a medencét a világos kőgyűrűk közepén. A régebbi világokban a talajba süllyesztett medence is működik. Üres főkézzel kattints jobb gombbal egy dagályőzre és egy harangrákra. Egy állat egy játéknap után ad újra tárgyat. Az agancságat, a levedlett lemezt, a gravititszilánkot és egy endergyöngyöt tetszőleges sorrendben helyezd be jobb gombbal. A következő kattintásra indul a harc. Békés módban az Özvegy alszik.
 
-A győzelem után az Éghorgony a medence tetején jelenik meg. Hagyd szabadon a felette lévő blokkot. Ha valami útban van, a horgony megvárja, amíg felszabadul a hely. A helyén beállíthatod, vagy kibányászhatod és magaddal viheted. A korábbi mentésben szélszívbe illesztett horgony üres kézzel, jobb kattintással visszavehető.
+A győzelem után az [Éghorgony a medence tetején](docs/sky-anchor-dais.png) jelenik meg. Hagyd szabadon a felette lévő blokkot. Ha valami útban van, a horgony megvárja, amíg felszabadul a hely. A helyén beállíthatod, vagy kibányászhatod és magaddal viheted. A korábbi mentésben szélszívbe illesztett horgony üres kézzel, jobb kattintással visszavehető.
 
 Az Éghorgonyon jobb kattintással nyisd meg a menüt. Tölts be gravititszilánkokat, válassz oldalhosszt, majd hagyd jóvá. A 8, 16, 24 és 32 blokkos méret rendre 16, 32, 48 és 64 szilánkba kerül. Bővítéskor csak a különbözetet fizeted. Nagyobb területhez használj több Éghorgonyt. A régi feloldások legfeljebb 32 blokkig maradnak meg. A kisebb méretek és a kikapcsolás ingyenesek. A horgony működés közben nem fogyaszt. Kibányászáskor a feloldások elvesznek, a fel nem használt szilánkok kiesnek. Régi üzemanyagos horgonyt újra be kell állítani.
 
