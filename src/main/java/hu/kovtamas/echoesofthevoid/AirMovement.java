@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class AirMovement {
+    private static final float HOVER_ASSIST = .075f;
     private static final ResourceKey<Enchantment> UPDRAFT = ResourceKey.create(Registries.ENCHANTMENT,
             GardenContent.id("updraft"));
 
@@ -33,6 +34,19 @@ public final class AirMovement {
                 && !p.isInLiquid() && p.isAlive() && EbbCore.contains(p);
     }
 
+    // Field membership also includes players standing on a floor, ready to take off.
+    public static boolean airborneInAnchor(Player p) {
+        return p.isLocalPlayer() && !p.onGround() && hovering(p);
+    }
+
+    public static float flyingSpeed(Player p, float original) {
+        if (!airborneInAnchor(p)) return original;
+        // Replace vanilla's sprint-dependent air control. With the same drag this
+        // doubles the full horizontal speed, including the anchor's contribution.
+        float normal = .02f + HOVER_ASSIST;
+        return p.isSprinting() ? 2 * normal : normal;
+    }
+
     public static boolean supported(Player p) {
         return hovering(p) || (AirStep.canUseBoots(p) && inThermal(p) && updraft(p) > 0);
     }
@@ -48,7 +62,8 @@ public final class AirMovement {
         double y = p.isShiftKeyDown() ? -.25 : p.isJumping() ? .25 : 0;
         if (!p.onGround() || y > 0) {
             p.setDeltaMovement(v.x * .65, y, v.z * .65);
-            p.moveRelative(.075f, input);
+            // The takeoff tick still uses ground friction instead of getFlyingSpeed.
+            if (p.onGround()) p.moveRelative(HOVER_ASSIST, input);
         }
         p.resetFallDistance();
     }

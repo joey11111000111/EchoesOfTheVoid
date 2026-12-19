@@ -2,6 +2,12 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Éghorgony · hatótáv és sprint.** Tamásnak tetszik a design és az animáció. A 32 blokk fölötti oldalhosszt túl erősnek érezte, nagyobb építkezéshez több horgonyt szeretne. A négy méret 8/16/24/32 blokk, a teljes ár 16/32/48/64 szilánk. Az egyenletes lépések miatt változatlanul elég a különbözetet fizetni. A régi feloldások 32-ig megmaradnak, az ennél nagyobb mező és feloldás 32-re csökken. A korábbi blokkállapotok olvashatók maradnak. Az öt gomb 30 képpont széles, hogy az angol „Off” is elférjen.
+
+**Mozgás.** Korábban a sprint a levegőben csak a vanilla gyorsítást emelte 0,020-ról 0,026-ra, az Éghorgony 0,075-ös rásegítése változatlan maradt. Most lebegéskor a teljes vízszintes gyorsítás kétszeres, azonos fékezéssel. A kamera sebességszámításából csak a sprint szorzóját vesszük ki. A talajon álló játékos is a mezőben van, ezért a változtatás feltétele külön az, hogy a lába ne érjen talajt. A függőleges irányítás változatlan.
+
+**Utolsó ellenőrzés és következő lépés.** Játékindítás nélkül sikeres offline build és compileGametestJava. Az árképzést minden korábbi fokozatról végigpróbáltuk. A mozgás és a látószög kiemelt metódusait helyettesített játékosadatokkal 16 állapotban, három alaptempóval ellenőriztük, a sebességarányt 100 szimulált ticken át. A tényleges kliensbeli illesztés, a gombok megjelenése és a régi mentés betöltése nem volt része a próbának. A következő R játékpróbán a sprint tempójáról és a talajra érkezéskor tapasztalt kameraváltásról kérj visszajelzést.
+
 **Aktív Éghorgony.** Tamás az elfogadott forma mellett mozgást és lassú fénylést kért. Csak az aktív blokk közepén mozog a kristály, így a horgony karjai szilárdan állnak. Ugyanazt a csiszolt formát rajzoljuk külön, 24 másodperces fordulattal és hat másodperces lebegéssel. A mentazöld derengés kissé késve követi az emelkedést. A környezet fényereje állandó, hogy az építkezés közben ne változzon a megvilágítás. Az animációhoz nem kell lencse. A redstone letiltja az animációt is.
 
 **Utolsó ellenőrzés és következő lépés.** Sikeres offline build és JAR-ellenőrzés. Játékindítás nélkül, a renderelőből kiemelt képletekkel egy teljes ciklus nyolcad tickenkénti mintái folytonosak. A kristály 4,45 és 14,25 közötti tartományban marad a 16 egység magas blokkban. Az aktív kristály külön kirajzolásának határa 128 blokk. A mozgást, a derengést és az inventory olvashatóságát még nem láttuk játékban. A következő R játékpróbán kérj visszajelzést Tamástól a fény erősségéről és a mozgás tempójáról.
