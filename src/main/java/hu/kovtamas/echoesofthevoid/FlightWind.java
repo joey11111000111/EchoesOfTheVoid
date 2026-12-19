@@ -7,48 +7,50 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class FlightWind {
-    record Nearby(int i, int j, long ticks, List<WindField.Thermal> thermals, List<WindField.Stream> streams) {}
-    private static final ThreadLocal<Nearby> CACHE = new ThreadLocal<>();
+    record Nearby(int i, int j, long ticks, boolean unlocked, Object revision,
+                  List<WindField.Thermal> thermals, List<WindField.Stream> streams) {}
+    private static final ThreadLocal<Nearby> FLIGHT = new ThreadLocal<>();
+    private static final ThreadLocal<Nearby> COLUMNS = new ThreadLocal<>();
 
     // Buds only sample the immediate columns. Avoid scanning all possible distant stream
     // sources on every random block tick in a crystal field.
     static List<WindField.Thermal> columns(Level level,Vec3 pos) {
-        int i=WindField.cellX(pos.x),j=WindField.cellZ(pos.z);
-        var result=new ArrayList<WindField.Thermal>();
-        if (DragonWind.unlocked(level)) for(int x=i-1;x<=i+1;x++)for(int z=j-1;z<=j+1;z++) {
-            var t=WindField.thermal(x,z,level.getGameTime());
-            if(t!=null)result.add(t);
-        }
-        WindTides.apply(level,level.getGameTime(),result);
-        return result;
+        return sample(level, pos, false).thermals;
     }
 
     // Include distant sources: the end of a stream can be nearly five cells from its origin.
     static Nearby nearby(Level level,Vec3 pos) {
-        long ticks=level.getGameTime();
+        return sample(level, pos, true);
+    }
+
+    private static Nearby sample(Level level, Vec3 pos, boolean includeStreams) {
+        long ticks = level.getGameTime();
         int i = WindField.cellX(pos.x), j = WindField.cellZ(pos.z);
-        // Keep the terrain/route calculation deterministic. Only sample active winds here.
-        if (!DragonWind.unlocked(level)) {
-            CACHE.remove();
-            var gifts = new ArrayList<WindField.Thermal>();
-            WindTides.apply(level,ticks,gifts);
-            return new Nearby(i,j,ticks,gifts,List.of());
-        }
-        var cached = CACHE.get();
-        if (cached != null && cached.ticks == ticks && cached.i == i && cached.j == j) return cached;
-        var thermals = new ArrayList<WindField.Thermal>();
-        var streams = new ArrayList<WindField.Stream>();
-        for (int a = i-7; a <= i+7; a++) for (int b = j-7; b <= j+7; b++) {
-            if (Math.abs(a-i) <= 2 && Math.abs(b-j) <= 2) {
+        boolean unlocked = DragonWind.unlocked(level);
+        Object revision = WindTides.revision(level);
+        var cache = includeStreams ? FLIGHT : COLUMNS;
+        var cached = cache.get();
+        if (cached != null && cached.ticks == ticks && cached.i == i && cached.j == j
+                && cached.unlocked == unlocked && cached.revision == revision) return cached;
+        int radius = includeStreams ? 2 : 1;
+        var thermals = new ArrayList<WindField.Thermal>(unlocked ? (includeStreams ? 25 : 9) : 0);
+        if (unlocked) {
+            for (int a=i-radius; a<=i+radius; a++) for (int b=j-radius; b<=j+radius; b++) {
                 var t = WindField.thermal(a, b, ticks);
                 if (t != null) thermals.add(t);
             }
-            var s = WindField.stream(a, b, ticks);
-            if (s != null && s.near(pos.x, pos.z, 1100)) streams.add(s);
+        }
+        List<WindField.Stream> streams = List.of();
+        if (unlocked && includeStreams) {
+            streams = new ArrayList<>();
+            for (int a=i-7; a<=i+7; a++) for (int b=j-7; b<=j+7; b++) {
+                var s = WindField.stream(a, b, ticks);
+                if (s != null && s.near(pos.x, pos.z, 1100)) streams.add(s);
+            }
         }
         WindTides.apply(level,ticks,thermals);
-        cached = new Nearby(i, j, ticks, thermals, streams);
-        CACHE.set(cached);
+        cached = new Nearby(i, j, ticks, unlocked, revision, thermals, streams);
+        cache.set(cached);
         return cached;
     }
 

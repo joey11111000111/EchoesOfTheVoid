@@ -43,6 +43,7 @@ final class WindTides extends SavedData {
     private static final SavedDataType<WindTides> DATA=new SavedDataType<>(GardenContent.id("tides"),
             WindTides::new,Tide.CODEC.listOf().fieldOf("tides").codec().xmap(WindTides::new,s->s.entries),null);
     private final List<Tide> entries=new ArrayList<>();
+    private Object revision=new Object();
     private WindTides(){}
     private WindTides(List<Tide> saved){entries.addAll(saved);}
     private static volatile List<Tide> client=List.of();
@@ -50,6 +51,17 @@ final class WindTides extends SavedData {
     static WindTides of(ServerLevel end){return end.getDataStorage().computeIfAbsent(DATA);}
     static List<Tide> active(Level level) {
         return level instanceof ServerLevel end ? of(end).entries : client;
+    }
+
+    // A whale can create a wind between two samples of the same tick. Invalidate
+    // both flight and growth samples without retaining a level in a thread-local.
+    static Object revision(Level level) {
+        return level instanceof ServerLevel end ? of(end).revision : client;
+    }
+
+    private void changed() {
+        revision=new Object();
+        setDirty();
     }
     static void apply(Level level,long now,List<Thermal> winds) {
         for(var e:active(level)) {
@@ -70,7 +82,14 @@ final class WindTides extends SavedData {
         int left=(int)floor(min(x0,x0+dx)-r),right=(int)ceil(max(x0,x0+dx)+r);
         int near=(int)floor(min(z0,z0+dz)-r),far=(int)ceil(max(z0,z0+dz)+r);
         for(int i=left>>4;i<=right>>4;i++) for(int j=near>>4;j<=far>>4;j++) {
+            // From the chunk centre every block centre is less than 11 blocks away.
+            double cx=i*16+8-x0,cz=j*16+8-z0;
+            double t0=length==0?0:clamp((cx*dx+cz*dz)/length,0,1);
+            cx-=dx*t0;
+            cz-=dz*t0;
+            if(cx*cx+cz*cz>(r+11)*(r+11)) continue;
             var c=end.getChunkSource().getChunkNow(i,j);
+            if(c!=null && c.getHighestFilledSectionIndex()<0) continue;
             for(int x=max(i*16,left);x<=min(i*16+15,right);x++)for(int z=max(j*16,near);z<=min(j*16+15,far);z++) {
                 double a=x+.5-x0,b=z+.5-z0;
                 double u=length==0?0:clamp((a*dx+b*dz)/length,0,1);
@@ -93,20 +112,20 @@ final class WindTides extends SavedData {
             if(base<0)continue;
             long birth=now-t.life().elapsed();
             entries.add(new Tide(t.x(),t.z(),birth,birth+t.life().period(),base,false));
-            setDirty();
+            changed();
         }
     }
 
     void create(double x,double z,long now,int floor){
         entries.add(new Tide(x,z,now,now+PERIOD,floor,true));
-        setDirty();
+        changed();
     }
     void sustain(double x,double z,long birth,long now){
         for(int i=0;i<entries.size();i++){
             Tide e=entries.get(i);
             if(e.gift && e.birth==birth && e.x==x && e.z==z && e.end<now+PERIOD/2+40){
                 entries.set(i,new Tide(x,z,birth,now+PERIOD/2+80,e.floor,true));
-                setDirty();
+                changed();
             }
         }
     }
@@ -119,7 +138,7 @@ final class WindTides extends SavedData {
             long now=end.getGameTime();
             if(end.dimension()!=Level.END || now%10!=0)return;
             var state=of(end);
-            if(state.entries.removeIf(e->now>=e.end))state.setDirty();
+            if(state.entries.removeIf(e->now>=e.end))state.changed();
             if(DragonWind.unlocked(end)) for(var p:end.players())state.observe(end,p,now);
             for(var p:end.players()){
                 var snap=new Snapshot(state.entries.stream().filter(e->(e.gift || e.floor==0)
