@@ -2,6 +2,8 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Optimalizálás · lencsés határ.** A kamera látóterén kívüli mezőket és oldallapokat kihagyjuk. A kétoldalas Minecraft-felülethez egyetlen rajzolás elég, a hullámgerinc átlátszóságát a korábbi két rétegből számoljuk. Egy teljes 32-es mező alaphullámai közelről 43 008 helyett legfeljebb 21 504 csúcspontot igényelnek. A 48 blokknál távolabbi lapokon a mintavétel ritkább. Sikeres offline fordítás és játék nélküli geometriai ellenőrzés mind a négy méretre, a kamera mögött, közel és távol, a fodrok egy ciklusán át. A fényátmenet és a távoli részletek látványát még nem néztük játékban. Következő lépés a szél számítása és rajzolása.
+
 **Optimalizálás · az Özvegy követése.** A kliens a betöltési és eltávolítási eseményekből tartja nyilván az Özvegyeket. Így a rajzoláskor elmarad a 150 blokkal kibővített tér lekérdezése, a zeneválasztáskor pedig a többi lény bejárása. A távolsági feltételek megmaradtak. Az offline `compileClientJava compileGametestJava` sikerült. A dimenzióváltást és a zeneváltást játékban még nem ellenőriztük. Következő lépés az Éghorgony mezőjének kirajzolása.
 
 **Teljesítmény.** Tamás az erős gépén eddig nem tapasztalt szaggatást. Az [AGENTS.md](../AGENTS.md) rögzíti, hogy a szerényebb gépek teljesítményét már kódolás közben vegyük figyelembe. A mostani kódáttekintés alapján elsőként az Özvegy képkockánkénti keresését és több közeli Éghorgony lencsés határának kirajzolását érdemes felülvizsgálni. Játékot nem indítottunk. Mérés nélkül nem tudjuk, okoznak-e észrevehető lassulást. Külön mérést csak Tamás kérésére végzünk. A W és R próba következő visszajelzési pontjai változatlanok.

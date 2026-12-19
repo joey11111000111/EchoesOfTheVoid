@@ -5,10 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import static java.lang.Math.*;
 import static hu.kovtamas.echoesofthevoid.Widow.Move.*;
@@ -17,7 +19,7 @@ import static hu.kovtamas.echoesofthevoid.Widow.Move.*;
  * Everything in the encounter is directly visible without equipment. */
 final class WidowRenderer {
     private static final int MINT=0x75fff1, ICE=0xd6ffff, MAUVE=0xc6a0ff, GOLD=0xffd69a;
-    private static final Vec3 Y=new Vec3(0,1,0), X=new Vec3(1,0,0);
+    private static final Vec3 Y=new Vec3(0,1,0), X=new Vec3(1,0,0), Z=new Vec3(0,0,1);
     private final VertexConsumer out;
     private final PoseStack.Pose pose;
     private final Vec3 eye;
@@ -35,7 +37,8 @@ final class WidowRenderer {
         if(mc.player==null || mc.level==null) return;
         var bosses=ClientWidows.LOADED;
         boolean lens=mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(GardenContent.LENS);
-        if(bosses.isEmpty() && (!lens || EbbCore.fields(mc.level).isEmpty())) return;
+        var fields=lens ? EbbCore.fields(mc.level).values() : java.util.List.<AABB>of();
+        if(bosses.isEmpty() && fields.isEmpty()) return;
         float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var g=new WidowRenderer(c,mc.level.getGameTime()+partial);
         if(!bosses.isEmpty()) {
@@ -43,25 +46,31 @@ final class WidowRenderer {
             for(var w:bosses) if(w.level()==mc.level && !w.isRemoved() && w.basin().getY()>0
                     && bounds.intersects(w.getBoundingBox())) g.widow(w,w.getPosition(partial).add(0,1.05,0));
         }
-        if(lens) {
+        if(!fields.isEmpty()) {
             var feet=mc.player.getPosition(partial);
-            EbbCore.fields(mc.level).values().forEach(box->{
-                if(box.distanceToSqr(g.eye)>128*128) return;
+            var frustum=c.levelState().cameraRenderState.cullFrustum;
+            for(var box:fields) {
+                if(box.distanceToSqr(g.eye)>128*128 || !frustum.isVisible(box)) continue;
                 var origin=new Vec3(box.minX,box.minY,box.minZ);
-                var z=new Vec3(0,0,1);
                 double size=box.getXsize();
-                g.anchorFaces(origin,X,Y,z,size,feet,0);
-                g.anchorFaces(origin,z,Y,X,size,feet,2);
-                g.anchorFaces(origin,X,z,Y,size,feet,4);
-            });
+                g.anchorFaces(frustum,origin,X,Y,Z,size,feet,0);
+                g.anchorFaces(frustum,origin,Z,Y,X,size,feet,2);
+                g.anchorFaces(frustum,origin,X,Z,Y,size,feet,4);
+            }
         }
         c.bufferSource().endBatch(RenderTypes.debugQuads());
     }
 
-    private void anchorFaces(Vec3 origin,Vec3 u,Vec3 v,Vec3 normal,double size,Vec3 feet,int seed) {
+    private void anchorFaces(Frustum frustum,Vec3 origin,Vec3 u,Vec3 v,Vec3 normal,double size,Vec3 feet,int seed) {
         for(int side=0;side<2;side++) {
             // Stay just inside the field so a flush wall doesn't flicker.
             var base=origin.add(normal.scale(side==0?.015:size-.015));
+            var face=new AABB(base,base.add(u.scale(size)).add(v.scale(size))).inflate(.02);
+            if(!frustum.isVisible(face)) continue;
+            // Keep the half-block samples on nearby faces, including the exit warning.
+            double step=face.distanceToSqr(eye)>48*48 ? 1 : .5;
+            var crest=v.scale(.105);
+            var wash=v.scale(-.38);
             var relative=feet.subtract(base);
             double distance=abs(relative.dot(normal));
             double time=clock*.025+seed+side;
@@ -71,16 +80,13 @@ final class WidowRenderer {
                 double phase=time+i*2.4;
                 Vec3 last=null;
                 int opacity=0;
-                for(int j=0;j<=size*2;j++) {
-                    double x=j*.5;
+                for(double x=0;x<=size;x+=step) {
                     double wave=sin(x*.48+phase)+.42*sin(x*.93-time*1.3+i);
                     double y=spacing*(i+.5+.22*wave);
                     var point=base.add(u.scale(x)).add(v.scale(y));
                     double foam=.5+.5*cos(x*.61-phase);
                     int light=(int)((14+80*foam*foam)*min(1,min(x,size-x)));
                     if(last!=null) {
-                        var crest=v.scale(.105);
-                        var wash=v.scale(-.38);
                         ribbon(last,point,point.add(crest),last.add(crest),MINT,opacity,light);
                         ribbon(last,point,point.add(wash),last.add(wash),0x419eb9,opacity/2,light/2);
                     }
@@ -120,8 +126,14 @@ final class WidowRenderer {
     }
 
     private void ribbon(Vec3 a,Vec3 b,Vec3 c,Vec3 d,int tint,int left,int right) {
-        vertex(a,tint,left); vertex(b,tint,right); vertex(c,tint,0); vertex(d,tint,0);
-        vertex(d,tint,0); vertex(c,tint,0); vertex(b,tint,right); vertex(a,tint,left);
+        // debugQuads already draws both sides. Match the old double blend at the crest.
+        if((left|right)==0) return;
+        vertex(a,tint,combinedAlpha(left)); vertex(b,tint,combinedAlpha(right));
+        vertex(c,tint,0); vertex(d,tint,0);
+    }
+
+    private static int combinedAlpha(int a) {
+        return 2*a-(a*a+127)/255;
     }
     private WidowRenderer(LevelRenderContext c,double time) {
         out=c.bufferSource().getBuffer(RenderTypes.debugQuads());
