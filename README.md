@@ -200,6 +200,7 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | PowerShell | Feladat |
 | --- | --- |
 | `.\dev.ps1 build` | Modcsomag készítése a `build/libs/` mappában |
+| `.\gradlew.bat --offline -PclientTests checkWind` | A széltérkép, a központi útvonalak és a mezők működésének ellenőrzése játékindítás és mentések nélkül |
 | `.\dev.ps1 test` | Automatikus End-próba csak a Fabric API-val |
 | `.\dev.ps1 desktop` | Ugyanez a helyi asztali profil modjaival |
 | `.\dev.ps1 vivecraft` | Ugyanez a helyi Vivecraft-profil modjaival, headset nélkül |

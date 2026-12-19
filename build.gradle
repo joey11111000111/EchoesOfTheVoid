@@ -90,6 +90,20 @@ if (providers.gradleProperty('clientTests').isPresent()) {
         }
     }
 
+    // Pure geometry and field checks. No client, display, save or test-world reset.
+    def windChecks = ['test.WindFieldTest', 'EternalGeometry', 'FieldIndexTest'].collect { checkClass ->
+        tasks.register("verify${checkClass.tokenize('.').last()}", JavaExec) {
+            classpath = sourceSets.gametest.runtimeClasspath
+            mainClass = "hu.kovtamas.echoesofthevoid.${checkClass}"
+            enableAssertions = true
+        }
+    }
+    tasks.register('checkWind') {
+        group = 'verification'
+        description = 'Checks the wind map, flight paths and field index without starting Minecraft.'
+        dependsOn windChecks
+    }
+
     tasks.named('runClientGameTest') {
         systemProperty 'echoes.widow', widow.toString()
         if (providers.gradleProperty('migration').isPresent()) systemProperty 'echoes.migration', file('.').absolutePath

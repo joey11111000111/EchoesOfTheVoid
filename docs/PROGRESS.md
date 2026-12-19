@@ -2,6 +2,14 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Az optimalizálási kör elkészült.** A 11 kódlépést külön commitok őrzik. Az [AGENTS.md](../AGENTS.md) az új funkcióknál is kéri az üresjárat, a sok egyidejű példány és a gyorsítótárak átgondolását. A mod verziója és mentési formátuma változatlan.
+
+**Utolsó ellenőrzés és korlátok.** Sikeres teljes offline `-PclientTests build compileGametestJava --rerun-tasks`, majd `-PclientTests checkWind build`. A [checkWind](../README.md) külön is futtatható játék nélkül. A széltérképet, az útvonalakat és a helyi mezők keresését ellenőrzi. A JAR-ban szerepelnek az új osztályok, a próbakód és a privát jegyzetek kimaradtak. Nem indítottunk játékot, a tényleges FPS, az ütemidő és a memóriahasználat változásáról nincs mérés. Teljesítménymérést Tamás külön kérésére végzünk.
+
+**Következő lépés.** A korábban egyeztetett W és R visszajelzések maradtak soron. A következő rendes játékpróbán érdemes figyelni arra is, mennyire látható a lencsés határ forduláskor, illetve több horgony között. A közeli határon a fényátmenet kissé eltérhet, 48 blokkon túl ritkább a mintavétel, és 64 blokkon túl a szélvirágok már nem indítanak spórákat.
+
+### Az optimalizálás lépései, a legújabbtól visszafelé
+
 **Optimalizálás · aréna.** A kamera látóterén kívüli vízfelületek, hullámsávok és gyűrűk kimaradnak. A körök és a lábak egymáshoz érő felületei újrahasználják a közös él pontjait. Sikeres offline fordítás és játék nélküli ellenőrzés. A kiemelt víz-, gyűrű- és rúdrajzolás 161 664 pontjának helye és színe egyezett a korábbival a vizsgált pontosságon belül, a kamerák 25 447 látható vízmintája megmaradt. Az Éghorgony geometriai próbája is sikerült. A harc látványáról majd a W próbában kérjünk visszajelzést. Következő lépés az összesített build.
 
 **Optimalizálás · élővilág.** A bálna azonos mélységű pontjai közös elmozdulást kapnak, az uszonyok és a törzs nyugalmi formája előre elkészül. A többi lakó rajzolása testrészenként új tömbök helyett ugyanazt a nyolc sarkot használja. Az offline fordítás sikerült. A kiemelt régi és új rajzolók négy modell 32 állapotában 140 672 egyező csúcspontot és színt adtak. A tényleges megjelenítés nem volt része az ellenőrzésnek. A végső build előtt még az aréna gyakran ismételt rajzolási számításai következnek.
