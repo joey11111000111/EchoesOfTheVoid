@@ -1,5 +1,7 @@
 package hu.kovtamas.echoesofthevoid;
 
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +14,7 @@ public final class EternalCurrent {
     // The fountain rises first, then a single front circles clockwise before the six arms unfurl.
     static final int HEART_TICKS = 64, LAP_TICKS = 100, BRANCH_TICKS = 120;
     public static final List<Lane> LANES = routes();
+    private static final Long2ObjectOpenHashMap<List<LocalLane>> LOCAL = indexRoutes();
 
     public record Point(double x, double z, double distance, double heading) {}
     public record Push(double force, double heading, double speed) {
@@ -34,16 +37,14 @@ public final class EternalCurrent {
             return opening(d,age)*(loop ? 1 : WindField.smooth((length()-d)/60));
         }
 
-        Push sample(double x, double y, double z, double vx, double vz, long age, Push best) {
+        Push sample(double x, double y, double z, double vx, double vz, long age, Push best, int[] segments) {
             double limit = radius()*radius() - (y-Y)*(y-Y);
             if (limit <= 0) return best;
-            double speed = Math.max(0.15, Math.hypot(vx, vz));
             double nearest = limit, heading = 0, along = 0;
-            for (int i = 1; i < points.size(); i++) {
+            for (int i : segments) {
                 var a = points.get(i-1);
                 var b = points.get(i);
                 double px = x-a.x, pz = z-a.z;
-                if (Math.abs(px) > 36 || Math.abs(pz) > 36) continue;
                 double dx = b.x-a.x, dz = b.z-a.z;
                 double t = Math.clamp((px*dx+pz*dz)/(dx*dx+dz*dz), 0, 1);
                 double ex = px-t*dx, ez = pz-t*dz;
@@ -54,6 +55,7 @@ public final class EternalCurrent {
                 along = a.distance + t*(b.distance-a.distance);
             }
             if (nearest >= limit) return best;
+            double speed = Math.max(0.15, Math.hypot(vx, vz));
             double alignment = (vx*Math.cos(heading) + vz*Math.sin(heading)) / speed;
             double distance = Math.sqrt(nearest + (y-Y)*(y-Y));
             double force = envelope(along, age) * WindField.smooth((alignment-0.60)/0.31)
@@ -62,11 +64,42 @@ public final class EternalCurrent {
         }
     }
 
+    private record LocalLane(Lane lane, int[] segments) {}
+    private static int cell(double value) { return (int)Math.floor(value) >> 6; }
+    private static long key(int x, int z) { return (long)x << 32 | Integer.toUnsignedLong(z); }
+
+    // Index the immutable paths once. Keep both lane and segment order, including
+    // the two ends of the loop, so ties and the advancing front behave as before.
+    private static Long2ObjectOpenHashMap<List<LocalLane>> indexRoutes() {
+        var index = new Long2ObjectOpenHashMap<List<LocalLane>>();
+        for (var lane : LANES) {
+            var cells = new Long2ObjectOpenHashMap<IntArrayList>();
+            double r = lane.radius();
+            for (int i=1; i<lane.points.size(); i++) {
+                var a = lane.points.get(i-1);
+                var b = lane.points.get(i);
+                int right = cell(Math.max(a.x,b.x)+r), far = cell(Math.max(a.z,b.z)+r);
+                for (int x=cell(Math.min(a.x,b.x)-r); x<=right; x++)
+                    for (int z=cell(Math.min(a.z,b.z)-r); z<=far; z++)
+                        cells.computeIfAbsent(key(x,z), ignored -> new IntArrayList()).add(i);
+            }
+            for (var entry : cells.long2ObjectEntrySet()) {
+                index.computeIfAbsent(entry.getLongKey(), ignored -> new ArrayList<>(1))
+                        .add(new LocalLane(lane,entry.getValue().toIntArray()));
+            }
+        }
+        return index;
+    }
+
     static Push sample(double x, double y, double z, double vx, double vz, long age) {
-        if (age < 0 || Math.abs(y-Y) >= Math.max(RING_HALF_WIDTH, BRANCH_HALF_WIDTH)
-                || Math.hypot(x, z) > OUTER+40) return Push.NONE;
+        if (age <= HEART_TICKS || Math.abs(y-Y) >= Math.max(RING_HALF_WIDTH, BRANCH_HALF_WIDTH)) return Push.NONE;
+        var local = LOCAL.get(key(cell(x),cell(z)));
+        if (local == null) return Push.NONE;
         var best = Push.NONE;
-        for (var lane : LANES) best = lane.sample(x, y, z, vx, vz, age, best);
+        for (int i=0; i<local.size(); i++) {
+            var route = local.get(i);
+            best = route.lane.sample(x, y, z, vx, vz, age, best, route.segments);
+        }
         return best;
     }
 

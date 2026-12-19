@@ -2,6 +2,10 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Eternal Current · helyi keresés.** A közös repülési kód egyszer 64×64-es cellákhoz rendeli a hét rögzített útvonal 1260 szakaszát. A kliens és a kopásvédelmet számoló szerver csak a közeli szakaszokat nézi, az eredeti sorrendben, így az elágazások és a kör záródása is változatlan. Az index nem tartalmaz világadatot. Az offline `verifyEternalGeometry` sikerült, a teljes és a helyi keresés 10 136 mintán egyezett, cellahatárokon és nyíló útvonalakon is. Játékindítás és időmérés nélkül. Következő lépés a szélrajzolás ismételt munkája.
+
+### Előzmény · a párbaj rajzolása
+
 **A párbaj rajzolásának javítása.** Az [animáció](../src/client/java/hu/kovtamas/echoesofthevoid/WidowRenderer.java) a tört ütemet dupla pontossággal adja a világ idejéhez, így régebbi világokban is megmarad a képkockák közti különbség. A két peremgyűrű ugyanazt a 86 előre kiszámított élpárt használja, világra és kamerára mutató hivatkozás nélkül. A fátyol szalagonként egyszer számolja a kilengést és a végpont magasságát. A támadás jelzését attól függetlenül vizsgáljuk, hogy a támadó látszik-e. A mozgó fénycsóvák és a két modell külön látótérvizsgálatot kapnak, mert különböző időpontokban érhetnek a képernyő szélére. A teljesen elhalványult csóvaszakaszok kimaradnak. A harc szabályai és a mentési formátum változatlanok.
 
 **Utolsó ellenőrzés.** Sikeres offline `-PclientTests -Pwidow build checkCage` és JAR-ellenőrzés. A [checkCage](../src/gametest/java/hu/kovtamas/echoesofthevoid/CagePlanTest.java) négy világkorban 120–120 időmintát és három indulópontról 38 280 pályaminta befoglalását is ellenőrzi. A régi és az új rajzolóból kiemelt kód azonos animációs idővel 3689 szimulált esetben 4 165 284 látótérbe eső csúcspontmintára egyező pozíciót és színt adott. Az elfordított kameránál a korábban észlelt 240 és 2448 rejtett csúcspont kimaradt. A kamera mögül induló támadások látható jelzései megmaradtak.
