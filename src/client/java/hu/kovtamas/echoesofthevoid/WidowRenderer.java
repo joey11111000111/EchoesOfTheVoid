@@ -233,16 +233,25 @@ final class WidowRenderer {
         return WindField.smooth((t-start)/(end-start));
     }
 
-    private static Vec3 passage(Vec3 from,Vec3 to,double t) {
-        double u=ease(t,68,142);
-        return from.lerp(to,u).add(0,5.2*sin(PI*u)+1.55*u*(1-ease(t,120,150)),0);
+    private static final double ARC_HEIGHT=5.2, LANDING_LIFT=1.55;
+    static final int TRAIL_TICKS=21;
+    private static double passageProgress(double t) { return ease(t,68,142); }
+    static Vec3 passage(Vec3 from,Vec3 to,double t) {
+        double u=passageProgress(t);
+        return from.lerp(to,u).add(0,ARC_HEIGHT*sin(PI*u)+LANDING_LIFT*u*(1-ease(t,120,150)),0);
+    }
+
+    static AABB trailBounds(Vec3 source,Vec3 target,double t) {
+        // Progress is monotone. The arc only lifts, and the spiral plus jewels reach at most 1.45.
+        var tail=source.lerp(target,passageProgress(t-TRAIL_TICKS));
+        var head=source.lerp(target,passageProgress(t));
+        return new AABB(tail,head).expandTowards(0,ARC_HEIGHT+LANDING_LIFT,0).inflate(1.5);
     }
 
     private void homecoming(Widow w,Vec3 heart,double t) {
         if(t<40) return;
         var above=w.basin().above();
         var base=Vec3.atBottomCenterOf(above);
-        var target=base.add(0,.625,0);
         if(t>116) {
             for(int i=0;i<3;i++) {
                 double front=clamp((t-116-i*14)/44,0,1);
@@ -251,31 +260,42 @@ final class WidowRenderer {
             }
         }
         if(t>=TidalBasin.ARRIVAL || w.level().getBlockState(above).is(GardenContent.EBB)) return;
+        var target=base.add(0,.625,0);
         var source=heart.add(0,1.4*ease(t,36,68),0);
         var gem=passage(source,target,t);
-        // Three strands unwind behind the heart and end on the three prongs.
         double glow=ease(t,42,67)*(1-ease(t,126,150));
+        if(glow>0 && frustum.isVisible(trailBounds(source,target,t))) strands(source,target,gem,t,glow);
+
+        // The moving crystal and the stationary frame can enter the view separately.
+        if(frustum.isVisible(AABB.ofSize(gem,2,2,2))) {
+            double land=ease(t,96,150);
+            double size=ease(t,40,58)*(1.65-.65*land);
+            var model=Minecraft.getInstance().getModelManager().getModel(SkyAnchorModel.GEM);
+            apparition(model,gem,size,size,.625,2*PI*ease(t,50,150),true);
+        }
+        if(t>105 && frustum.isVisible(new AABB(above).inflate(.5)) && w.level().isEmptyBlock(above)) {
+            double rise=ease(t,105,149);
+            var model=Minecraft.getInstance().getModelManager().getModel(SkyAnchorModel.FRAME);
+            apparition(model,base,1+.6*(1-rise),rise,0,(rise-1)*PI*2/3,false);
+        }
+    }
+
+    private void strands(Vec3 source,Vec3 target,Vec3 gem,double t,double glow) {
         for(int i=0;i<3;i++) {
             Vec3 last=gem;
             for(int k=1;k<=28;k++) {
                 double u=k/28.;
+                int alpha=(int)(205*glow*(1-u));
+                // Opacity only decreases. At zero the jewels are already below their size cutoff.
+                if(alpha==0) break;
                 double a=i*PI*2/3+t*.09-u*4;
-                var p=passage(source,target,t-21*u)
+                var p=passage(source,target,t-TRAIL_TICKS*u)
                         .add(polar(a,glow*(.35+u)*sin(PI*u))).add(0,.62*glow*sin(a)*u,0);
                 double r=glow*(1-u)*.075;
-                rod(last,p,r+.002,r,i==1?MAUVE:MINT,(int)(205*glow*(1-u)));
+                rod(last,p,r+.002,r,i==1?MAUVE:MINT,alpha);
                 if(k%7==0 && r>.002) jewel(p,.025+r,ICE);
                 last=p;
             }
-        }
-        var models=Minecraft.getInstance().getModelManager();
-        double land=ease(t,96,150);
-        double size=ease(t,40,58)*(1.65-.65*land);
-        apparition(models.getModel(SkyAnchorModel.GEM),gem,size,size,.625,2*PI*ease(t,50,150),true);
-        if(t>105 && w.level().isEmptyBlock(above)) {
-            double rise=ease(t,105,149);
-            apparition(models.getModel(SkyAnchorModel.FRAME),base,1+.6*(1-rise),rise,0,
-                    (rise-1)*PI*2/3,false);
         }
     }
 
@@ -299,6 +319,8 @@ final class WidowRenderer {
 
     private void warning(Vec3 q,int left,int color,double r) {
         var p=q.add(0,.1,0);
+        double outer=max(r+.105,r*left/30+.17);
+        if(!frustum.isVisible(new AABB(p.x-outer,p.y-.01,p.z-outer,p.x+outer,p.y+2.11,p.z+outer))) return;
         ring(p,r,.105,color,232);
         ring(p,r*left/30,.17,color,222);
         for(int j=0;j<10;j++) {
@@ -362,11 +384,13 @@ final class WidowRenderer {
             var b=c.add(polar((j+1)*PI/32,r));
             double d=eye.subtract(a).horizontalDistance();
             double glow=max(pulse,1-d/5);
-            if(glow<=0) continue;
-            quad(a,b,b.add(0,high,0),a.add(0,high,0),tint,(int)(32*glow));
+            int light=(int)(157*glow);
+            if(light<=0) continue;
+            int wall=(int)(32*glow);
+            if(wall>0) quad(a,b,b.add(0,high,0),a.add(0,high,0),tint,wall);
             double crest=high*(1-seal)+.18*sin(clock*.2+j);
             quad(a.add(0,crest,0),b.add(0,crest,0),b.add(0,crest+.22,0),a.add(0,crest+.22,0),
-                    ICE,(int)(157*glow));
+                    ICE,light);
         }
     }
 
@@ -376,7 +400,7 @@ final class WidowRenderer {
         switch(w.action()) {
             case LUNGE -> {
                 int windup=w.aerial()?14:21;
-                if(t>=windup) return;
+                if(t>=windup || !frustum.isVisible(new AABB(feet,q).inflate(1.35))) return;
                 var side=polar(w.angle()+PI/2,1.28);
                 for(int sign:new int[]{-1,1}) {
                     var offset=side.scale(sign).add(0,.14,0);
@@ -434,6 +458,7 @@ final class WidowRenderer {
     private void spirit(Widow w,Pose f,double end) {
         double fade=1-ease(end,8,66);
         int a=(int)(252*fade);
+        if(a==0) return;
         int accent=w.aerial()?MINT:MAUVE;
         double bob=.04*sin(clock*.12);
         // Fitted bodice, a faceless dark hood and an open coral diadem.
