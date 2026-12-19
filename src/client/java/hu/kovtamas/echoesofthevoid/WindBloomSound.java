@@ -1,17 +1,17 @@
 package hu.kovtamas.echoesofthevoid;
 
-import java.util.HashSet;
-import java.util.Set;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** A mono source on the column at ear height, separate from the stereo biome wind. */
 public final class WindBloomSound extends AbstractTickableSoundInstance {
+    private static final int START_DISTANCE = 15;
     private final WindBloom.Current bloom;
 
     private WindBloomSound(WindBloom.Current bloom, Vec3 point) {
@@ -27,10 +27,15 @@ public final class WindBloomSound extends AbstractTickableSoundInstance {
         WindBloom.Current.camera = () -> Minecraft.getInstance().gameRenderer.getMainCamera().position();
         var nearby = new Nearby();
         ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, level) -> {
-            if (entity instanceof WindBloom.Current wind) nearby.loaded.add(wind);
+            if (entity instanceof WindBloom.Current wind) {
+                nearby.useLevel(level);
+                nearby.loaded.put(wind.getBlockPos(), wind);
+            }
         });
         ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((entity, level) -> {
-            if (entity instanceof WindBloom.Current wind) nearby.loaded.remove(wind);
+            // A replacement may already occupy this position.
+            if (entity instanceof WindBloom.Current wind && nearby.contains(wind))
+                nearby.loaded.remove(wind.getBlockPos());
         });
         ClientTickEvents.END_CLIENT_TICK.register(nearby::listen);
     }
@@ -57,30 +62,38 @@ public final class WindBloomSound extends AbstractTickableSoundInstance {
 
     // At most one loop. Keep it until it fades out rather than stacking neighbouring vents.
     private static final class Nearby {
-        final Set<WindBloom.Current> loaded = new HashSet<>();
+        Level current;
+        FieldIndex<WindBloom.Current> loaded;
         WindBloomSound playing;
         int ticks;
 
+        void useLevel(Level level) {
+            if (current == level) return;
+            if (playing != null) playing.stop();
+            playing = null;
+            current = level;
+            loaded = level == null ? null : new FieldIndex<>(wind -> START_DISTANCE);
+        }
+
+        boolean contains(WindBloom.Current wind) {
+            return loaded != null && loaded.get(wind.getBlockPos()) == wind;
+        }
+
         void listen(Minecraft client) {
-            if (client.level == null) {
-                loaded.clear();
-                playing = null;
-                return;
-            }
-            if (++ticks % 4 != 0) return;
-            // A dimension change can replace the client level without a tick in the menu.
-            loaded.removeIf(wind -> wind.isRemoved() || wind.getLevel() != client.level);
+            useLevel(client.level);
+            if (loaded == null || ++ticks % 4 != 0) return;
             var manager = client.getSoundManager();
             if (playing != null) {
-                if (loaded.contains(playing.bloom) && !playing.isStopped() && manager.isActive(playing)) return;
+                if (contains(playing.bloom) && !playing.isStopped() && manager.isActive(playing)) return;
                 playing.stop();
                 playing = null;
             }
-            if (loaded.isEmpty()) return;
+            if (loaded.all().isEmpty()) return;
             var ear = client.gameRenderer.getMainCamera().position();
-            double best = 15 * 15;
+            double best = START_DISTANCE * START_DISTANCE;
             WindBloom.Current closest = null;
-            for (var wind : loaded) {
+            for (var wind : loaded.at(ear)) {
+                if (wind.isRemoved() || wind.getLevel() != current) continue;
                 double distance = wind.distanceToSqr(ear);
                 if (distance < best) {
                     closest = wind;

@@ -2,6 +2,8 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Szélvirág · hang.** Négyütemenként csak a hallgató 32×32-es cellájában hallható jelöltek közül választunk, mert távoli telepek átvizsgálására nincs szükség. Betöltés és bontás frissíti a helyi listát, a késve érkező eltávolítás az azonos helyre újonnan tett virágot meghagyja. Világváltáskor elengedjük a régi listát és hangot. Az offline fordítás és a `verifyFieldIndexTest` sikerült, a teljes és a helyi keresés távolsága 2450 helyzetben egyezett. A tényleges hangváltást nem hallgattuk játékban. Következő lépés a kikapcsolt építmények üresjárata.
+
 **Wind Spire · rajzolás.** Lencse nélkül az indítás után rögtön kihagyjuk az oszlop rajzolását. A kristály és a felvillanás saját látótérvizsgálatot kap, a teljesen átlátszó villanások kimaradnak. A nyolc spirálszál magasságonként egyszer számolja a pulzust, a halványodást és a kapcsolási előzményt. Az offline fordítás sikerült. A szélekkel együtt 985 helyettesített esetben egyezett a látható felületek geometriája és színe. A spirál felületeinek beadási sorrendje változott, a tényleges áttetszőséget és a VR-t most nem próbáltuk. Következő lépés a sűrű szélvirágos kertek hangja.
 
 **Lencsés áramlatok.** A szélrajzoló a ténylegesen áttetszővé kerekített, nulla alfájú felületeket kihagyja, a látható végekhez tartozó átmeneteket megtartja. A növekvő és eltűnő áramlatoknál csak az aktív részt mintavételezi. Egy függőleges oszlop kilenc szála megosztja a magasságfüggő fényerő számítását. Az offline fordítás sikerült. A korábbi rajzolóval 640 játék nélküli esetben 2 384 216 csúcspont helye és színe egyezett, 301 456 láthatatlan csúcspont kimaradt. A tényleges képkockaidőt nem mértük. Következő lépés a Wind Spire rajzolása.
