@@ -15,6 +15,10 @@ final class CagePlan {
 
     static final CagePlan INSTANCE=new CagePlan();
 
+    static boolean onDais(int x,int z) {
+        return x*x+z*z<=5;
+    }
+
     static boolean selected(long rangeSeed) {
         // Independent of the layout RNG, including the port decision.
         return new SplittableRandom(rangeSeed ^ 0xD33FL).nextInt(4)==0;
@@ -45,7 +49,7 @@ final class CagePlan {
             else if(spoke || r>19.5 || abs(r-13)<.59 || abs(r-8)<.48) floor=abs(r-13)<.8 && spoke?JADE:DEEP;
             put(x,-1,z,floor);
             if(r==0) put(x,0,z,BASIN);
-            else if(r<2.5) put(x,0,z,STEP);
+            else if(onDais(x,z)) put(x,0,z,STEP);
         }
         // Sixteen gothic ribs. Fine uprights and four axial gates keep sightlines open.
         for(int i=0;i<16;i++) {

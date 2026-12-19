@@ -66,6 +66,14 @@ final class TidalBasin extends Block {
             p.sendOverlayMessage(Component.translatable("echoes.basin.won"));
     }
 
+    // Check only on interaction. An inactive or redstone-disabled anchor still occupies the dais.
+    private static boolean anchorOnDais(ServerLevel end,BlockPos pos) {
+        var above=new BlockPos.MutableBlockPos();
+        for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++)
+            if(CagePlan.onDais(x,z) && end.getBlockState(above.setWithOffset(pos,x,1,z)).is(EBB)) return true;
+        return false;
+    }
+
     static void use(ServerLevel end,BlockPos pos,Player p,ItemStack stack) {
         var state=end.getBlockState(pos);
         int n=state.getValue(OFFERINGS);
@@ -75,7 +83,9 @@ final class TidalBasin extends Block {
             if(!end.isEmptyBlock(pos.above())) p.sendOverlayMessage(Component.translatable("echoes.basin.blocked"));
             return;
         } else if(n==READY) {
-            if(!end.isEmptyBlock(pos.above()))
+            if(anchorOnDais(end,pos))
+                p.sendOverlayMessage(Component.translatable("echoes.basin.anchor"));
+            else if(!end.isEmptyBlock(pos.above()))
                 p.sendOverlayMessage(Component.translatable("echoes.basin.blocked"));
             else if(end.getDifficulty()==Difficulty.PEACEFUL)
                 p.sendOverlayMessage(Component.translatable("echoes.basin.peaceful"));
@@ -86,7 +96,8 @@ final class TidalBasin extends Block {
             int before=n;
             for(int i=0;i<4;i++) if(stack.is(gifts[i])) n|=1<<i;
             if(n!=before) stack.consume(1,p);
-            if(n==READY) p.sendOverlayMessage(Component.translatable("echoes.basin.ready"));
+            if(n==READY) p.sendOverlayMessage(Component.translatable(
+                    anchorOnDais(end,pos) ? "echoes.basin.anchor" : "echoes.basin.ready"));
             else for(int i=0;i<4;i++) if((n&1<<i)==0) {
                 p.sendOverlayMessage(Component.translatable("echoes.basin.next",new ItemStack(gifts[i]).getHoverName()));
                 break;

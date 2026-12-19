@@ -2,6 +2,12 @@
 
 ## Legfrissebb állapot · 2026. december 19.
 
+**Megidézés az emelvényen.** Tamás első visszajelzése a párbajról „Zseniálisan jó lett!!!” A medence teteje eddig is szabad kellett legyen. Most az emelvény mind a húsz lépcsőeleme felett is ellenőrizzük az Éghorgonyt, így a félretett vagy kikapcsolt jutalommal sem indul a harc. Külön üzenet segít, a beadott tárgyak megmaradnak. Az ellenőrzés csak az utolsó felajánláskor és idézési kísérletkor fut.
+
+**Utolsó ellenőrzés és következő lépés.** Az offline `-PclientTests -Pwidow build checkCage` sikerült. A játék nélküli ellenőrzés lefedi az emelvény alakját. A W próbába bekerült a középső és a szélső Éghorgony esete, ezeket most csak lefordítottuk. A következő W próbán az üzenetet és a horgony levétele utáni indítást is ellenőrizzük. A helyszínenként és játékosonként felvetett 24 órás várakozás még vitaindító, időkorlát nem került a játékba.
+
+### Előzmény · a párbaj teljesítménye
+
 **A párbaj teljesítményének áttekintése.** A szerver a résztvevőket és legfeljebb három őrt követi, az erőteret helyi indexből keresi. A kliens betöltéskor és eltávolításkor frissíti a szereplők listáját. A kód alapján a szerver átírását és a mozgás ritkább szinkronizálását nem látom indokoltnak. A játék kódja változatlan.
 
 **Utolsó ellenőrzés.** Sikeres offline `-PclientTests -Pwidow checkCage`. A [rajzoló](../src/client/java/hu/kovtamas/echoesofthevoid/WidowRenderer.java) kiemelt képleteivel 8 388 608 világütemtől kezdve 20 ütem 120 mintájára csak 21 különböző animációs időpont jutott. Az összeadás előtt `double` típusra váltva mind a 120 megmaradt. A fátyol szalagonként állandó két értékének kiemelésekor 168 960, a két rögzített határgyűrű pontjainak előre kiszámításakor 8160 vizsgált csúcspont helye és színe egyezett. A játék látótérvizsgálatával, elfordított kameránál az egyik támadás jelzése 240, egy rövid záróhatás 2448 csúcspontot adott át teljesen a kamera mögött.

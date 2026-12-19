@@ -235,6 +235,14 @@ public final class WidowTrial {
                 end.destroyBlock(anchor,true);
                 end.setBlockAndUpdate(B,BASIN.defaultBlockState().setValue(TidalBasin.OFFERINGS,15));
                 p.teleportTo(B.getX()+.5,82,B.getZ()-2.5);
+                for(var spot:List.of(B.above(),B.offset(2,1,1))) {
+                    end.setBlockAndUpdate(spot,EBB.defaultBlockState());
+                    TidalBasin.use(end,B,p,ItemStack.EMPTY);
+                    if(!end.getEntitiesOfClass(Widow.class,AREA).isEmpty()
+                            || end.getBlockState(B).getValue(TidalBasin.OFFERINGS)!=TidalBasin.READY)
+                        throw new AssertionError("Anchor on dais "+spot);
+                    end.removeBlock(spot,false);
+                }
                 TidalBasin.use(end,B,p,ItemStack.EMPTY);
                 if(boss(end).finished() || Widow.summon(end,B))throw new AssertionError("Duplicate invocation");
                 p.kill(end);

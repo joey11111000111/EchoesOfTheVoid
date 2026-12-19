@@ -20,6 +20,8 @@ Halál után ugyanabban a világban ismét megérintheted a medencét. A készle
 
 Az új Inverted Peaks-hegységek nagyjából negyedében található ketrec. A már bejárt területeken a meglévő medencénél lehet elindítani a párbajt, a régi terep megmarad. Üres főkézzel kattints jobb gombbal egy dagályőzre és egy harangrákra. Egy állat egy játéknap után ad újra tárgyat. Az agancságat, a levedlett lemezt, a gravititszilánkot és egy endergyöngyöt tetszőleges sorrendben helyezd be jobb gombbal. A következő kattintásra indul a harc. Békés módban az Özvegy alszik.
 
+Az idézéshez túlélő módban kattints a medencére. A közvetlenül fölötte lévő blokk legyen üres, és az emelvény lépcsőin se legyen Éghorgony. A kikapcsolt horgonyt is vedd le. A már beadott tárgyak megmaradnak, amíg szabaddá teszed a helyet. Győzelem után a következő párbajhoz újra össze kell gyűjtened a négy hozzávalót.
+
 Nyolc üveg közé tett gravititszilánkból nyolc Örvényüveg készül. Négy blokkot negyedfordulatonként más irányba nézve tegyél le, hogy a minta összeálljon. A 16 Zátonyrácshoz rakj alulra három vasrudat, föléjük középre egy gravititszilánkot, a két szélére még egy-egy vasrudat.
 
 A győzelem után az [Éghorgony a medence tetején](docs/sky-anchor-dais.png) jelenik meg. Hagyd szabadon a felette lévő blokkot. Ha valami útban van, a horgony megvárja, amíg felszabadul a hely. A helyén beállíthatod, vagy kibányászhatod és magaddal viheted. A korábbi mentésben szélszívbe illesztett horgony üres kézzel, jobb kattintással visszavehető.

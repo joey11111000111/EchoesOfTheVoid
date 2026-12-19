@@ -12,6 +12,7 @@ public final class CagePlanTest {
             assert col[0]!=null;
             floor++;
             if(col[0].ordinal()>=NORTH.ordinal()) glass++;
+            assert CagePlan.onDais(x,z)==(Math.abs(x)<=2 && Math.abs(z)<=2 && Math.abs(x)+Math.abs(z)<=3);
             if(x==0 && z==0) assert col[1]==BASIN;
             else if(col[1]==STEP) { assert x*x+z*z<=5; steps++; }
             else assert col[1]==null : x+" "+z;
