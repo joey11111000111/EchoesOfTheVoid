@@ -27,6 +27,14 @@ public final class CagePlanTest {
         assert plan.column(0,21)[1+CagePlan.LUG]==JADE;
         assert plan.column(0,35)[20]==JADE;
         assert CagePlan.selected(2612 ^ PeakRoutes.at(-1588,6991).salt());
+        var boundary=new DuelField(new net.minecraft.core.BlockPos(22,82,-34));
+        var center=boundary.center;
+        for(int i=0;i<360;i++) {
+            var v=new net.minecraft.world.phys.Vec3(26*Math.cos(i),i-180,26*Math.sin(i));
+            var pos=center.add(0,7,0);
+            assert !boundary.contains(pos.add(v));
+            assert boundary.contains(pos.add(boundary.clip(pos,v)));
+        }
         int count=0;
         for(int i=0;i<10000;i++) if(CagePlan.selected(i)) count++;
         assert count>2300 && count<2700;
