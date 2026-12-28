@@ -1,6 +1,18 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 28. · A lencse négy fokozata
+## Legfrissebb állapot · 2026. december 28. · Stronghold
+
+Tamás elfogadta a négy zoomfokozatot (`c10fcec`). Az új [S próba](../README.md#s--stronghold-és-echo-lens) minden alkalommal friss másolatot nyit a természetes erőd közelében. Ennél az indításnál elmarad az automatikus receptosztás, mert Tamás az első Eye of Ender felvételekor szeretné ellenőrizni a feloldást. A táborban láda, munkapad, három bőr, távcső, 64 szem és ásófelszerelés vár.
+
+**Navigáció.** A szerver a betöltött erődök generálási adataiból tart helyi indexet. Ötütemenként a lencsét viselő játékosok közelében ellenőriz, csak változáskor küld célt. A portálterem helyét így a falak bontása után is ismeri. Kívül 128 blokk a hatótáv, a generált helyiségeken belül nincs távolságkorlát. A kliens előbb járható utat keres, aztán szükség esetén nagy költséggel enged át az akadályokon. A halvány, szaggatott szakasz falon át is látszik, az élénk türkiz szál a folyosókat követi.
+
+**Terhelés.** A keresés kliensenként egyetlen helyi útvonalra korlátozódik. Ütemenként legfeljebb 320 keresési lépés, a két menet kerete 8192 és 4096, a minták korlátja körülbelül 65 ezer. A kiszámított útvonalat a játékos haladásakor tovább használjuk. Az érintett terep változása, a vizsgált chunkok betöltése vagy eltávolítása és az útvonal elhagyása új keresést indít. A rövid időn belül érkező változásokat összevonjuk. A keresés nem tölt be új területet. A kliens csak a közeli, látótérbe eső útvonalszakaszokat rajzolja.
+
+**Utolsó ellenőrzés.** Sikeres offline `-PclientTests -Pstronghold prepareStronghold`, `build checkPortalPath` és JAR-ellenőrzés. A 2612-es seeden mind a 12 portálkeret egyezett. A sablon újranyitásakor a recept ismeretlen volt, a szem átvételekor megjelent az értesítés. A folyosón 56 ponton át, áttörés nélkül vezetett a fény. A két blokk magas akadályt megkerülte, bontáskor visszaállt az út, a lencse levételekor eltűnt. A tábor, a felszíni jel és a kerülő képeit ellenőriztük. Az S indítás Gradle-beállításaiban a másolat és a gyorsindítás neve egyezett, új indításhoz új azonosító tartozott.
+
+**Korlátok és következő lépés.** Egyjátékos Fabric, egy erőd. Rövid látótávolságnál a kezdő chunk hiányában a jel késhet, hiányos terepnél vagy a keresési korlát elérésekor csak az egyenes irány látszik. A játékban építést és bontást próbáltunk, robbanást, shadert, VR-t és többjátékos módot nem. Teljesítménymérés nem volt. Tamás visszajelzése következik az első receptfeloldásról, a felszíni jel észrevehetőségéről és a folyosói vezetésről. A sárkány röppályája külön feladat marad.
+
+## Előzmény · 2026. december 28. · A lencse négy fokozata
 
 Tamásnak a 4× túl erős, a 2× kissé gyenge volt, a 8× maximum bevált. A C most 3× nagyítással indul. A görgő három egyenlő lépésben visz tovább 4⅔×, 6⅓× és 8× nagyításra.
 

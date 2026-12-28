@@ -17,9 +17,11 @@ echo    8    Whispering Gardens
 echo    9    Elso sarkanygyozelem   * mindig uj *
 echo    W    A melyseg ozvegye   * mindig uj *
 echo    R    Gyozelem utan - Eghorgony es 64 gravititszilank   * mindig uj *
+echo    S    Stronghold - Echo Lens es receptkonyv   * mindig uj *
 echo    0    Kilepes
 echo.
-choice /C 1234567890WR /N /M "Melyik vilagba indulsz? "
+choice /C 1234567890WRS /N /M "Melyik vilagba indulsz? "
+if errorlevel 13 (call :stronghold & goto done)
 if errorlevel 12 (call :widow -Preward & goto done)
 if errorlevel 11 (call :widow & goto done)
 if errorlevel 10 exit /b 0
@@ -37,6 +39,14 @@ if not errorlevel 1 exit /b 0
 echo A proba nem indult el. A korabbi mentest nem irja felul az elokeszites.
 pause
 exit /b 1
+
+:stronghold
+if not exist "run-stronghold\template\level.dat" (
+    call gradlew.bat -PclientTests -Pstronghold prepareStronghold
+    if errorlevel 1 exit /b 1
+)
+call gradlew.bat --offline -PgardenPreview -Pstronghold runClient
+exit /b %errorlevel%
 
 :widow
 if not exist "run-widow\template-cage\level.dat" (
