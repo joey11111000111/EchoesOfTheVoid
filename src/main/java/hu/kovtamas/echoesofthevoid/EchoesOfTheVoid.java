@@ -17,6 +17,7 @@ public final class EchoesOfTheVoid implements ModInitializer {
     @Override
     public void onInitialize() {
         GardenContent.initialize();
+        LensVision.register();
         // Only the world selected by Play.bat gets the full crafting book, including old saves.
         String preview = System.getProperty("echoes.previewWorld");
         if (preview != null) ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

@@ -4,7 +4,11 @@
 
 **Nagyítás.** A szabad kéz és a távcső szerepének megőrzése miatt az átállítható C nyomva tartásakor 4× az alap, görgetésre 6× vagy 8× is választható. A váltás 0,1 másodperc, az egér mozgása a látószöggel arányosan csökken. Felengedéskor a nagyítás megszűnik. Távcsőhasználatkor nincs kettős nagyítás.
 
-**Ellenőrzés.** A generált recept, a feloldás és a jutalom egyezett. Sikeres offline `-PclientTests checkZoom` a tört görgetésre, átmenetre, határokra és újrakezdésre. A tényleges kamera és egér kezelése még kipróbálandó. Következik a kizárólagos éjjellátás.
+**Éjjellátás.** Túlélő módban csak a saját egyfokozatú Night Vision kerülhet rá, így a sisak feláldozása valódi döntés marad. Az End City és a hajó közös kincsesládájában külön sorsolással 20% az esély könyvre. Ez első játékegyensúlyi beállítás. A könyv üllőn használható. A kliens a fények és a köd számításakor a játék saját éjjellátását alkalmazza, amíg a lencse a fejen van. Nincs külön kapcsoló, szerveroldali ütemezés vagy bájitalhatás, amely felülírhatná a játékosét. Az órát, iránytűket és bővítőhelyeket félretettük, hogy egyszerű maradjon a kezelés.
+
+**Utolsó ellenőrzés.** A generált recept, a feloldás és a jutalom egyezett. Sikeres offline `-PclientTests checkZoom` a tört görgetésre, átmenetre, határokra és újrakezdésre. A célzott `-PclientTests -Plens runClientGameTest` egyetlen elkülönített világban ellenőrizte a munkapad receptjét, az összes betöltött varázslat alkalmasságát, a könyv forrásait, az End City zsákmánytábláját, a túlélő üllőt, a fényerőt lencsecserekor, a C gombot, a kamerát és a gyorshelyet görgetéskor.
+
+**Korlátok és következő lépés.** A próba közvetlenül a zsákmánytáblát használta. A célzás érzetéről, a nagyítás üteméről és az éjjellátás látványáról Tamás visszajelzése következik. A víz alatti ködöt, a shadereket, a VR-t és a más nagyítómodokkal való együttműködést nem próbáltuk. Teljesítménymérés nem volt.
 
 **Recept.** Tamás elfogadta a három bőrből készült pántot és a két Eye of Ender közé tett távcsövet. Az első Eye of Ender feloldja a receptet, mert már az első portálkereséskor szükség lesz a lencsére. A tárgy és a recept azonosítója változatlan. Az adatgenerátort és a receptkönyvet együtt frissítettük.
 

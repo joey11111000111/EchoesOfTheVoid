@@ -49,6 +49,8 @@ A Visszhanglencsét (Echo Lens) már az első End-utazás előtt elkészítheted
 
 A sisak helyére felvett lencsével tartsd nyomva a **C** gombot a négyszeres nagyításhoz. A görgővel 4×, 6× és 8× között válthatsz. Közben az egér finomabban céloz, a gyorshelyed változatlan marad. Felengedéskor visszatér a normál látószög. A billentyűt a játék vezérlési beállításaiban átállíthatod.
 
+Az **Éjjellátás (Night Vision)** könyvét az End City és az End Ship kincsesládáiban találhatod meg. Üllőn tedd a lencsét balra, a könyvet jobbra. A hatás viselés közben folyamatos. Ha a természetes fényeket szeretnéd látni, vedd le vagy cseréld sima lencsére. A bájitalod ideje közben a megszokott módon telik. Túlélő módban ez a lencse egyetlen varázslata. A lencse nem ad páncélpontot és nem kopik.
+
 ## Az első sárkánygyőzelem · ismételhető próba
 
 A [Play.bat](Play.bat) **9-es** pontja minden alkalommal a győzelem előtti állapotból indít. A sárkány a kilátó előtt lebeg, egy életponttal. Mind a tíz kristály eltűnt. Az Echo Lens és az elytra rajtad van, a Quick Charge III-as nyílpuska töltve, a másik kezedben 64 rakéta. Minden rakétában hét tűzijátékcsillag van, a repülési idő 1. A sárkány törzsét célozd. A szárnyvég találata túl messze lehet a testtől.
@@ -206,6 +208,8 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | PowerShell | Feladat |
 | --- | --- |
 | `.\dev.ps1 build` | Modcsomag készítése a `build/libs/` mappában |
+| `.\gradlew.bat --offline -PclientTests checkZoom` | A nagyítás fokozatai és átmenetei játékindítás nélkül |
+| `.\gradlew.bat --offline -PclientTests -Plens runClientGameTest` | Önálló lencsepróba a recepttől az üllőn át a kép és a görgő ellenőrzéséig |
 | `.\gradlew.bat --offline -PclientTests checkCage` | A sík padló, a négy lánc, a kiválasztás, az erőtér, az animációs idő és a fénycsóvák határainak ellenőrzése játék nélkül |
 | `.\gradlew.bat --offline -PclientTests checkWind` | A széltérkép, a központi útvonalak és a mezők működésének ellenőrzése játékindítás és mentések nélkül |
 | `.\dev.ps1 test` | Automatikus End-próba csak a Fabric API-val |
