@@ -144,6 +144,7 @@ final class GardenContent {
         EbbMenu.register();
         AirStep.register();
         DragonWind.register();
+        StrongholdSignal.register();
         WindTides.register();
         GardenFeature.register();
         PeakFeature.register();

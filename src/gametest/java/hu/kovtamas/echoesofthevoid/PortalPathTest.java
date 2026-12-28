@@ -39,6 +39,11 @@ public final class PortalPathTest {
             return z == 1 && y > floor && y <= floor + 3 ? CLEAR : SOLID;
         });
         assert stairs.result().size() == 17 && stairs.result().stream().noneMatch(Step::dashed);
+        var drop = solve((x,y,z) -> {
+            int floor = x < -5 ? -21 : x < -4 ? -20 : x < 0 ? -19 : -21;
+            return z == 1 && y > floor && y <= floor + 4 ? CLEAR : SOLID;
+        });
+        assert drop.result().size() == 17 && drop.result().stream().noneMatch(Step::dashed);
         assert solve((x,y,z) -> UNKNOWN).result().isEmpty();
         assert solve((x,y,z) -> x == 0 ? BARRIER : hall(x,y,z,false,false)).result().isEmpty();
         assert solve((x,y,z) -> x == 0 ? BARRIER : y == -21 ? SOLID : CLEAR).result().isEmpty();

@@ -13,6 +13,7 @@ public final class VoidCurrents {
     public static long age(long ticks) { return ticks - DragonWind.client.start(); }
 
     public static void register() {
+        PortalGuide.register();
         ClientPlayNetworking.registerGlobalReceiver(WindTides.Snapshot.TYPE,
                 (packet,context)->WindTides.receive(packet.entries()));
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->WindTides.receive(java.util.List.of()));

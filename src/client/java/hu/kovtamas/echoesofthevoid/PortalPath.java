@@ -77,12 +77,14 @@ final class PortalPath {
         boolean walk = (dx != 0 || dz != 0) && open(feet) && open(head)
                 && (floor == SOLID || floor == BARRIER || feet == WATER)
                 && (dy <= 0 || open(tile(BlockPos.offset(node.key, 0, 2, 0))))
-                && (dy >= 0 || open(tile(BlockPos.offset(next, 0, 2, 0))));
+                && (dy >= 0 || open(tile(BlockPos.offset(next, 0, 2, 0))))
+                && (dy >= -1 || open(tile(BlockPos.offset(next, 0, 3, 0))));
         if (walk) {
+            if (dy == -2) cost += 18;
             if (feet == DOOR) cost += 6;
             if (feet == WATER) cost += 25;
             offer(next, cost, node, false);
-        } else if (bridge) {
+        } else if (bridge && dy >= -1) {
             if (feet == UNSAFE || head == UNSAFE || floor == UNSAFE) cost += 350;
             offer(next, cost + 85, node, true);
         }
@@ -115,7 +117,7 @@ final class PortalPath {
                 return;
             }
             for (int d = 0; d < 4; d++) {
-                for (int dy = -1; dy <= 1; dy++) expand(node, DX[d], dy, DZ[d]);
+                for (int dy = -2; dy <= 1; dy++) expand(node, DX[d], dy, DZ[d]);
             }
             if (bridge) {
                 expand(node, 0, 1, 0);
