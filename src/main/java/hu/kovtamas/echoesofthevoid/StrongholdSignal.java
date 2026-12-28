@@ -24,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 // Server identifies the generated room. No locate command, block scan or chunk request in play.
 record StrongholdSignal(Optional<BlockPos> portal, boolean inside) implements CustomPacketPayload {
+    static final int RANGE = 96;
     static final Type<StrongholdSignal> TYPE = new Type<>(GardenContent.id("stronghold"));
     static final StrongholdSignal NONE = new StrongholdSignal(Optional.empty(), false);
     @Override public Type<StrongholdSignal> type() { return TYPE; }
@@ -34,7 +35,7 @@ record StrongholdSignal(Optional<BlockPos> portal, boolean inside) implements Cu
             if (bounds.isInside(feet)) {
                 for (var room : rooms) if (room.isInside(feet)) return indoor;
             }
-            return center.distToCenterSqr(pos) <= 128 * 128 ? outside : NONE;
+            return center.distToCenterSqr(pos) <= RANGE * RANGE ? outside : NONE;
         }
     }
 

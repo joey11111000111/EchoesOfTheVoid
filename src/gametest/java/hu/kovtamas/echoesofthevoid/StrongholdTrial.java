@@ -53,7 +53,8 @@ public final class StrongholdTrial {
         if (y <= world.getMinY() + 1) throw new AssertionError("Missing surface");
         var feet = new BlockPos(x,y,z);
         var camp = new Camp(feet,portal,corridor);
-        if (feet.distSqr(portal) > 126*126) throw new AssertionError("Camp outside range " + camp);
+        if (site.near(feet.getBottomCenter(), feet) != StrongholdSignal.NONE)
+            throw new AssertionError("Camp already reveals the portal");
         for (var p : BlockPos.betweenClosed(feet.offset(-2,-1,-1), feet.offset(2,3,3))) {
             var block = p.getY() == y-1 ? Blocks.SPRUCE_PLANKS : Blocks.AIR;
             world.setBlockAndUpdate(p.immutable(), block.defaultBlockState());
@@ -123,15 +124,20 @@ public final class StrongholdTrial {
                     throw new AssertionError("Eye did not unlock recipe");
             });
             server.runCommand("item replace entity @a armor.head with echoes_of_the_void:echo_lens");
+            c.waitTicks(12);
+            if (c.computeOnClient(m -> PortalGuide.signal.portal().isPresent()))
+                throw new AssertionError("Signal too early at surface");
+            server.runCommand("gamemode spectator @a");
+            server.runCommand("execute as @a at @s run tp @s ~ ~-20 ~ -15 59");
             c.waitFor(m -> PortalGuide.signal.portal().filter(camp.portal()::equals).isPresent()
                     && !PortalGuide.signal.inside(), 200);
-            server.runCommand("execute as @a at @s run tp @s ~ ~ ~ -15 59");
             c.waitTicks(10);
             c.takeScreenshot("bearing");
             c.runOnClient(m -> m.options.hideGui = true);
             var p = camp.corridor();
             server.runOnServer(s -> s.overworld().players().getFirst().connection.teleport(
                     p.getX()+.5,p.getY(),p.getZ()+.5,0,15));
+            server.runCommand("gamemode survival @a");
             c.waitTicks(24);
             c.waitFor(m -> PortalGuide.current != null && PortalGuide.current.path.result() != null, 300);
             var first = c.computeOnClient(m -> PortalGuide.current);
