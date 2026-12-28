@@ -138,7 +138,7 @@ final class GardenContent {
 
     static void initialize() {
         for (String path : new String[]{"garden.wind", "music.tidelight", "peaks.wind", "music.soundings",
-                "music.sea_memory"}) {
+                "music.sea_memory", "music.harp_echoes"}) {
             Registry.register(BuiltInRegistries.SOUND_EVENT, id(path), SoundEvent.createVariableRangeEvent(id(path)));
         }
         EbbMenu.register();

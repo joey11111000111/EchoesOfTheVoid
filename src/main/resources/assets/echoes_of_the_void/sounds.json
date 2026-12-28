@@ -15,6 +15,9 @@
   "music.sea_memory": {
     "sounds": [{"name": "echoes_of_the_void:sea_memory", "stream": true}]
   },
+  "music.harp_echoes": {
+    "sounds": [{"name": "echoes_of_the_void:harp_echoes", "stream": true}]
+  },
   "music.soundings": {
     "sounds": [{"name": "echoes_of_the_void:soundings", "stream": true}]
   },

@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 28. · Éjjellátás könyve
+## Legfrissebb állapot · 2026. december 29. · A függő hegyek hárfazenéje
+
+Tamás az eredeti hárfás felvételt választotta. A kiegészítő szólamokkal végzett próbák nem adták vissza megbízhatóan a kívánt hangulatot. Az Inverted Peaks háttérzenéje most a `music.harp_echoes` a `music.sea_memory` helyett. A lejátszás időzítése és a többi hang változatlan. Az új darab folyamatosan olvasott, 44,1 kHz-es sztereó Ogg Vorbis. A FLAC-ból a játékhoz készült másolat 1 dB tartalékot és a végén 250 ms lecsengést kapott a túlvezérlés és a kattanás elkerülésére. A forrás és a helyi adatok nem részei a modnak.
+
+**Ellenőrzés és következő lépés.** Az offline `build` sikerült. A kész JAR-ban ellenőriztük a biom, a regisztrált hangesemény és a hangfájl kapcsolatát, a streamelést és a teljes 179,92 másodperc dekódolását. Játékot nem indítottunk. A következő rendes bejáráskor érdemes meghallgatni a hárfát a helyi széllel együtt. Az új megjelenített név kiválasztása még nyitott. A mentések miatt az `inverted_peaks` azonosító marad.
+
+## Előzmény · 2026. december 28. · Éjjellátás könyve
 
 Tamás elfogadta a fényfonalakat és egyelőre a 96 blokkos külső hatótávot is. A könyv már az első End-utazás előtt is ritkán előkerülhet. Az erőd könyvtári, folyosói és kereszteződési ládáiban 5% az esélye. Az End City és az End Ship közös zsákmánytáblájában első körben 20%-ról 10%-ra csökkentettük, mert minden láda külön sorsol, így több láda mellett gyorsan nő a találat esélye.
 
