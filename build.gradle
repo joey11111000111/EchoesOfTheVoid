@@ -121,6 +121,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
     }
 
     tasks.named('runClientGameTest') {
+        systemProperty 'echoes.placement', providers.gradleProperty('placement').isPresent().toString()
         systemProperty 'echoes.lens', providers.gradleProperty('lens').isPresent().toString()
         systemProperty 'echoes.widow', widow.toString()
         if (providers.gradleProperty('migration').isPresent()) systemProperty 'echoes.migration', file('.').absolutePath

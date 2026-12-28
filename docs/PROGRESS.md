@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 28. · Echo Lens
+## Legfrissebb állapot · 2026. december 28. · Blokklerakás
+
+**Javítás.** Tamás az 1-es Inverted Peaks IV próbában munkapadot sem tudott letenni. Az arénavédelem a védett helyeken kívül is felülírta a tárgy használatát. A Fabric `ItemEvents.USE_ON` eseményénél a `PASS` kész eredmény, ezért a tárgy eredeti viselkedéséhez itt `null` kell. A védett helyen marad a tiltás.
+
+**Utolsó ellenőrzés.** Sikeres offline `-PclientTests -Pplacement build runClientGameTest`. Elkülönített End-világban túlélő és kreatív módban is sikerült jobb kattintással munkapadot lerakni. A szerver a helyes darabszámot látta, az aktív arénában mindkét módban megmaradt a tiltás. Az 1-es mentéshez nem nyúltunk. Következő lépés a lencse kézi próbája ugyanott.
+
+## Előzmény · 2026. december 28. · Echo Lens
 
 **Nagyítás.** A szabad kéz és a távcső szerepének megőrzése miatt az átállítható C nyomva tartásakor 4× az alap, görgetésre 6× vagy 8× is választható. A váltás 0,1 másodperc, az egér mozgása a látószöggel arányosan csökken. Felengedéskor a nagyítás megszűnik. Távcsőhasználatkor nincs kettős nagyítás.
 

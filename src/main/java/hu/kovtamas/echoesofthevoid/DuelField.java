@@ -74,9 +74,10 @@ public final class DuelField {
 
     static void register() {
         PlayerBlockBreakEvents.BEFORE.register((level,p,pos,state,block)-> !protectedBlock(level,pos));
+        // Fabric USE_ON delegates to the item's useOn only for null. PASS replaces it.
         ItemEvents.USE_ON.register(ctx->protectedBlock(ctx.getLevel(),ctx.getClickedPos())
                 || protectedBlock(ctx.getLevel(),ctx.getClickedPos().relative(ctx.getClickedFace()))
-                ? InteractionResult.FAIL : InteractionResult.PASS);
+                ? InteractionResult.FAIL : null);
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((target,source,amount)->{
             var attacker=source.getEntity();
             if(attacker==null || target.level().dimension()!=Level.END) return true;
