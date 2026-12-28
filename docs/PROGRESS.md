@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 28. · Az erőd fényfonalai
+## Legfrissebb állapot · 2026. december 28. · Éjjellátás könyve
+
+Tamás elfogadta a fényfonalakat és egyelőre a 96 blokkos külső hatótávot is. A könyv már az első End-utazás előtt is ritkán előkerülhet. Az erőd könyvtári, folyosói és kereszteződési ládáiban 5% az esélye. Az End City és az End Ship közös zsákmánytáblájában első körben 20%-ról 10%-ra csökkentettük, mert minden láda külön sorsol, így több láda mellett gyorsan nő a találat esélye.
+
+**Utolsó ellenőrzés és következő lépés.** Sikeres offline `-PclientTests compileGametestJava build`. A kiemelt esélyválasztó függvényt játék nélkül ellenőriztük mind a 149 beépített zsákmánytáblán. Csak a négy kijelölt táblán adott pozitív értéket. A kibővített lencsepróba lefordult, a tényleges sorsolást és az üllőt most nem futtattuk újra. A következő rendes lencsepróba már mind a négy forrást ellenőrzi.
+
+## Előzmény · 2026. december 28. · Az erőd fényfonalai
 
 **Játékpróba.** Tamás könnyen követte a jelzést, de már a felszínről közvetlenül a portál fölé tudott állni. A külső határt ezért 128-ról 96 blokkra vettük vissza. A belső útvonal hatótávja változatlan. Az első vonal túl kék és vázlatos volt. A kanyarokat ívek kötik össze, a Void Currentek szalagjain zöldes türkiz fény fut a cél felé. A távoli íveket ritkábban mintavételezzük, a látótéren kívülieket kihagyjuk.
 

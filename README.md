@@ -66,7 +66,9 @@ A Visszhanglencsét (Echo Lens) már az első End-utazás előtt elkészítheted
 
 A sisak helyére felvett lencsével tartsd nyomva a **C** gombot a háromszoros nagyításhoz. A görgővel a 3×, 4⅔×, 6⅓× és 8× fokozatok között válthatsz. Közben az egér finomabban céloz, a gyorshelyed változatlan marad. Felengedéskor visszatér a normál látószög. A billentyűt a játék vezérlési beállításaiban átállíthatod.
 
-Az **Éjjellátás (Night Vision)** könyvét az End City és az End Ship kincsesládáiban találhatod meg. Üllőn tedd a lencsét balra, a könyvet jobbra. A hatás viselés közben folyamatos. Ha a természetes fényeket szeretnéd látni, vedd le vagy cseréld sima lencsére. A bájitalod ideje közben a megszokott módon telik. Túlélő módban ez a lencse egyetlen varázslata. A lencse nem ad páncélpontot és nem kopik.
+Az **Éjjellátás (Night Vision)** könyvére minden kincsesláda külön esélyt ad. A stronghold könyvtárában, folyosóin és kereszteződéseiben ez ládánként **5%**, az End City és az End Ship ládáiban **10%**. A már kisorsolt zsákmány változatlan marad.
+
+Üllőn tedd a lencsét balra, a könyvet jobbra. A hatás viselés közben folyamatos. Ha a természetes fényeket szeretnéd látni, vedd le vagy cseréld sima lencsére. A bájitalod ideje közben a megszokott módon telik. Túlélő módban ez a lencse egyetlen varázslata. A lencse nem ad páncélpontot és nem kopik.
 
 ## Az első sárkánygyőzelem · ismételhető próba
 

@@ -74,22 +74,29 @@ public final class LensTrial {
             if (enchant.canEnchant(lens) != (enchant == vision.value()))
                 throw new AssertionError("Lens enchant " + enchant.description());
 
-        var table = server.reloadableRegistries().getLootTable(BuiltInLootTables.END_CITY_TREASURE);
+        if (LensVision.bookChance(BuiltInLootTables.SIMPLE_DUNGEON) != 0)
+            throw new AssertionError("Unexpected dungeon book");
         var params = new LootParams.Builder(player.level()).withParameter(LootContextParams.ORIGIN, player.position())
                 .create(LootContextParamSets.CHEST);
-        for (long seed = 1; seed <= 100; seed++) {
-            for (var book : table.getRandomItems(params, seed)) {
-                if (!book.is(Items.ENCHANTED_BOOK)
-                        || EnchantmentHelper.getEnchantmentsForCrafting(book).getLevel(vision) != 1) continue;
-                var anvil = new AnvilMenu(1, player.getInventory());
-                anvil.getSlot(0).set(lens);
-                anvil.getSlot(1).set(book);
-                anvil.createResult();
-                player.setItemSlot(EquipmentSlot.HEAD, anvil.getSlot(2).getItem().copy());
-                if (!LensVision.active(player)) throw new AssertionError("Anvil rejected book");
-                return;
+        for (var key : java.util.List.of(BuiltInLootTables.END_CITY_TREASURE, BuiltInLootTables.STRONGHOLD_LIBRARY,
+                BuiltInLootTables.STRONGHOLD_CROSSING, BuiltInLootTables.STRONGHOLD_CORRIDOR)) {
+            float expected = key.equals(BuiltInLootTables.END_CITY_TREASURE) ? .10f : .05f;
+            if (LensVision.bookChance(key) != expected) throw new AssertionError("Book chance " + key);
+            var table = server.reloadableRegistries().getLootTable(key);
+            ItemStack book = ItemStack.EMPTY;
+            for (long seed = 1; seed <= 512 && book.isEmpty(); seed++) {
+                for (var item : table.getRandomItems(params, seed)) {
+                    if (item.is(Items.ENCHANTED_BOOK)
+                            && EnchantmentHelper.getEnchantmentsForCrafting(item).getLevel(vision) == 1) book = item;
+                }
             }
+            if (book.isEmpty()) throw new AssertionError("Missing book " + key);
+            var anvil = new AnvilMenu(1, player.getInventory());
+            anvil.getSlot(0).set(lens.copy());
+            anvil.getSlot(1).set(book);
+            anvil.createResult();
+            player.setItemSlot(EquipmentSlot.HEAD, anvil.getSlot(2).getItem().copy());
+            if (!LensVision.active(player)) throw new AssertionError("Anvil rejected book " + key);
         }
-        throw new AssertionError("Missing End City book");
     }
 }
