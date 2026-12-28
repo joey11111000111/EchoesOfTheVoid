@@ -47,7 +47,7 @@ A Visszhanglencsét (Echo Lens) már az első End-utazás előtt elkészítheted
 | Bőr | Bőr | Bőr |
 | Eye of Ender | Távcső (Spyglass) | Eye of Ender |
 
-A sisak helyére felvett lencsével tartsd nyomva a **C** gombot a kétszeres nagyításhoz. A görgővel a 2×, 4×, 6× és 8× fokozatok között válthatsz. Közben az egér finomabban céloz, a gyorshelyed változatlan marad. Felengedéskor visszatér a normál látószög. A billentyűt a játék vezérlési beállításaiban átállíthatod.
+A sisak helyére felvett lencsével tartsd nyomva a **C** gombot a háromszoros nagyításhoz. A görgővel a 3×, 4⅔×, 6⅓× és 8× fokozatok között válthatsz. Közben az egér finomabban céloz, a gyorshelyed változatlan marad. Felengedéskor visszatér a normál látószög. A billentyűt a játék vezérlési beállításaiban átállíthatod.
 
 Az **Éjjellátás (Night Vision)** könyvét az End City és az End Ship kincsesládáiban találhatod meg. Üllőn tedd a lencsét balra, a könyvet jobbra. A hatás viselés közben folyamatos. Ha a természetes fényeket szeretnéd látni, vedd le vagy cseréld sima lencsére. A bájitalod ideje közben a megszokott módon telik. Túlélő módban ez a lencse egyetlen varázslata. A lencse nem ad páncélpontot és nem kopik.
 

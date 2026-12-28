@@ -35,8 +35,8 @@ public final class LensTrial {
             float normal = c.computeOnClient(mc -> mc.gameRenderer.getMainCamera().getFov());
             var input = c.getInput();
             input.holdKey(GLFW.GLFW_KEY_C);
-            for (int factor : new int[]{2, 4, 6, 8}) {
-                if (factor > 2) input.scroll(1);
+            for (float factor : new float[]{3, 14f/3, 19f/3, 8}) {
+                if (factor > 3) input.scroll(1);
                 c.waitFor(mc -> Math.abs(mc.gameRenderer.getMainCamera().getFov() - normal / factor) < .1f, 60);
             }
             input.releaseKey(GLFW.GLFW_KEY_C);

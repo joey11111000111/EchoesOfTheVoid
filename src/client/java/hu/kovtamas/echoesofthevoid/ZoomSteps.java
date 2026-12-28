@@ -1,7 +1,9 @@
 package hu.kovtamas.echoesofthevoid;
 
-// Interpolate the field of view, independent of frame rate. Each press starts at 2x.
+// Interpolate the field of view, independent of frame rate.
 final class ZoomSteps {
+    // Reciprocal magnifications from 3x to 8x, spaced by 5/3 per wheel step.
+    private static final float[] SCALES = {1f/3, 3f/14, 3f/19, 1f/8};
     private static final long TRANSITION = 100_000_000L;
     private int step;
     private double remainder;
@@ -20,7 +22,7 @@ final class ZoomSteps {
             from = 1;
             step = 1;
         }
-        float target = 1f / (2 * step);
+        float target = SCALES[step - 1];
         long elapsed = now - start;
         if (elapsed >= TRANSITION) return target;
         return from + (target - from) * ((float) elapsed / TRANSITION);
@@ -32,7 +34,7 @@ final class ZoomSteps {
         remainder += delta;
         int clicks = (int) remainder;
         remainder -= clicks;
-        int next = Math.clamp((long) step + clicks, 1, 4);
+        int next = Math.clamp((long) step + clicks, 1, SCALES.length);
         if (step == next) return;
         from = current;
         start = now;

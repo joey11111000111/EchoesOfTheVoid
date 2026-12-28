@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 28. · A lencse kezdő nagyítása
+## Legfrissebb állapot · 2026. december 28. · A lencse négy fokozata
+
+Tamásnak a 4× túl erős, a 2× kissé gyenge volt, a 8× maximum bevált. A C most 3× nagyítással indul. A görgő három egyenlő lépésben visz tovább 4⅔×, 6⅓× és 8× nagyításra.
+
+**Utolsó ellenőrzés.** Sikeres offline `-PclientTests checkZoom build`. A játék nélküli teszt ellenőrzi a négy szorzót, a határokat, a tört görgetést, az átmeneteket és az újrakezdést. A frissített kamerateszt lefordult, játékot nem indítottunk. A következő kézi próbán a kezdő nagyítás és a fokozatok közötti váltás kényelme a kérdés.
+
+## Előzmény · 2026. december 28. · A lencse kezdő nagyítása
 
 Tamásnak a recept bevált, de a 4× kezdés túl erős volt. A C most minden lenyomáskor 2× nagyítással indul, a görgővel a korábbi 4×, 6× és 8× is elérhető. Így elsőre több látszik a környezetből.
 
