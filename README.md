@@ -3,14 +3,20 @@
 Minecraft Java 26.1.2-höz készülő Fabric-mod az End felfedezéséről, a repülésről és az otthonteremtésről.
 A 0.4.0-dev változatban megidézhető A mélység özvegye. Az Eternal Current külső végpontjain kör alakú kikötők várnak. A bálna hátán egy kis ikon jelzi, mikor kérhetsz emelést. Az Eternal Current köti össze a sárkányszigetet a külső szigetek övezetével. Az aktív emelésben és a sodrás irányában használt Void Streamben megáll az elytra repülés miatti kopása. Szabad sikláskor és a rásegítést elengedve a szárny a szokásos módon kopik.
 
+## B – Az erőd belsejében
+
+A [Play.bat](Play.bat) **B** gombja az S próbából ismert erőd egyik távoli folyosóján indít, minden alkalommal külön másolatban. A sima Visszhanglencsét, a gyémántmellvértet, nadrágot és csizmát már viseled, a másik kezedben pajzs van. A gyorshelyeken kard, csákány, ásó, fáklya, építőkő, létra, vizesvödör, aranyrépa és 64 Eye of Ender vár.
+
+Az **éjjellátós lencse** a leltár első sorának bal szélén van. Mellette baltát, íjat, nyilakat, endergyöngyöket és gyémántsisakot találsz. A próba békés túlélő módban indul, tárgymegtartással és esési sérülés nélkül. A sablon helye `run-inside/template`.
+
 ## S – Stronghold és Echo Lens
 
 Indítsd el a [Play.bat](Play.bat) fájlt és nyomd meg az **S** gombot. Minden alkalommal a felszíni tábor friss másolatát kapod az Overworldben. A korábbi próbák külön mentésben maradnak. Békés túlélő mód, bekapcsolt tárgymegtartás, kikapcsolt esési sérülés.
 
 1. A jobb oldali munkapadnál ellenőrizd a receptkönyvet. Kapcsold ki a csak elkészíthető receptek szűrőjét. A Visszhanglencse receptje kezdetben ismeretlen.
 2. A bal oldali ládából tedd a leltáradba az első Eye of Endert. A receptet már ekkor meg kell kapnod. Összesen 64 szem, három bőr és egy távcső van a ládában.
-3. Készítsd el a [Visszhanglencsét](#receptkönyv-és-echo-lens), és vedd fel a sisak helyére. Nézz lefelé, a jelzés automatikusan megjelenik. A C csak nagyít.
-4. A portál középpontjától 128 blokkon belül halvány, szaggatott türkiz fény mutatja az irányt. Ez a vonal a földön is átvezet, ezért ásáskor figyelj a lábad alá. Az erőd járataiban a folytonos fény a járható utat mutatja. Próbáld ki, hogyan változik, ha elfalazod, majd újra megnyitod az utat.
+3. Készítsd el a [Visszhanglencsét](#receptkönyv-és-echo-lens), és vedd fel a sisak helyére. A tábor még kívül esik a hatótávon. Az első szakaszon használd az Eye of Endert. A C csak nagyít.
+4. A portál középpontjától 96 blokkon belül halvány, szaggatott türkiz fény mutatja az irányt. Ez a vonal a földön is átvezet, ezért ásáskor figyelj a lábad alá. Az erőd járataiban a folytonos fény távolságtól függetlenül a járható utat mutatja. Próbáld ki, hogyan változik, ha elfalazod, majd újra megnyitod az utat.
 
 A szaggatott rész akadályt vagy bizonytalan útvonalat is jelezhet. A lencse csak betöltött tereppel dolgozik. Az S próba sablonja a `run-stronghold/template` mappában marad.
 
@@ -49,7 +55,7 @@ Az End teljes területén az első győzelem oldja fel a természetes Void Curre
 
 ## Receptkönyv és Echo Lens
 
-A [Play.bat](Play.bat) próbáiban az **S kivételével** belépéskor megkapod a mod munkapados receptjeit, korábban elkezdett világban is. Nyisd ki a munkapadnál a zöld könyvet. Ha csak az alapanyagokból éppen elkészíthető tárgyakat látod, kapcsold ki a szűrőt. Az S próbában és a normál világokban a szokásos receptfeloldás működik.
+A [Play.bat](Play.bat) próbáiban az **S és B kivételével** belépéskor megkapod a mod munkapados receptjeit, korábban elkezdett világban is. Nyisd ki a munkapadnál a zöld könyvet. Ha csak az alapanyagokból éppen elkészíthető tárgyakat látod, kapcsold ki a szűrőt. A két erődpróbában és a normál világokban a szokásos receptfeloldás működik.
 
 A Visszhanglencsét (Echo Lens) már az első End-utazás előtt elkészítheted. A receptet normál játékban az Eye of Ender megszerzése oldja fel. A munkapadon két egymás alatti sort tölts ki.
 
@@ -221,6 +227,7 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\dev.ps1 build` | Modcsomag készítése a `build/libs/` mappában |
 | `.\gradlew.bat --offline -PclientTests checkPortalPath` | Kerülőút, lépcső, lelépés, áttörés és keresési korlát játék nélkül |
 | `.\gradlew.bat --offline -PclientTests -Pstronghold prepareStronghold` | Az S próba előkészítése és ellenőrzése külön világban |
+| `.\gradlew.bat --offline -PclientTests -Pinside prepareInside` | A B próba előkészítése, felszerelés, útvonal és külső hatótáv |
 | `.\gradlew.bat --offline -PclientTests checkZoom` | A nagyítás fokozatai és átmenetei játékindítás nélkül |
 | `.\gradlew.bat --offline -PclientTests -Plens runClientGameTest` | Önálló lencsepróba a recepttől az üllőn át a kép és a görgő ellenőrzéséig |
 | `.\gradlew.bat --offline -PclientTests -Pplacement runClientGameTest` | Munkapad lerakása és arénavédelem túlélő és kreatív módban |
@@ -230,7 +237,7 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\dev.ps1 desktop` | Ugyanez a helyi asztali profil modjaival |
 | `.\dev.ps1 vivecraft` | Ugyanez a helyi Vivecraft-profil modjaival, headset nélkül |
 | `.\dev.ps1 play` | Külön fejlesztői kliens kézi játékpróbához a `run/` könyvtárban |
-| `.\Play.bat` | Nyolc tartós próba, 9 az első győzelem, W az Özvegy, R az Éghorgony, S a stronghold, 0 kilép |
+| `.\Play.bat` | Nyolc tartós próba, 9 az első győzelem, W az Özvegy, R az Éghorgony, S az erőd felszíne, B a belső út, 0 kilép |
 | `.\gradlew.bat -PclientTests -Pwidow prepareWidow` | Az Özvegy ellenőrzése és a próbavilág előkészítése |
 | `.\gradlew.bat -PclientTests -Pmigration runClientGameTest` | A helyben elérhető tesztvilágok másolatainak betöltése |
 | `.\gradlew.bat -PclientTests -Pdragon prepareDragon` | Az első győzelem ellenőrzése és a játék előtti sablon elkészítése |

@@ -79,6 +79,10 @@ public final class StrongholdTrial {
     }
 
     public static void run(ClientGameTestContext c) {
+        if (Boolean.getBoolean("echoes.inside")) {
+            InsideTrial.run(c);
+            return;
+        }
         TestWorldSave save;
         Camp camp;
         try (var world = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {

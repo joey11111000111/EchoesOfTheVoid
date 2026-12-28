@@ -11,10 +11,11 @@ def yard = providers.gradleProperty('yard').isPresent()
 def range = yard || providers.gradleProperty('range').isPresent()
 def dragon = providers.gradleProperty('dragon').isPresent()
 def widow = providers.gradleProperty('widow').isPresent()
-def stronghold = providers.gradleProperty('stronghold').isPresent()
+def inside = providers.gradleProperty('inside').isPresent()
+def stronghold = inside || providers.gradleProperty('stronghold').isPresent()
 def replayable = dragon || widow || stronghold
-def trial = stronghold ? 'Stronghold' : widow ? 'Widow' : dragon ? 'Dragon' : yard ? 'Yard' : range ? 'Range' : shore ? 'Shore' : peaks ? 'Peaks' : eternal ? 'Eternal' : spires ? 'Spires' : currents ? 'Currents' : 'Gardens'
-def worldName = [Stronghold:'Stronghold', Widow:'Deep Widow', Dragon:'First Victory', Yard:'Inverted Peaks IV', Range:'Inverted Peaks III', Shore:'Inverted Peaks II', Peaks:'Inverted Peaks', Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
+def trial = inside ? 'Inside' : stronghold ? 'Stronghold' : widow ? 'Widow' : dragon ? 'Dragon' : yard ? 'Yard' : range ? 'Range' : shore ? 'Shore' : peaks ? 'Peaks' : eternal ? 'Eternal' : spires ? 'Spires' : currents ? 'Currents' : 'Gardens'
+def worldName = [Inside:'Inside Stronghold', Stronghold:'Stronghold', Widow:'Deep Widow', Dragon:'First Victory', Yard:'Inverted Peaks IV', Range:'Inverted Peaks III', Shore:'Inverted Peaks II', Peaks:'Inverted Peaks', Eternal:'Eternal Current', Spires:'Wind Spire', Currents:'Void Currents', Gardens:'Whispering Gardens'][trial]
 def previewDir = 'run-' + trial.toLowerCase(Locale.ROOT)
 // A new loadout needs a fresh template even on machines with the first trial installed.
 def templateDir = previewDir + (widow ? '/template-cage' : '/template')
@@ -132,6 +133,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
 
     tasks.named('runClientGameTest') {
         systemProperty 'echoes.stronghold', stronghold.toString()
+        systemProperty 'echoes.inside', inside.toString()
         systemProperty 'echoes.placement', providers.gradleProperty('placement').isPresent().toString()
         systemProperty 'echoes.lens', providers.gradleProperty('lens').isPresent().toString()
         systemProperty 'echoes.widow', widow.toString()

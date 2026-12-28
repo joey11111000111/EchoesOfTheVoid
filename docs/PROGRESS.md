@@ -1,6 +1,16 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 28. · Stronghold
+## Legfrissebb állapot · 2026. december 28. · Az erőd fényfonalai
+
+**Játékpróba.** Tamás könnyen követte a jelzést, de már a felszínről közvetlenül a portál fölé tudott állni. A külső határt ezért 128-ról 96 blokkra vettük vissza. A belső útvonal hatótávja változatlan. Az első vonal túl kék és vázlatos volt. A kanyarokat ívek kötik össze, a Void Currentek szalagjain zöldes türkiz fény fut a cél felé. A távoli íveket ritkábban mintavételezzük, a látótéren kívülieket kihagyjuk.
+
+**B próba.** Az erőd távoli folyosójáról indul, hogy a felszíni keresés és a barkácsolás nélkül is végigpróbálható legyen a vezetés. A sima lencse a fejen van, az éjjellátós tartalék a leltárban, így azonos helyen összevethető a két látvány. Az S és a B sablonja külön marad.
+
+**Utolsó ellenőrzés.** Sikeres offline `-PclientTests -Pinside prepareInside`, `build checkPortalPath`, JAR- és gyorsindítási ellenőrzés. A B másolat újranyitásakor a felszerelés megmaradt. A portál 84 blokkra volt, a kliens 212 pontos utat talált áttörés nélkül. Az erődön kívül 97 blokknál nem volt jel, 95-nél volt. Megnéztük a sötét folyosó, az éjjellátásos lépcső és a szaggatott jel képeit.
+
+**Korlátok és következő lépés.** Egy erőd, egyjátékos Fabric, shader, VR és teljesítménymérés nélkül. Az S tábori próbát külön nem indítottuk újra. Tamás visszajelzése következik a későbbi bekapcsolásról, a színről és a mozgásról, különösen a kanyarokban.
+
+## Előzmény · 2026. december 28. · Stronghold
 
 Tamás elfogadta a négy zoomfokozatot (`c10fcec`). Az új [S próba](../README.md#s--stronghold-és-echo-lens) minden alkalommal friss másolatot nyit a természetes erőd közelében. Ennél az indításnál elmarad az automatikus receptosztás, mert Tamás az első Eye of Ender felvételekor szeretné ellenőrizni a feloldást. A táborban láda, munkapad, három bőr, távcső, 64 szem és ásófelszerelés vár.
 

@@ -18,9 +18,11 @@ echo    9    Elso sarkanygyozelem   * mindig uj *
 echo    W    A melyseg ozvegye   * mindig uj *
 echo    R    Gyozelem utan - Eghorgony es 64 gravititszilank   * mindig uj *
 echo    S    Stronghold - Echo Lens es receptkonyv   * mindig uj *
+echo    B    Stronghold belulrol - teljes felszereles   * mindig uj *
 echo    0    Kilepes
 echo.
-choice /C 1234567890WRS /N /M "Melyik vilagba indulsz? "
+choice /C 1234567890WRSB /N /M "Melyik vilagba indulsz? "
+if errorlevel 14 (call :inside & goto done)
 if errorlevel 13 (call :stronghold & goto done)
 if errorlevel 12 (call :widow -Preward & goto done)
 if errorlevel 11 (call :widow & goto done)
@@ -39,6 +41,14 @@ if not errorlevel 1 exit /b 0
 echo A proba nem indult el. A korabbi mentest nem irja felul az elokeszites.
 pause
 exit /b 1
+
+:inside
+if not exist "run-inside\template\level.dat" (
+    call gradlew.bat -PclientTests -Pinside prepareInside
+    if errorlevel 1 exit /b 1
+)
+call gradlew.bat --offline -PgardenPreview -Pinside runClient
+exit /b %errorlevel%
 
 :stronghold
 if not exist "run-stronghold\template\level.dat" (
