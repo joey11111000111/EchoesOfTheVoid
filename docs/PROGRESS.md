@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 28. · Blokklerakás
+## Legfrissebb állapot · 2026. december 28. · A lencse kezdő nagyítása
+
+Tamásnak a recept bevált, de a 4× kezdés túl erős volt. A C most minden lenyomáskor 2× nagyítással indul, a görgővel a korábbi 4×, 6× és 8× is elérhető. Így elsőre több látszik a környezetből.
+
+**Utolsó ellenőrzés.** Sikeres offline `-PclientTests checkZoom build`. A játék nélküli próba lefedte mind a négy fokozatot, a határokat, a tört görgetést, az átmenet közbeni irányváltást és az újrakezdést. A kameratesztet is frissítettük, játékot most nem indítottunk. A következő kézi próbán a 2× kezdés kényelméről várunk visszajelzést.
+
+## Előzmény · 2026. december 28. · Blokklerakás
 
 **Javítás.** Tamás az 1-es Inverted Peaks IV próbában munkapadot sem tudott letenni. Az arénavédelem a védett helyeken kívül is felülírta a tárgy használatát. A Fabric `ItemEvents.USE_ON` eseményénél a `PASS` kész eredmény, ezért a tárgy eredeti viselkedéséhez itt `null` kell. A védett helyen marad a tiltás.
 
