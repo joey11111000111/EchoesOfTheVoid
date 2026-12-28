@@ -1,6 +1,7 @@
 package hu.kovtamas.echoesofthevoid.client;
 
 import hu.kovtamas.echoesofthevoid.EchoesOfTheVoid;
+import hu.kovtamas.echoesofthevoid.LensZoom;
 import hu.kovtamas.echoesofthevoid.WindBloomSound;
 import hu.kovtamas.echoesofthevoid.VoidCurrents;
 import hu.kovtamas.echoesofthevoid.WhaleRenderer;
@@ -12,6 +13,7 @@ import hu.kovtamas.echoesofthevoid.MendingScreen;
 public final class EchoesClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        LensZoom.register();
         hu.kovtamas.echoesofthevoid.SkyAnchorModel.register();
         WindBloomSound.register();
         VoidCurrents.register();

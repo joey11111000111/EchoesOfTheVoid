@@ -2,6 +2,10 @@
 
 ## Legfrissebb állapot · 2026. december 28. · Echo Lens
 
+**Nagyítás.** A szabad kéz és a távcső szerepének megőrzése miatt az átállítható C nyomva tartásakor 4× az alap, görgetésre 6× vagy 8× is választható. A váltás 0,1 másodperc, az egér mozgása a látószöggel arányosan csökken. Felengedéskor a nagyítás megszűnik. Távcsőhasználatkor nincs kettős nagyítás.
+
+**Ellenőrzés.** A generált recept, a feloldás és a jutalom egyezett. Sikeres offline `-PclientTests checkZoom` a tört görgetésre, átmenetre, határokra és újrakezdésre. A tényleges kamera és egér kezelése még kipróbálandó. Következik a kizárólagos éjjellátás.
+
 **Recept.** Tamás elfogadta a három bőrből készült pántot és a két Eye of Ender közé tett távcsövet. Az első Eye of Ender feloldja a receptet, mert már az első portálkereséskor szükség lesz a lencsére. A tárgy és a recept azonosítója változatlan. Az adatgenerátort és a receptkönyvet együtt frissítettük.
 
 **Későbbi külön feladatok.** A portáltól 128 blokkon belül halvány egyenes jelzéssel indulunk, a strongholdban távolságtól függetlenül türkiz útvonal kövesse a járható folyosókat. Ha ez nem lehetséges, szaggatott halvány jel vezessen át az akadályon. A kétlépcsős keresés munkáját korlátozni kell, a helyi útvonal változásait építés, bontás és robbanás után is követni kell. A sárkány becsült pályája néhány másodpercre előre folyamatosan látszódjon, mert íj nélkül is hasznos. Ezek még nincsenek a játékban.

@@ -98,6 +98,14 @@ if (providers.gradleProperty('clientTests').isPresent()) {
             enableAssertions = true
         }
     }
+    tasks.register('checkZoom', JavaExec) {
+        group = 'verification'
+        description = 'Checks Echo Lens zoom steps and transitions without launching Minecraft.'
+        classpath = sourceSets.gametest.runtimeClasspath
+        mainClass = 'hu.kovtamas.echoesofthevoid.ZoomStepsTest'
+        enableAssertions = true
+    }
+
     tasks.register('checkCage', JavaExec) {
         group = 'verification'
         description = 'Checks cage geometry, combat bounds, animation timing and trail bounds without launching Minecraft.'

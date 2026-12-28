@@ -47,6 +47,8 @@ A Visszhanglencsét (Echo Lens) már az első End-utazás előtt elkészítheted
 | Bőr | Bőr | Bőr |
 | Eye of Ender | Távcső (Spyglass) | Eye of Ender |
 
+A sisak helyére felvett lencsével tartsd nyomva a **C** gombot a négyszeres nagyításhoz. A görgővel 4×, 6× és 8× között válthatsz. Közben az egér finomabban céloz, a gyorshelyed változatlan marad. Felengedéskor visszatér a normál látószög. A billentyűt a játék vezérlési beállításaiban átállíthatod.
+
 ## Az első sárkánygyőzelem · ismételhető próba
 
 A [Play.bat](Play.bat) **9-es** pontja minden alkalommal a győzelem előtti állapotból indít. A sárkány a kilátó előtt lebeg, egy életponttal. Mind a tíz kristály eltűnt. Az Echo Lens és az elytra rajtad van, a Quick Charge III-as nyílpuska töltve, a másik kezedben 64 rakéta. Minden rakétában hét tűzijátékcsillag van, a repülési idő 1. A sárkány törzsét célozd. A szárnyvég találata túl messze lehet a testtől.

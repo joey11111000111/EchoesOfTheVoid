@@ -1,6 +1,7 @@
 {
   "required": true,
   "package": "hu.kovtamas.echoesofthevoid.client.mixin",
-  "client": ["LocalPlayerMixin", "AnchorFovMixin", "InventoryBounds", "WidowMusicMixin"],
+  "client": ["LocalPlayerMixin", "AnchorFovMixin", "InventoryBounds", "WidowMusicMixin",
+    "LensCameraMixin", "LensMouseMixin"],
   "injectors": { "defaultRequire": 1 }
 }
