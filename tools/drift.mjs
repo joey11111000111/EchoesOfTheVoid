@@ -33,8 +33,8 @@ sprite('entity/equipment/humanoid/echo_lens',dot=>{
         dot(x+i,11+y,ink[[[1,5,5,1],[5,8,7,5],[1,6,5,1]][y][i]])
 },64,32)
 json(assets+'equipment/echo_lens',{layers:{humanoid:[{texture:'echoes_of_the_void:echo_lens'}]}})
-recipe('echo_lens',{S:'echoes_of_the_void:sky_silk',G:'minecraft:glass',P:'minecraft:ender_pearl'},
-    ['SSS','GPG'],'echoes_of_the_void:sky_silk')
+recipe('echo_lens',{L:'minecraft:leather',E:'minecraft:ender_eye',S:'minecraft:spyglass'},
+    ['LLL','ESE'],'minecraft:ender_eye')
 icon('drift_boots', [
 '                ',
 '                ',

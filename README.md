@@ -40,12 +40,12 @@ Az End teljes területén az első győzelem oldja fel a természetes Void Curre
 
 A [Play.bat](Play.bat) mind a tíz próbájában belépéskor megkapod a mod mind a hét munkapados receptjét, korábban elkezdett világban is. Nyisd ki a munkapadnál a zöld könyvet. Ha csak az alapanyagokból éppen elkészíthető tárgyakat látod, kapcsold ki a szűrőt. A normál világok receptfeloldása változatlan.
 
-A visszhanglencséhez (Echo Lens) két egymás melletti csillagnádból (Star Reed) készíts egy égselymet (Sky Silk). Ismételd meg még kétszer, majd töltsd ki a munkapad két sorát.
+A Visszhanglencsét (Echo Lens) már az első End-utazás előtt elkészítheted. A receptet normál játékban az Eye of Ender megszerzése oldja fel. A munkapadon két egymás alatti sort tölts ki.
 
 | Bal | Közép | Jobb |
 | --- | --- | --- |
-| Égselyem | Égselyem | Égselyem |
-| Üvegblokk | Endergyöngy | Üvegblokk |
+| Bőr | Bőr | Bőr |
+| Eye of Ender | Távcső (Spyglass) | Eye of Ender |
 
 ## Az első sárkánygyőzelem · ismételhető próba
 
@@ -167,7 +167,7 @@ A [Play.bat](Play.bat) menüjében válaszd a 7-est. A konzol maradjon nyitva. A
 1. Nézz vízszintesen a világító sáv mentén, sétálj le a peremről, majd zuhanás közben nyomj Shift + Space-t, majd engedd fel a Shiftet.
 2. Célozd meg a fölfelé futó szalagok közös tengelyét. A ferde termik közepét emelkedés közben is kövesd. A teljes szélességükben szabad void fölötti termikek Y=0-ról indulnak, a többiek Y=12-ről. Az alsó határon az emelés még nulla. A következő 20 blokkban erősödik, Y=200 fölött fokozatosan gyengül és Y=235-nél elfogy. A széleken is gyengébb. Ha messze a következő termik, gyűjts magasságot egy széles ívvel. Fentről messzebbre látszanak a szalagok is.
 3. A vízszintes szalagok közé bárhol berepülhetsz. Fordulj a fények mozgásának irányába, nézz vízszintesen és kövesd a kanyarokat. A teljes erejű sodrás közepén megtartod a magasságod. Oldalt bármikor kisorolhatsz. A Shiftet nyomva tartva mindkét fajta rásegítést elengedheted.
-4. Az Echo Lens láthatóvá teszi a szelet, a repülés erejét nem módosítja. A sisak helyére kerül. A recept felső sora három Sky Silk, az alatta lévő üveg, endergyöngy, üveg.
+4. Az Echo Lens láthatóvá teszi a szelet, a repülés erejét nem módosítja. A sisak helyére kerül. A [recepthez](#receptkönyv-és-echo-lens) három bőr, két Eye of Ender és egy távcső kell.
 
 | A szalagok színe | Mit látsz? |
 |---|---|

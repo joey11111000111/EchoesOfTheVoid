@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 19.
+## Legfrissebb állapot · 2026. december 28. · Echo Lens
+
+**Recept.** Tamás elfogadta a három bőrből készült pántot és a két Eye of Ender közé tett távcsövet. Az első Eye of Ender feloldja a receptet, mert már az első portálkereséskor szükség lesz a lencsére. A tárgy és a recept azonosítója változatlan. Az adatgenerátort és a receptkönyvet együtt frissítettük.
+
+**Későbbi külön feladatok.** A portáltól 128 blokkon belül halvány egyenes jelzéssel indulunk, a strongholdban távolságtól függetlenül türkiz útvonal kövesse a járható folyosókat. Ha ez nem lehetséges, szaggatott halvány jel vezessen át az akadályon. A kétlépcsős keresés munkáját korlátozni kell, a helyi útvonal változásait építés, bontás és robbanás után is követni kell. A sárkány becsült pályája néhány másodpercre előre folyamatosan látszódjon, mert íj nélkül is hasznos. Ezek még nincsenek a játékban.
+
+## Előzmény · 2026. december 19.
 
 **A második optimalizálási kör elkészült.** Hat helyi commit, változatlan modverzió és mentési formátum. A természetes termikek helyét, dőlését, méretét vagy hiányát a következő megújulásig őrizzük, mert közben csak a koruk változik. A szálanként legfeljebb 256 bejegyzés világfüggetlen. A terep és a játékban létrehozott áramlatok adatai továbbra is külön érvényesülnek.
 

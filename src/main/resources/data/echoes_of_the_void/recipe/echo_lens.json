@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "S": "echoes_of_the_void:sky_silk",
-    "G": "minecraft:glass",
-    "P": "minecraft:ender_pearl"
+    "L": "minecraft:leather",
+    "E": "minecraft:ender_eye",
+    "S": "minecraft:spyglass"
   },
   "pattern": [
-    "SSS",
-    "GPG"
+    "LLL",
+    "ESE"
   ],
   "result": {
     "id": "echoes_of_the_void:echo_lens",
