@@ -278,7 +278,7 @@ final class CurrentRibbons {
     }
 
     /** Two translucent quads per step, fading from a bright spine to both edges. */
-    static final class Strip {
+    static class Strip {
         final VertexConsumer out;
         final PoseStack.Pose pose;
         final int rgb;
