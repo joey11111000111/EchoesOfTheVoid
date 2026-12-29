@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Sky Anchor és Nacre
+## Legfrissebb állapot · 2026. december 29. · Bontás lebegés közben
+
+Tamás építkezés közben a talajon megszokott bontási sebességet szeretné. A Player.getDestroySpeed egyetlen onGround ellenőrzésénél mindkét oldalon kihagyjuk az öttel osztást, ha a Sky Anchor tartja a játékost. A valódi talajérintés, a víz, a szerszámok, a hatások és a párbaj szabályai változatlanok. A [Nacre](BLOCK-REVIEW.md) ötödik hangpróbája lágyabb indítású, a korábbi mély koppanás nélkül.
+
+Az offline `-PclientTests verifyFieldIndexTest build` sikerült. A Minecraft 26.1.2 bájtkódjában ellenőriztük a hívást és az osztást, a JAR-ban a mixint és 20 monó, 48 kHz-es Nacre hangot. Az AnchorTrial új kliens- és szerveroldali Diamond Pickaxe ellenőrzése Stone és Dirt blokkokra lefordult, játékot nem indítottunk. Következő R próbán a bontási sebességet és a lebegő tárgyakat is ellenőrizni kell. Az új hangok visszajelzése után új beszélgetésben folytatható a második kör.
+
+## Előzmény · 2026. december 29. · Sky Anchor és Nacre
 
 Tamás most a lebegést választotta. Egy későbbi Gravity Well szerepét nem kell fenntartani, ha egy másik megoldás elegendő. A játékos bontásakor a Block.dropResources által a mezőben létrehozott tárgyak kis lendülettel megállnak. Az aktív párbaj belsejében ez szünetel. A szerver menthető címkével különbözteti meg a tárgyakat, a normál felvétel és élettartam megmaradt. Az eldobott tárgyakkal nem olvadnak össze. Csak a megjelölt tárgyak keresnek helyi mezőt, az utolsó mező megszűnésekor újra leesnek. A más útvonalon keletkező tárgyak, például egy láda tartalma, nem részei a védelemnek.
 
