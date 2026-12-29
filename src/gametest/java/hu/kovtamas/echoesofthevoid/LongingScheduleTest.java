@@ -62,17 +62,21 @@ public final class LongingScheduleTest {
 
         var clock = new LongingSchedule();
         var rng = new Rolls(0);
+        int victoryDelay = 12 * 20;
         clock.afterDuel(start, false);
         assert !clock.ready(start, false, min, max, rng);
-        assert !clock.ready(start + 120, false, min, max, rng);
-        clock.afterDuel(start + 200, true);
-        assert !clock.ready(start + 319, false, min, max, rng);
-        assert clock.ready(start + 320, false, min, max, rng);
-        assert !clock.ready(start + 321, true, min, max, rng);
-        clock.afterDuel(start + 400, true);
+        assert !clock.ready(start + victoryDelay, false, min, max, rng);
+        long won = start + victoryDelay + 1;
+        clock.afterDuel(won, true);
+        for (int tick = 0; tick < victoryDelay; tick++)
+            assert !clock.ready(won + tick, false, min, max, rng);
+        assert clock.ready(won + victoryDelay, false, min, max, rng);
+        assert !clock.ready(won + victoryDelay + 1, true, min, max, rng);
+        long cancelled = won + victoryDelay + 2;
+        clock.afterDuel(cancelled, true);
         clock.cancelVictory();
-        assert !clock.ready(start + 520, false, min, max, rng);
+        assert !clock.ready(cancelled + victoryDelay, false, min, max, rng);
         assert rng.entries == 0;
-        System.out.println("Longing: 1/10 immediate, 9-14 min silence, victory cue after 120 ticks");
+        System.out.println("Longing: 1/10 immediate, 9-14 min silence, victory cue after " + victoryDelay + " ticks");
     }
 }

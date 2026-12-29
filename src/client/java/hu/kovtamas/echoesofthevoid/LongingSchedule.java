@@ -4,7 +4,7 @@ import java.util.random.RandomGenerator;
 
 /** One opening roll per level. Brief trips across the biome border keep the same deadline. */
 final class LongingSchedule {
-    static final int VICTORY_DELAY = 6 * 20;
+    static final int VICTORY_DELAY = 12 * 20;
     private enum Phase { FIRST_VISIT, NEEDS_DELAY, WAITING, VICTORY }
     private Phase phase = Phase.FIRST_VISIT;
     private long due;

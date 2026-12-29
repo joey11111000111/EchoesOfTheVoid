@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Tartósabb pajzs és aranyalma a W próbában
+## Legfrissebb állapot · 2026. december 29. · Hosszabb csend az Özvegy után
+
+Tamás a W próba után így értékelte a harcot. „Elégedett vagyok az új boss fight-al, szerintem sokkal jobb lett.” A két zene között viszont kevésnek érezte a szünetet. Győzelemkor a *Cage* leállásától a *Longing* kezdetéig 6 helyett 12 másodperc (240 játékütem) telik el. Így a győzelmi animáció után is marad néhány másodperc zenei csend. A harc és a tájzene szokásos időzítése változatlan.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests checkMusic build` sikerült. A célzott teszt a teljes várakozást és az indulás ütemét ellenőrzi. A Minecraft zenekezelőjével és szimulált hangkimenettel mindkét harci szakaszban csak győzelemkor indult a *Longing* a 240. ütemben. A W játékpróba időkorlátja is követi az új késleltetést. Játékot nem indítottunk. A következő győzelemnél Tamás visszajelzése alapján derül ki, hogy elég hosszú-e a szünet.
+
+## Előzmény · 2026. december 29. · Tartósabb pajzs és aranyalma a W próbában
 
 Tamás elsőre elesett az átdolgozott harcban. „Eltört a pajzs, még mielőtt a lebegős fázishoz eljutottam volna.” A W friss másolatában az első belépéskor Unbreaking III kerül a pajzsra, az íj mellé a 7-es gyorshelyre pedig 64 sima aranyalma. Így a meglévő közös sablon is használható, az R próba, a korábbi menetek és a harc nehézségi beállításai változatlanok. Halál után ugyanabban a menetben a készlet továbbra sem töltődik újra.
 

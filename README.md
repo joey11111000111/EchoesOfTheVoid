@@ -100,7 +100,7 @@ Az End betöltése után a biom első felkeresésekor 10% az esélye, hogy a *Lo
 - *What the Sea Remembers* – `/playsound echoes_of_the_void:music.sea_memory music @s`
 - *Soundings – Returning Tide* (eredeti) – `/playsound echoes_of_the_void:music.soundings music @s`
 
-Az Özvegy elleni harc alatt végig a *Cage* szól. A lebegés kezdetén megszakítás nélkül folytatódik, győzelemkor és vereségkor leáll. Ha győztél és a biomban maradsz, körülbelül 6 másodperc múlva elindul a *Longing*. A *Cage* külön is meghallgatható a `/playsound echoes_of_the_void:music.battle_in_the_cage music @s` paranccsal.
+Az Özvegy elleni harc alatt végig a *Cage* szól. A lebegés kezdetén megszakítás nélkül folytatódik, győzelemkor és vereségkor leáll. Ha győztél és a biomban maradsz, körülbelül 12 másodperc múlva elindul a *Longing*. A *Cage* külön is meghallgatható a `/playsound echoes_of_the_void:music.battle_in_the_cage music @s` paranccsal.
 
 <details>
 <summary>Hajógyár és elytrajavítás</summary>
