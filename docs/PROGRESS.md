@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Cage
+## Legfrissebb állapot · 2026. december 29. · A Cage hangereje
+
+Tamás a párbaj alatt kicsit hangosabb zenét kért. Az eredeti FLAC-ból újra elkészítettük a játékbeli másolatot a korábbi 1,6 dB-es halkítás nélkül. Az időzítés, a lecsengés és a többi hang változatlan. Az új változat −16,0 LUFS, a valódi csúcsszint −1,1 dBTP.
+
+**Ellenőrzés és következő lépés.** Az offline `jar` sikerült, a Minecraft JOrbis olvasója a csomagból végig dekódolta a 177,8 másodpercet. Játékban még nem hallgattuk meg. A következő W próbán a zene és a harci hangok aránya a kérdés.
+
+## Előzmény · 2026. december 29. · Cage
 
 Tamás a *Cage* című új felvételt szeretné kipróbálni az Özvegy ellen. A korábbi harci zene helyére került, a hangesemény azonosítója és a lejátszás menete változatlan. Így ugyanabban a párbajban összehasonlítható a két változat hangulata. A harci lemez kérdése továbbra is nyitott.
 
