@@ -1,6 +1,14 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Egyetlen zene a ketrecharcban
+## Legfrissebb állapot · 2026. december 29. · Újabb párbaj a W próbában
+
+Tamás a győzelem után a következő harc hozzávalóit kereste. „Repkedek már egy ideje, de bálnán kívül eddig egyetlen spirit állatot sem láttam”. A közös W/R sablonban a `spawn_mobs` hamis volt. Ezt a dagályőz és a harangrák megjelenése ellenőrzi, a bálna külön útvonalakon jelenik meg.
+
+A W friss másolatában az első belépéskor engedélyezzük a lények megjelenését, a szörnyek természetes megjelenését külön tiltjuk. Így a következő párbajhoz újra lehet gyűjteni, és az Endermanek továbbra sem zavarják a harcot. A meglévő sablon is használható. Az R próba, a korábbi mentések és az állatok általános megjelenési feltételei változatlanok. A [README](../README.md) a már elkezdett W menethez is megadja a két parancsot.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests build compileGametestJava` sikerült. Játék nélkül ellenőriztük a W és R indítási argumentumait. A sablon szabályainak másolatán a belépéskor futó beállításokat a Minecraft saját szabálykezelőjével kipróbáltuk. Visszaolvasáskor a W-ben csak a két kijelölt érték változott, az R-ben egyik sem. Az állatok tényleges megjelenését most nem próbáltuk játékban. A következő W bejáráson az a kérdés, mennyire könnyű megtalálni mindkét fajt a ketrec közelében.
+
+## Előzmény · 2026. december 29. · Egyetlen zene a ketrecharcban
 
 Tamás a teljes harcra egy hosszabb *Battle in the Cage* felvételt választott. A kliens végig ugyanazt a zenét kéri, így a lebegés kezdetén is folytatódik a lejátszás. Hosszabb párbajban a szám ismétlődhet. Az Özvegy legyőzésekor és a játékos halálakor leáll. A két korábbi rész hangfájlját és hangeseményét eltávolítottuk a modból.
 

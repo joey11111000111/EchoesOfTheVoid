@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +39,12 @@ public final class EchoesOfTheVoid implements ModInitializer {
         var pos = HangingCage.center(PeakRoutes.at(-1588,6991));
         if (!end.getBlockState(pos).is(GardenContent.BASIN)) return;
         boolean reward=Boolean.getBoolean("echoes.rewardPreview");
+        // W and R share a no-spawn template. Only W needs wildlife for another duel.
+        if (!reward) {
+            var rules = end.getGameRules();
+            rules.set(GameRules.SPAWN_MONSTERS, false, end.getServer());
+            rules.set(GameRules.SPAWN_MOBS, true, end.getServer());
+        }
         player.connection.teleport(player.getX(),player.getY(),player.getZ(),0,reward ? 1 : 12);
         player.addTag("echoes.basinReady");
         if (!reward || player.entityTags().contains("echoes.rewardReady")) return;

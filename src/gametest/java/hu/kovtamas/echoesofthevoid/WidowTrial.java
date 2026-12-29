@@ -34,6 +34,7 @@ public final class WidowTrial {
             var server=world.getServer();
             server.runCommand("difficulty normal");
             server.runCommand("gamerule minecraft:keep_inventory true");
+            // Keep the shared template quiet. W enables wildlife on first join, R keeps this setting.
             server.runCommand("gamerule minecraft:spawn_mobs false");
             Victory.unlock(c,server);
             var spawn=B.north(3);

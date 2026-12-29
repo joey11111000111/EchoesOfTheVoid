@@ -26,7 +26,11 @@ Indítsd el a [Play.bat](Play.bat) fájlt és nyomd meg a **W** billentyűt. A s
 
 **R – Éghorgony kipróbálása a győzelem után.** A [Play.bat](Play.bat) R gombja minden alkalommal a W sablon friss másolatát nyitja meg. Az Éghorgony a medence tetején áll. Jobb kattintással rögtön megnyithatod a menüjét. A felszerelésed mellé 64 gravititszilánkot és egy Echo Lenst kapsz. A perem megtekintéséhez vedd fel a lencsét a sisak helyére.
 
-A próbában normál nehézségű túlélő mód, bekapcsolt esési sérülés, megtartott felszerelés és kikapcsolt természetes mobmegjelenés vár. A szigeten a sárkányt egyszer már legyőztük. Mind a négy gyémántpáncéldarabon Protection IV van. A pajzs a másik kézben, a két Sharpness V-ös gyémántfegyver, a 64 aranyrépa, a 16 endergyöngy és az első 64 repülési rakéta a gyorselérési sávban van. A Power V-ös íj a 6-os gyorshelyre került. Az elytrát, a második 64 rakétát és a két 64-es köteg nyilat a leltár első sorában találod. A repülés választható. A lencsét bátran otthon hagyhatod.
+A W próbában a békés állatok megjelenhetnek, a szörnyek természetes megjelenése ki van kapcsolva. Így a következő párbajhoz is összegyűjtheted a hozzávalókat. Az R próbában a természetes mobmegjelenés továbbra is ki van kapcsolva.
+
+Korábbi W mentésben előbb a `/gamerule minecraft:spawn_monsters false`, majd a `/gamerule minecraft:spawn_mobs true` paranccsal állíthatod be ugyanezt. A dagályőzet a magas fennsíkokon, a harangrákot fedett üregekben keresd. Időzz a talaj közelében, mert a játék néhány másodpercenként a közeledben keres megfelelő helyet az állatoknak.
+
+A próbában normál nehézségű túlélő mód, bekapcsolt esési sérülés és megtartott felszerelés vár. A szigeten a sárkányt egyszer már legyőztük. Mind a négy gyémántpáncéldarabon Protection IV van. A pajzs a másik kézben, a két Sharpness V-ös gyémántfegyver, a 64 aranyrépa, a 16 endergyöngy és az első 64 repülési rakéta a gyorselérési sávban van. A Power V-ös íj a 6-os gyorshelyre került. Az elytrát, a második 64 rakétát és a két 64-es köteg nyilat a leltár első sorában találod. A repülés választható. A lencsét bátran otthon hagyhatod.
 
 **A párbaj kezdetén a ketrec bezárul.** Mindenki a medence közelében, a küzdőtéren készüljön fel. Aki csak nézné, a négy különálló lelátó egyikéről figyelhet. A harc végéig a belső térben a saját Éghorgonyod hatása szünetel, akkor is, ha a mező kívülről nyúlik be. A kitéréshez nem kell lépcsőkkel számolnod a központi emelvényen kívül. A ketrec alatt a void van. Kilépés előtt állj szilárd talajra. Megszakított harc után a felajánlások megmaradnak.
 
