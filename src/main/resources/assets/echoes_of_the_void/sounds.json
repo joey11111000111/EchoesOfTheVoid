@@ -1,4 +1,34 @@
 {
+  "block.shale.step": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": ["echoes_of_the_void:shale_step1", "echoes_of_the_void:shale_step2",
+               "echoes_of_the_void:shale_step3", "echoes_of_the_void:shale_step4"]
+  },
+  "block.reefstone.step": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": ["echoes_of_the_void:reefstone_step1", "echoes_of_the_void:reefstone_step2",
+               "echoes_of_the_void:reefstone_step3", "echoes_of_the_void:reefstone_step4"]
+  },
+  "block.nacre.place": {
+    "subtitle": "subtitles.block.generic.place",
+    "sounds": ["echoes_of_the_void:nacre_place1", "echoes_of_the_void:nacre_place2",
+               "echoes_of_the_void:nacre_place3", "echoes_of_the_void:nacre_place4"]
+  },
+  "block.nacre.break": {
+    "subtitle": "subtitles.block.generic.break",
+    "sounds": ["echoes_of_the_void:nacre_break1", "echoes_of_the_void:nacre_break2",
+               "echoes_of_the_void:nacre_break3", "echoes_of_the_void:nacre_break4"]
+  },
+  "block.nacre.hit": {
+    "subtitle": "subtitles.block.generic.hit",
+    "sounds": ["echoes_of_the_void:nacre_hit1", "echoes_of_the_void:nacre_hit2",
+               "echoes_of_the_void:nacre_hit3", "echoes_of_the_void:nacre_hit4"]
+  },
+  "block.nacre.fall": {
+    "subtitle": "subtitles.block.generic.fall",
+    "sounds": ["echoes_of_the_void:nacre_fall1", "echoes_of_the_void:nacre_fall2",
+               "echoes_of_the_void:nacre_fall3", "echoes_of_the_void:nacre_fall4"]
+  },
   "block.strandstone.step": {
     "subtitle": "subtitles.block.generic.footsteps",
     "sounds": ["echoes_of_the_void:strandstone_step1", "echoes_of_the_void:strandstone_step2",

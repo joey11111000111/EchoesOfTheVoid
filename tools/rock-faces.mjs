@@ -30,21 +30,27 @@ export function rockFaces(name) {
                     }
                 }
             } else if (name==='reefstone') {
-                // Irregular porous limestone under a thin green crust.
-                const cells=Array.from({length:23},()=>[rand()*16,rand()*16,rand()*3-1.5])
+                // Broad ledges with a pale upper rim and a few recessed cavities.
+                const ledges=[
+                    [[-2,3,7,3],[8,7,6,3],[0,13,5,3],[12,15,4,2]],
+                    [[3,1,6,3],[11,5,6,3],[3,9,5,3],[9,14,7,2]],
+                    [[9,2,7,3],[1,6,6,3],[10,10,5,3],[3,14,5,3]],
+                    [[0,2,5,3],[7,6,5,3],[15,9,6,3],[5,13,7,3]]
+                ]
                 fill((x,y)=>{
-                    let tint=3.6+rand()*1.5
-                    for(const [a,b,z] of cells) {
-                        const dx=Math.abs(x-a), dy=Math.abs(y-b)
-                        tint+=.78*z*Math.max(0,1-Math.hypot(Math.min(dx,16-dx),Math.min(dy,16-dy))/3.7)
+                    let tone=2
+                    for(const [a,b,w,h] of ledges[v]){
+                        const dx=Math.abs(x-a), dy=(y-b+24)%16-8
+                        const r=(Math.min(dx,16-dx)/w)**2+((dy+.5*Math.sin(x*phase*2))/h)**2
+                        if(r<1) tone=dy<0 && r>.60 && x%5!==v ? 5 : dy<-.3 ? 4 : 3
                     }
-                    return pick(reef,Math.min(5,tint-1.08))
+                    if(rand()<.13) tone += rand()<.6 ? -1 : 1
+                    return reef[tone]
                 })
-                for(let j=0;j<14;j++){
-                    const x=Math.floor(rand()*15), y=Math.floor(rand()*15)
-                    dot(x,y,reef[j%3===0?0:1])
-                    if(rand()<.55)dot(x+1,y,reef[2])
-                    dot(x,y+1,reef[rand()<.65?4:5])
+                for(const [x,y] of [[2+v,4+v],[11-v,11-v]]){
+                    dot(x,y,reef[1]); dot(x+1,y,reef[1])
+                    dot(x,y+1,reef[1]); dot(x+1,y+1,reef[3])
+                    dot(x,y+2,reef[4])
                 }
             } else if (name==='nacre') {
                 // Keep the edge phase shared between shells, vary the growth lines inside.

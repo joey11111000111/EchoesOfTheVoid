@@ -22,11 +22,12 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
 final class GardenContent {
-    static final Block SHALE = stone("violet_shale", 0);
-    static final Block DEEP = stone("deep_shale", 0);
+    private static final SoundType SHALE_SOUND = withStep(SoundType.DEEPSLATE, "shale");
+    static final Block SHALE = stone("violet_shale", 0, SHALE_SOUND);
+    static final Block DEEP = stone("deep_shale", 0, SHALE_SOUND);
     static final Block STRAND = stone("strandstone", 3, withStep(SoundType.DEEPSLATE, "strandstone"));
-    static final Block OPAL = stone("frost_opal", 8);
-    static final Block GLASS = stone("tideglass", 14);
+    static final Block OPAL = stone("frost_opal", 8, SoundType.AMETHYST);
+    static final Block GLASS = stone("tideglass", 14, SoundType.AMETHYST);
     static final Block EDDY = block("eddy_glass", EddyGlass::new, BlockBehaviour.Properties.of()
             .noOcclusion().strength(1.2f).sound(SoundType.AMETHYST).lightLevel(s -> 4)
             .isViewBlocking((s,l,p)->false).isSuffocating((s,l,p)->false).isValidSpawn((s,l,p,t)->false));
@@ -71,20 +72,19 @@ final class GardenContent {
             .sound(SoundType.AMETHYST).strength(1.3f)
             .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)?15:10));
 
-    private static Block stone(String name, int light) {
-        return stone(name, light, light >= 8 ? SoundType.AMETHYST : SoundType.DEEPSLATE);
-    }
-
     private static Block stone(String name, int light, SoundType sound) {
         return block(name, Block::new, BlockBehaviour.Properties.of().strength(1.7f, 6)
                 .sound(sound)
                 .lightLevel(state -> light));
     }
 
+    private static SoundEvent blockSound(String path) {
+        var key = id("block." + path);
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, key, SoundEvent.createVariableRangeEvent(key));
+    }
+
     private static SoundType withStep(SoundType base, String material) {
-        var key = id("block." + material + ".step");
-        var step = Registry.register(BuiltInRegistries.SOUND_EVENT, key, SoundEvent.createVariableRangeEvent(key));
-        return new SoundType(base.getVolume(), base.getPitch(), base.getBreakSound(), step,
+        return new SoundType(base.getVolume(), base.getPitch(), base.getBreakSound(), blockSound(material + ".step"),
                 base.getPlaceSound(), base.getHitSound(), base.getFallSound());
     }
 
@@ -93,7 +93,8 @@ final class GardenContent {
     static final Block MOSS = block("mist_moss", Block::new, BlockBehaviour.Properties.of()
             .strength(0.55f).sound(SoundType.MOSS));
     static final Block NACRE = block("nacre", Block::new, BlockBehaviour.Properties.of()
-            .strength(1.2f).sound(withStep(SoundType.AMETHYST, "nacre")));
+            .strength(1.2f).sound(new SoundType(1, 1, blockSound("nacre.break"), blockSound("nacre.step"),
+                    blockSound("nacre.place"), blockSound("nacre.hit"), blockSound("nacre.fall"))));
     static final Block PEARL = block("tide_pearl", Block::new, BlockBehaviour.Properties.of()
             .strength(0.65f).sound(SoundType.AMETHYST_CLUSTER).lightLevel(state -> 14));
     static final Block PETAL = block("dusk_petal", Block::new, BlockBehaviour.Properties.of()
@@ -104,7 +105,7 @@ final class GardenContent {
     static final Block KELP = block("sky_kelp", GardenPlant::new, plant().sound(SoundType.WEEPING_VINES)
             .lightLevel(s -> s.getValue(GardenPlant.LIT) ? 8 : 0));
     static final Block REEF = block("reefstone", Block::new, BlockBehaviour.Properties.of()
-            .strength(1.3f).sound(SoundType.MOSS));
+            .strength(1.3f).sound(withStep(SoundType.MOSS, "reefstone")));
     static final Block WELL = block("wind_bloom", WindBloom::new, BlockBehaviour.Properties.of()
             .strength(1.4f).sound(SoundType.AMETHYST).lightLevel(state -> 14));
     static final Block HEART = block("gale_heart", GaleHeart::new, BlockBehaviour.Properties.of()
