@@ -1,6 +1,10 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Az Éghorgony ikonja
+## Legfrissebb állapot · 2026. december 29. · Blokkok közös felülvizsgálata
+
+Az [első hat blokk](BLOCK-REVIEW.md) előnézete és öt lépéshangpárja elkészült. Ellenőriztük a modelleket, a recepteket, a bontást, a világképzést és a széltorony alapzatát, valamint a hangfájlokban a nyolc lépést és a szünetet. Az összehasonlítás helyi, a kockák árnyalása szemléltető, a hangok játékbeli térhatása és hangereje még nem ítélhető meg. A mod változatlan. Következik Tamás visszajelzése az első körről. A korábbi R próba nyitott kérdése megmarad.
+
+## Előzmény · 2026. december 29. · Az Éghorgony ikonja
 
 Tamás a Visszhanglencse nélkül is látni szeretné, hogy a mezőben van-e. A jobb felső hatássorban és a leltárban a horgony képe jelzi a mezőt. A játékos lábának aktuális helye számít, a talajon is. Belépéskor és kilépéskor az ikon azonnal vált. A külső határtól két blokkon belül, a kétblokkos határt is beleértve, másodpercenként egyszer 48% és 100% között pulzál a kép. A keret állandó. Az aktív párbaj területén a saját horgony jelzése szünetel. A bálna jelzése és a horgony külön helyet kap.
 
