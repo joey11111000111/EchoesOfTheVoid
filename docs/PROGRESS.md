@@ -1,6 +1,10 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Wind Spire és az első öt anyag
+## Legfrissebb állapot · 2026. december 29. · Nacre és Reefstone
+
+A [felülvizsgálat](BLOCK-REVIEW.md) harmadik változatában bekerültek a B lépések, a Nacre öt saját hangja és a kevésbé szemcsés Reefstone. A Nacre textúrája elfogadva. Az offline `-PclientTests compileGametestJava build` sikerült, a JAR hét eseményének 28 hangját dekódoltuk (monó, 48 kHz), a négy Reefstone-képet összevetettük a forrással. Játékindítás nélkül a hangerő és a térhatás még nyitott. A mentésmásolatos ellenőrzés továbbra is hátravan. Következik a Nacre hangjainak és a Reefstone textúrájának elbírálása, majd új chatben a második kör.
+
+## Előzmény · 2026. december 29. · Wind Spire és az első öt anyag
 
 A [blokklista](BLOCK-REVIEW.md) tartalmazza Tamás döntéseit és indokaikat. Aetherstone helyett Nacre, régi azonosítókhoz Fabric-aliasok, Reefstone csákánycímke, Strandstone és Nacre saját lépések. Az Abyssal Shale, Reefstone és Nacre négy-négy előre elkészített modellt használ, új ütemenkénti munka nélkül.
 
