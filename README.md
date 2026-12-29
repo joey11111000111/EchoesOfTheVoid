@@ -92,10 +92,7 @@ A harmadik és a negyedik próba rajthelyére az `/execute in minecraft:the_end 
 - *What the Sea Remembers* – `/playsound echoes_of_the_void:music.sea_memory music @s`
 - *Soundings – Returning Tide* (eredeti) – `/playsound echoes_of_the_void:music.soundings music @s`
 
-Az Özvegy harcában a *Battle in the Cage* első része indul el. Amikor te is lebeghetsz, a második részre vált. Győzelemkor és vereségkor a harci zene leáll.
-
-- *Early Stage* – `/playsound echoes_of_the_void:music.cage_early music @s`
-- *Final Stage* – `/playsound echoes_of_the_void:music.cage_final music @s`
+Az Özvegy elleni harc alatt végig a *Battle in the Cage* szól. A lebegés kezdetén megszakítás nélkül folytatódik, győzelemkor és vereségkor leáll. Külön is meghallgathatod a `/playsound echoes_of_the_void:music.battle_in_the_cage music @s` paranccsal.
 
 <details>
 <summary>Hajógyár és elytrajavítás</summary>
@@ -265,4 +262,4 @@ Tartós tesztvilág a `run/saves/` alá kerülhet. A normál Minecraft-profilok 
 
 Ha a próba mentése még hiányzik, az indító előbb lefuttatja a kiválasztott világ előkészítését. Ez új világot hoz létre, bejárja, újranyitja, ellenőrzi a felszerelést és a szabályokat, majd az első indításhoz lemásolja. Létező próbamappát nem ír felül. A mentést és a többi modot a Git nem tárolja.
 
-Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/widow.mjs`, a `node tools/ebb.mjs`, a `node tools/whale-reply.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/reef.mjs`, a `node tools/soundings.mjs` és a `node tools/sea-memory.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A Battle in the Cage mindkét része kész Ogg Vorbis felvétel. A normál fordításhoz egyik eszköz sem szükséges.
+Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/widow.mjs`, a `node tools/ebb.mjs`, a `node tools/whale-reply.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/reef.mjs`, a `node tools/soundings.mjs` és a `node tools/sea-memory.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A Battle in the Cage kész Ogg Vorbis felvétel. A normál fordításhoz egyik eszköz sem szükséges.

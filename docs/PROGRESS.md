@@ -1,6 +1,14 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · A harangdallam eltávolítása
+## Legfrissebb állapot · 2026. december 29. · Egyetlen zene a ketrecharcban
+
+Tamás a teljes harcra egy hosszabb *Battle in the Cage* felvételt választott. A kliens végig ugyanazt a zenét kéri, így a lebegés kezdetén is folytatódik a lejátszás. Hosszabb párbajban a szám ismétlődhet. Az Özvegy legyőzésekor és a játékos halálakor leáll. A két korábbi rész hangfájlját és hangeseményét eltávolítottuk a modból.
+
+A 179,96 másodperces, 48 kHz-es sztereó Ogg Vorbis fájlt a játék folyamatosan olvassa. A korábbi hangerő megtartásához 1,6 dB-lel halkítottuk a játékbeli másolatot (−17,6 LUFS). Az utolsó 120 ms rövid lecsengést kapott, hogy ismétléskor elkerüljük a kattanást. Az eredeti FLAC-ok változatlanok.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests build compileGametestJava` sikerült. A Minecraft JOrbis olvasója a JAR-ból végig dekódolta a felvételt. Ellenőriztük a két korábbi szám hiányát, az új hangeseményt és a címkét mindkét nyelven. A Minecraft zenekezelője szimulált harcban a lebegés kezdetén ugyanazt a hangpéldányt játszotta tovább. Az ismétlés és a leállás mindkét szakaszban működött. Játékot nem indítottunk. A következő W próbán az új szám hangerejéről és a harc tempójához való illeszkedéséről kérünk visszajelzést.
+
+## Előzmény · 2026. december 29. · A harangdallam eltávolítása
 
 Tamás a külön kis dallamot sehol sem szeretné hallani. A `harbour.chime` összes lejátszását, a regisztrációját, a `last_bell.ogg` fájlt és az azt előállító programot eltávolítottuk. Így az idézéskori leállító üzenet is feleslegessé vált. A műveletek és a képi visszajelzések megmaradtak. A két harci zene és a többi hang változatlan.
 

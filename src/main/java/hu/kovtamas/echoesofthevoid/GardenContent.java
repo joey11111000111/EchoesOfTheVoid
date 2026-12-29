@@ -59,10 +59,8 @@ final class GardenContent {
     static final Block BASIN = block("tidal_basin",TidalBasin::new,BlockBehaviour.Properties.of().noOcclusion()
             .strength(-1,3600000).pushReaction(PushReaction.BLOCK).sound(SoundType.AMETHYST)
             .lightLevel(s -> s.getValue(TidalBasin.OFFERINGS)==0 ? 8 : 15));
-    static final SoundEvent CAGE_EARLY = Registry.register(BuiltInRegistries.SOUND_EVENT,
-            id("music.cage_early"), SoundEvent.createVariableRangeEvent(id("music.cage_early")));
-    static final SoundEvent CAGE_FINAL = Registry.register(BuiltInRegistries.SOUND_EVENT,
-            id("music.cage_final"), SoundEvent.createVariableRangeEvent(id("music.cage_final")));
+    static final SoundEvent BATTLE_IN_THE_CAGE = Registry.register(BuiltInRegistries.SOUND_EVENT,
+            id("music.battle_in_the_cage"), SoundEvent.createVariableRangeEvent(id("music.battle_in_the_cage")));
     static final Block LANTERN = block("harbour_light",HarbourLight::new,BlockBehaviour.Properties.of()
             .sound(SoundType.AMETHYST).strength(1.3f)
             .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)?15:10));
