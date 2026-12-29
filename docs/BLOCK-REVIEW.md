@@ -11,7 +11,7 @@ Tamás angolul játszik. Az angol játékbeli neveket használjuk. Az Abyssal Sh
 | 01 Violet Shale | Marad a visszafogott felső kőzetréteg | A 02-vel közös B lépés bekerült |
 | 02 Abyssal Shale | A sötét tartók és alsó réteg megkülönböztetéséhez marad. Rövid törésvonalak és palarétegek készültek | A kevésbé fás B lépés bekerült |
 | 03 Strandstone | A vízvonal és épületszegélyek kedvelt textúrája és 3-as fénye maradt, az elfogadott hang bekerült | Lezárva |
-| 04 Reefstone | A Sky Kelp alatti zöld kőzet csákánnyal bányászható. A második minta túl szemcsés volt, ezért szélesebb zöld rétegek és kevés mélyedés váltották fel | A B lépés bekerült. A réteges textúra elbírálásra vár |
+| 04 Reefstone | A Sky Kelp alatti zöld kőzet csákánnyal bányászható. A második minta túl szemcsés volt, ezért szélesebb zöld rétegek és kevés mélyedés váltották fel | Tamás elfogadta a réteges textúrát. A B lépést játékban túl halknak találta, ezért a Strandstone szintjére emeltük |
 | 05 Nacre | Kerti ágak, világos berakások és Wind Spire alapanyag. Maradt a hullám, finom türkiz és rózsaszín fényekkel. Tamás elfogadta a textúrát, a lépést túl tompának találta | Öt új hang, rövid kristályos csengéssel az ametiszt helyett |
 | 06 Aetherstone | Kivezetve. Egyetlen szerepét átveszi a Nacre, így a zavaróan ismétlődő minta, a köztes recept és a külön tárgy megszűnik | Nincs további hang- vagy textúraterv |
 

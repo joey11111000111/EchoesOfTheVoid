@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Nacre és Reefstone
+## Legfrissebb állapot · 2026. december 29. · Reefstone lépés és Sky Anchor
+
+Tamás elfogadta a Reefstone mintáját, a lépést játékban különösen halknak találta. Az eredeti B forrásokból újrakódolt négy lépés azonos 400 ms-os mérési ablakkal kb. −38,4 helyett −32,6 LUFS, közel a Strandstone-hoz. Offline build és a négy JAR-erőforrás egyezése rendben. Az out/block-review/01/reef-level.wav sorrendje régi Reefstone, új Reefstone, Shale. A játékbeli hangerőt még nem ellenőriztük.
+
+Tamás tapasztalata szerint a Sky Anchor mezőben bontáskor az itemek lezuhannak. Lebegés, lassú esés és a horgonyhoz gyűjtés is felmerült. Nyitott javaslat, hogy a mezőben játékos által kibontott tárgyak maradjanak a bontás közelében, hogy építés közben rögtön felvehetők legyenek. A szándékosan eldobott tárgyak és a farmok maradjanak érintetlenek. Még nincs döntés vagy kódváltozás a Sky Anchornál. A Nacre hangvisszajelzése és a második blokkcsoport későbbre marad.
+
+## Előzmény · 2026. december 29. · Nacre és Reefstone
 
 A [felülvizsgálat](BLOCK-REVIEW.md) harmadik változatában bekerültek a B lépések, a Nacre öt saját hangja és a kevésbé szemcsés Reefstone. A Nacre textúrája elfogadva. Az offline `-PclientTests compileGametestJava build` sikerült, a JAR hét eseményének 28 hangját dekódoltuk (monó, 48 kHz), a négy Reefstone-képet összevetettük a forrással. Játékindítás nélkül a hangerő és a térhatás még nyitott. A mentésmásolatos ellenőrzés továbbra is hátravan. Következik a Nacre hangjainak és a Reefstone textúrájának elbírálása, majd új chatben a második kör.
 
