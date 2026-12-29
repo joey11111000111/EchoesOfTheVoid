@@ -1,6 +1,14 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Az Éghorgony szélessége és magassága
+## Legfrissebb állapot · 2026. december 29. · Az Éghorgony ikonja
+
+Tamás a Visszhanglencse nélkül is látni szeretné, hogy a mezőben van-e. A jobb felső hatássorban és a leltárban a horgony képe jelzi a mezőt. A játékos lábának aktuális helye számít, a talajon is. Belépéskor és kilépéskor az ikon azonnal vált. A külső határtól két blokkon belül, a kétblokkos határt is beleértve, másodpercenként egyszer 48% és 100% között pulzál a kép. A keret állandó. Az aktív párbaj területén a saját horgony jelzése szünetel. A bálna jelzése és a horgony külön helyet kap.
+
+Az állapotot a kliens a már meglévő helyi mezőindexből olvassa. Nincs új szerveroldali ütemezés vagy hálózati üzenet. Az utolsó helyzetet és az index változatszámát tároljuk, a világváltást az index azonossága különbözteti meg. A gyorsítótár egyetlen eredményt őriz. A legtöbb illesztésnél két téglatest határai elegendők. Csak szabálytalan találkozáskor vizsgáljuk meg a kétblokkos gömböt érintő legfeljebb 36 helyi oszlopot. Így az átjárható illesztésen nem villog az ikon, de egy keskeny rés vagy egy közeli belső sarok már jelez.
+
+**Ellenőrzés és következő lépés.** Az elkülönített `-Panchor` próbán a tárgykép túl korai létrehozása indítási hibát okozott. A javítás után a teljes horgonypróba sikerült. Regeneráció mellett ellenőriztük az elhelyezést, a pulzálás két állapotát, a leltárt, a kilépést, a visszalépést és a bontást. A tárgy képe sötét volt, ezért a végleges változat a horgony színeivel készült, 18 × 18 képpontos saját ikont rajzol a `tools/ebb.mjs` forrásból. Ez a tárgymodell betöltését is kiváltja. Az offline `-PclientTests verifyFieldIndexTest build` sikerült, a 16 méret mind a hat irányban, a rések és az átfedések is rendben voltak. Külön 4000 helyzetben egyezett a jelzés egy független határszámítással. A végleges ikont nagyított előnézetben és a JAR-ban ellenőriztük, újabb játékindítás és teljesítménymérés nélkül. A következő R próbán az a kérdés, hogy építés közben időben észrevehető-e a pulzálás.
+
+## Előzmény · 2026. december 29. · Az Éghorgony szélessége és magassága
 
 Tamás elfogadta a győzelem utáni 12 másodperces zenei szünetet. Az Éghorgonynál külön szeretné állítani a vízszintes és a függőleges méretet, hogy lapos és magas építkezéshez is elég legyen csak a szükséges teret feloldani. A vízszintes választás az X és Z irány közös teljes hossza, a másik az Y irányé. Mindkét sorban 8, 16, 24 és 32 blokk választható. A két szám összege adja a teljes árat, így a kockák ára változatlan, a maximum 64 szilánk. A horgony irányonként őrzi a legnagyobb feloldást. A szerver egyetlen jóváhagyáskor vonja le a két bővítés árát. A mező helyi indexe csak méretváltozáskor, ki- és bekapcsoláskor vagy betöltéskor frissül. A lencse mind a hat lap tényleges határához igazodik.
 

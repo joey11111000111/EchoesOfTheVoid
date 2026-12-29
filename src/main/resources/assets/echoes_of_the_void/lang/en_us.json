@@ -13,6 +13,7 @@
   "echoes.ebb.y": "Field height (Y)",
   "echoes.ebb.off": "Off",
   "echoes.ebb.inactive": "Inactive",
+  "echoes.ebb.edge": "Near the edge of the field",
   "echoes.ebb.locked": "Redstone lock",
   "echoes.ebb.active": "Active %s",
   "echoes.ebb.unlocked": "Unlocked %s",

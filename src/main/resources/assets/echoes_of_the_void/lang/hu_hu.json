@@ -13,6 +13,7 @@
   "echoes.ebb.y": "A mező magassága (Y)",
   "echoes.ebb.off": "Ki",
   "echoes.ebb.inactive": "Kikapcsolva",
+  "echoes.ebb.edge": "A mező szélén vagy",
   "echoes.ebb.locked": "Redstone tiltja",
   "echoes.ebb.active": "Aktív %s",
   "echoes.ebb.unlocked": "Feloldva %s",

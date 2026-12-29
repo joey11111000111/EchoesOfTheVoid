@@ -55,6 +55,8 @@ Tegyél gravititszilánkokat az egyetlen rekeszbe, majd a fizetés gombbal hagyd
 
 A mezőben felszerelés nélkül is lebegsz. Space emel, Shift süllyeszt, elengedve megállsz. Lebegéskor a sprint kétszeres vízszintes tempót ad a látószög tágítása nélkül. Talajon marad a megszokott séta és sprint. A nyitott elytrát a mező nem fékezi. A Visszhanglencsén át halvány hullámok jelzik a határokat. Ha öt blokknál közelebb érsz valamelyikhez, a lábadhoz legközelebbi pontján körök futnak szét. **Bármilyen redstone-jel kikapcsolja a lebegést**, a jel megszűnésekor visszatér a kiválasztott méret.
 
+**Lencse nélkül is látod, hol ér véget a mező.** Belépéskor az Éghorgony ikonja azonnal megjelenik jobb felül a pozitív hatások mellett, kilépéskor rögtön eltűnik. Ha a lábadtól legfeljebb két blokkra van a mező széle, az ikon finoman pulzál. Ez az alsó és felső határra is érvényes. Egymásba érő mezőknél csak a közös terület külső széle számít. A leltárban az ikonra mutatva is ellenőrizheted a jelzést.
+
 </details>
 
 ## Szélcsend az első sárkánygyőzelem előtt
@@ -248,8 +250,8 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\gradlew.bat --offline -PclientTests -Plens runClientGameTest` | Önálló lencsepróba a recepttől az üllőn át a kép és a görgő ellenőrzéséig |
 | `.\gradlew.bat --offline -PclientTests -Pplacement runClientGameTest` | Munkapad lerakása és arénavédelem túlélő és kreatív módban |
 | `.\gradlew.bat --offline -PclientTests checkMusic` | A *Longing* indulási esélye, szünetei és győzelem utáni időzítése játék nélkül |
-| `.\gradlew.bat --offline -PclientTests verifyFieldIndexTest` | Mind a 16 horgonyméret, a bővítések ára és a helyi mezők keresése játék nélkül |
-| `.\gradlew.bat --offline -PclientTests -Panchor runClientGameTest` | Az Éghorgony menüje, fizetés, átméretezés, redstone és bontás külön próbavilágban |
+| `.\gradlew.bat --offline -PclientTests verifyFieldIndexTest` | Mind a 16 horgonyméret, az árak, a helyi mezők keresése és az ikon állapota átfedéseknél is, játék nélkül |
+| `.\gradlew.bat --offline -PclientTests -Panchor runClientGameTest` | Az Éghorgony menüje, fizetés, átméretezés, redstone, határjelzés regeneráció mellett és bontás külön próbavilágban |
 | `.\gradlew.bat --offline -PclientTests checkCage` | A sík padló, a négy lánc, a kiválasztás, az erőtér, az animációs idő és a fénycsóvák határainak ellenőrzése játék nélkül |
 | `.\gradlew.bat --offline -PclientTests checkWind` | A széltérkép, a központi útvonalak és a mezők működésének ellenőrzése játékindítás és mentések nélkül |
 | `.\dev.ps1 test` | Automatikus End-próba csak a Fabric API-val |

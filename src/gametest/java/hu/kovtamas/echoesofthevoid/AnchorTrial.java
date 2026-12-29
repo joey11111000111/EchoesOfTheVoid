@@ -2,6 +2,7 @@ package hu.kovtamas.echoesofthevoid;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
@@ -64,11 +65,32 @@ public final class AnchorTrial {
             c.waitFor(m->!EbbCore.contains(m.player) && ((EbbScreen)m.screen).getMenu().data[HORIZONTAL]==0,60);
             press(c,8);
             check(c,pos,1,4,0);
-            server.runOnServer(s->{
-                s.getPlayerList().getPlayers().getFirst().closeContainer();
-                s.overworld().setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
-            });
-            c.waitFor(m->m.screen==null && !EbbCore.contains(m.player),60);
+            server.runOnServer(s->s.getPlayerList().getPlayers().getFirst().closeContainer());
+            server.runCommand("effect give @a minecraft:regeneration 120");
+            c.waitFor(m->m.screen==null && AnchorIndicator.at(m.player)==AnchorIndicator.STEADY
+                    && !m.player.getActiveEffects().isEmpty(),60);
+            c.runOnClient(m->{ m.getToastManager().clear(); m.gui.getChat().clearMessages(false); });
+            c.waitTicks(3);
+            c.takeScreenshot("anchor_active");
+            server.runOnServer(s->s.getPlayerList().getPlayers().getFirst()
+                    .teleportTo(pos.getX()+3.5,pos.getY()+3,pos.getZ()+.5));
+            c.waitFor(m->AnchorIndicator.at(m.player)==AnchorIndicator.EDGE && m.gui.getGuiTicks()%20==9,60);
+            c.takeScreenshot("anchor_dim");
+            c.waitFor(m->m.gui.getGuiTicks()%20==19,40);
+            c.takeScreenshot("anchor_bright");
+            c.runOnClient(m->m.setScreen(new InventoryScreen(m.player)));
+            c.waitTicks(4);
+            c.takeScreenshot("anchor_inventory");
+            c.runOnClient(m->m.screen.onClose());
+            server.runOnServer(s->s.getPlayerList().getPlayers().getFirst()
+                    .teleportTo(pos.getX()+4,pos.getY()+3,pos.getZ()+.5));
+            c.waitFor(m->m.screen==null && AnchorIndicator.at(m.player)==AnchorIndicator.HIDDEN,60);
+            c.takeScreenshot("anchor_outside");
+            server.runOnServer(s->s.getPlayerList().getPlayers().getFirst()
+                    .teleportTo(pos.getX()+3.99,pos.getY()+3,pos.getZ()+.5));
+            c.waitFor(m->AnchorIndicator.at(m.player)==AnchorIndicator.EDGE,60);
+            server.runOnServer(s->s.overworld().setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState()));
+            c.waitFor(m->!EbbCore.contains(m.player) && AnchorIndicator.at(m.player)==AnchorIndicator.HIDDEN,60);
         }
     }
 

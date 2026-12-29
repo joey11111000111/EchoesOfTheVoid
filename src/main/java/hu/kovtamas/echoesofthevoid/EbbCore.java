@@ -34,13 +34,14 @@ final class EbbCore extends BaseEntityBlock {
     static final IntegerProperty HEIGHT=IntegerProperty.create("height",0,MAX_TIER);
 
     private static final ThreadLocal<Map<Level,FieldIndex<AABB>>> ACTIVE=ThreadLocal.withInitial(WeakHashMap::new);
+    static FieldIndex<AABB> index(Level level) { return ACTIVE.get().get(level); }
     static Collection<AABB> fields(Level level) {
-        var fields=ACTIVE.get().get(level);
+        var fields=index(level);
         return fields==null ? List.of() : fields.all();
     }
 
     static boolean contains(Player player) {
-        var fields=ACTIVE.get().get(player.level());
+        var fields=index(player.level());
         if(fields==null) return false;
         var point=player.position();
         for(var box:fields.at(point)) if(box.contains(point)) return true;
@@ -48,7 +49,7 @@ final class EbbCore extends BaseEntityBlock {
     }
 
     private static void removeField(Level level,BlockPos pos) {
-        var fields=ACTIVE.get().get(level);
+        var fields=index(level);
         if(fields!=null) fields.remove(pos);
     }
 

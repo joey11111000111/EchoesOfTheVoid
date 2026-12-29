@@ -2,6 +2,7 @@ package hu.kovtamas.echoesofthevoid;
 
 import hu.kovtamas.echoesofthevoid.client.mixin.InventoryBounds;
 import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -15,20 +16,30 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-/** An ability, not a potion effect: no milk, particles or effect duration to manage. */
-public final class WhaleHud {
+/** Local indicators share the positive effect row without adding potion effects. */
+public final class StatusHud {
     private static final String KEY = "echoes_of_the_void.whale.";
     private static final Identifier FRAME=Identifier.withDefaultNamespace("hud/effect_background_ambient");
     private static final Identifier READY=GardenContent.id("hud/whale_call"), REST=GardenContent.id("hud/whale_rest");
+    private static final Identifier ANCHOR=GardenContent.id("hud/sky_anchor");
+    private static final Component EDGE=Component.translatable("echoes.ebb.edge");
 
     public static void register() {
         HudElementRegistry.attachElementAfter(VanillaHudElements.INFO_BAR, GardenContent.id("whale_call"), (gui, delta) -> {
             var client=Minecraft.getInstance();
-            if(client.screen!=null || client.player==null || !(client.player.getVehicle() instanceof EchoWhale whale)) return;
+            if(client.player==null || client.screen instanceof InventoryScreen
+                    || client.screen instanceof CreativeModeInventoryScreen) return;
+            var anchor=AnchorIndicator.at(client.player);
+            var whale=client.screen==null && client.player.getVehicle() instanceof EchoWhale w ? w : null;
+            if(whale==null && anchor==AnchorIndicator.HIDDEN) return;
             int x=gui.guiWidth()-25;
             for(var effect:client.player.getActiveEffects())
                 if(effect.showIcon() && effect.getEffect().value().isBeneficial()) x-=25;
-            icon(gui,whale,x,client.isDemo()?16:1);
+            int top=client.isDemo()?16:1;
+            if(anchor!=AnchorIndicator.HIDDEN)
+                anchorIcon(gui,anchor,x-(whale==null?0:25),top,delta.getGameTimeDeltaPartialTick(false));
+            if(whale==null) return;
+            icon(gui,whale,x,top);
             int value=whale.callState();
             int mid=gui.guiWidth()/2, y=gui.guiHeight()-65;
             if(value==EchoWhale.BLOCKED) {
@@ -43,16 +54,29 @@ public final class WhaleHud {
         ScreenEvents.AFTER_INIT.register((client,screen,width,height) -> {
             if(!(screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen)) return;
             ScreenEvents.afterExtract(screen).register((s,gui,mx,my,partial) -> {
-                if(client.player==null || !(client.player.getVehicle() instanceof EchoWhale whale)) return;
+                if(client.player==null) return;
+                var anchor=AnchorIndicator.at(client.player);
+                var whale=client.player.getVehicle() instanceof EchoWhale w ? w : null;
+                if(whale==null && anchor==AnchorIndicator.HIDDEN) return;
                 var bounds=(InventoryBounds)s;
                 // Follow the vanilla column when opening the recipe book shifts the inventory.
                 int count=client.player.getActiveEffects().size();
                 int x=bounds.echoesLeft()+bounds.echoesWidth()+6;
                 int y=bounds.echoesTop()+4+33*count;
-                if(count>=5 || x+24>gui.guiWidth() || y+24>gui.guiHeight()) {
+                boolean both=whale!=null && anchor!=AnchorIndicator.HIDDEN;
+                boolean compact=count>=5 || x+24>gui.guiWidth() || y+(both?57:24)>gui.guiHeight();
+                if(compact) {
                     x=gui.guiWidth()-25;
                     y=gui.guiHeight()-25;
                 }
+                if(anchor!=AnchorIndicator.HIDDEN) {
+                    int ay=both ? y+(compact?-33:33) : y;
+                    anchorIcon(gui,anchor,x,ay,client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+                    if(mx>=x && mx<x+24 && my>=ay && my<ay+24)
+                        tooltip(gui,anchor==AnchorIndicator.EDGE
+                                ? List.of(GardenContent.EBB.getName(),EDGE) : List.of(GardenContent.EBB.getName()),mx,my);
+                }
+                if(whale==null) return;
                 icon(gui,whale,x,y);
                 if(mx<x || mx>=x+24 || my<y || my>=y+24) return;
                 var lines=new ArrayList<Component>();
@@ -64,10 +88,14 @@ public final class WhaleHud {
                 else lines.add(Component.translatable(KEY+"call", Component.keybind("key.jump")));
                 int seconds=whale.restSeconds();
                 lines.add(seconds>0 ? Component.translatable(KEY+"rest",seconds) : Component.translatable(KEY+"limit"));
-                gui.tooltip(client.font,lines.stream().map(line -> ClientTooltipComponent.create(line.getVisualOrderText())).toList(),
-                        mx,my,DefaultTooltipPositioner.INSTANCE,null);
+                tooltip(gui,lines,mx,my);
             });
         });
+    }
+
+    private static void tooltip(GuiGraphicsExtractor gui,List<Component> lines,int mx,int my) {
+        gui.tooltip(Minecraft.getInstance().font,lines.stream().map(line -> ClientTooltipComponent.create(line.getVisualOrderText())).toList(),
+                mx,my,DefaultTooltipPositioner.INSTANCE,null);
     }
 
     private static void icon(GuiGraphicsExtractor gui,EchoWhale whale,int x,int y) {
@@ -78,5 +106,11 @@ public final class WhaleHud {
         if(seconds>0) gui.centeredText(Minecraft.getInstance().font,Integer.toString(seconds),x+12,y+14,0xffefedf6);
     }
 
-    private WhaleHud() {}
+    private static void anchorIcon(GuiGraphicsExtractor gui,AnchorIndicator state,int x,int y,float partial) {
+        gui.blitSprite(RenderPipelines.GUI_TEXTURED,FRAME,x,y,24,24);
+        float alpha=state.opacity(Minecraft.getInstance().gui.getGuiTicks(),partial);
+        gui.blitSprite(RenderPipelines.GUI_TEXTURED,ANCHOR,x+3,y+3,18,18,alpha);
+    }
+
+    private StatusHud() {}
 }

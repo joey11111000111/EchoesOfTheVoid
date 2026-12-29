@@ -20,3 +20,26 @@ item('ebb_core',true)
 const variants={}
 for(let i=0;i<=8;i++) variants['field='+i]={model:block+(i?'ebb_awake':'ebb_core')}
 json(assets+'blockstates/ebb_core',{variants})
+
+// Keep the suspended gem legible at the native effect icon size.
+const anchor=[
+    '..........5.......',
+    '.........65.......',
+    '...5....653.......',
+    '...5....773...4...',
+    '..453..66775..34..',
+    '..452.5436665.235.',
+    '.bba2.5435665.235.',
+    '.54ba.6777765.2ab.',
+    '.5431..43554..ba5.',
+    '.4531...335..0234.',
+    '..4421...4...1235.',
+    '..5321.......124..',
+    '...4324455541235..',
+    '....32134432135...',
+    '....43211211234...',
+    '...bb432111234a...',
+    '.....abb433baa....',
+    '........aba.......'
+]
+sprite('gui/sprites/hud/sky_anchor',(_,fill)=>fill((x,y)=>palette[parseInt(anchor[y][x],16)]),18,18)

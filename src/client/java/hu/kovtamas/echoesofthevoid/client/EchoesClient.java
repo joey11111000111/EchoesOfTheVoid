@@ -5,7 +5,7 @@ import hu.kovtamas.echoesofthevoid.LensZoom;
 import hu.kovtamas.echoesofthevoid.WindBloomSound;
 import hu.kovtamas.echoesofthevoid.VoidCurrents;
 import hu.kovtamas.echoesofthevoid.WhaleRenderer;
-import hu.kovtamas.echoesofthevoid.WhaleHud;
+import hu.kovtamas.echoesofthevoid.StatusHud;
 import hu.kovtamas.echoesofthevoid.SpiritRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import hu.kovtamas.echoesofthevoid.MendingScreen;
@@ -18,7 +18,7 @@ public final class EchoesClient implements ClientModInitializer {
         WindBloomSound.register();
         VoidCurrents.register();
         WhaleRenderer.register();
-        WhaleHud.register();
+        StatusHud.register();
         SpiritRenderer.register();
         MendingScreen.register();
         hu.kovtamas.echoesofthevoid.EbbScreen.register();

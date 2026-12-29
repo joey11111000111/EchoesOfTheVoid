@@ -11,6 +11,7 @@ import static hu.kovtamas.echoesofthevoid.AnchorRules.*;
 final class FieldIndexTest {
     public static void main(String[] args) {
         checkAnchorSizes();
+        checkAnchorIndicator();
         var anchors = new FieldIndex<AABB>(box -> (int)box.getXsize()/2);
         var spires = new FieldIndex<WindSpire.Column>(c -> (int)Math.ceil(c.radius()));
         var positions = new ArrayList<BlockPos>();
@@ -66,6 +67,62 @@ final class FieldIndexTest {
             }
         }
         assert horizontal(0)==0 && vertical(0)==0;
+    }
+
+    private static void checkAnchorIndicator() {
+        var index = new FieldIndex<AABB>(box -> (int)box.getXsize()/2);
+        var probe = new AnchorIndicator.Probe();
+        var center = new BlockPos(-36,60,28);
+        var point = Vec3.atLowerCornerOf(center);
+        assert probe.sample(index,point)==AnchorIndicator.HIDDEN;
+        for (int w=1; w<=4; w++) for (int h=1; h<=4; h++) {
+            index.put(center,bounds(center,w,h));
+            for (var dir : net.minecraft.core.Direction.values()) {
+                var axis = Vec3.atLowerCornerOf(dir.getUnitVec3i());
+                int radius = axis.y==0 ? 4*w : 4*h;
+                assert probe.sample(index,point.add(axis.scale(radius-2.001)))==AnchorIndicator.STEADY;
+                assert probe.sample(index,point.add(axis.scale(radius-2)))==AnchorIndicator.EDGE;
+                assert probe.sample(index,point.add(axis.scale(radius-.001)))==AnchorIndicator.EDGE;
+                assert probe.sample(index,point.add(axis.scale(radius+.001)))==AnchorIndicator.HIDDEN;
+            }
+        }
+        // A seam across a negative cell boundary, a step, a one-block gap and a resize at rest.
+        index.put(center,bounds(center,1,1));
+        var seam = point.add(3.5,0,0);
+        assert probe.sample(index,seam)==AnchorIndicator.EDGE;
+        var next = center.east(8);
+        index.put(next,bounds(next,1,1));
+        assert probe.sample(index,seam)==AnchorIndicator.STEADY;
+        assert probe.sample(index,seam.add(.5,0,0))==AnchorIndicator.STEADY;
+        assert probe.sample(index,seam.add(0,0,2))==AnchorIndicator.EDGE;
+        index.remove(next);
+        index.put(next.east(),bounds(next.east(),1,1));
+        assert probe.sample(index,seam)==AnchorIndicator.EDGE;
+        index.remove(next.east());
+        index.put(next.north(3),bounds(next.north(3),1,1));
+        assert probe.sample(index,seam)==AnchorIndicator.EDGE;
+        assert probe.sample(index,point.add(2.1,0,0))==AnchorIndicator.STEADY;
+        index.put(next.south(3),bounds(next.south(3),1,1));
+        assert probe.sample(index,seam)==AnchorIndicator.STEADY;
+        index.remove(next.south(3));
+        index.put(center,bounds(center,2,1));
+        assert probe.sample(index,seam)==AnchorIndicator.STEADY;
+        index.remove(center);
+        assert probe.sample(index,seam)==AnchorIndicator.HIDDEN;
+        var other = new FieldIndex<AABB>(box -> (int)box.getXsize()/2);
+        other.put(center,bounds(center,1,1));
+        assert probe.sample(other,seam)==AnchorIndicator.EDGE;
+        for (var dir : net.minecraft.core.Direction.values()) {
+            var neighbor = center.relative(dir,8);
+            var axis = Vec3.atLowerCornerOf(dir.getUnitVec3i());
+            var near = point.add(axis.scale(3.75));
+            other.put(neighbor,bounds(neighbor,1,1));
+            assert probe.sample(other,near)==AnchorIndicator.STEADY;
+            other.remove(neighbor);
+            assert probe.sample(other,near)==AnchorIndicator.EDGE;
+        }
+        assert AnchorIndicator.HIDDEN.opacity(0,0)==0 && AnchorIndicator.STEADY.opacity(10,0)==1;
+        assert AnchorIndicator.EDGE.opacity(0,0)==1 && AnchorIndicator.EDGE.opacity(10,0)==.48f;
     }
 
     private static void checkBloomSound(ArrayList<BlockPos> positions, Random random) {
