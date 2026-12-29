@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · A Cage hangereje
+## Legfrissebb állapot · 2026. december 29. · A ketrecben ne jelenjenek meg szellemállatok
+
+Tamás a párbaj közben megjelenő harangrákokat látott a pályán. A fedett padló egyes kövei a természetes élőhelyükön is előfordulnak. A dagályőz és a harangrák helykeresése most a világépítéshez használt terv alapján kihagyja a ketrec és a lelátók oszlopait, harcon kívül is. A ketrec helyét a két fajhoz közösen, játékosonként egyszer számítjuk ki a három másodpercenkénti kereséskor. A kizárt helyeken a terepet sem kell lekérdezni. Régi medencéknél az aktív párbaj határa külön is védi a küzdőteret.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests checkCage build` sikerült. A kibővített teszt ellenőrizte a teljes tervet, a ketrecen kívülről induló keresés helyszínét és a W környékén korábban megfigyelt két természetes élőhelyet. A meglévő állatokat nem töröljük. Játékot nem indítottunk. A következő W próbán a küzdőtér és a kissé hangosabb zene ellenőrzése következik.
+
+## Előzmény · 2026. december 29. · A Cage hangereje
 
 Tamás a párbaj alatt kicsit hangosabb zenét kért. Az eredeti FLAC-ból újra elkészítettük a játékbeli másolatot a korábbi 1,6 dB-es halkítás nélkül. Az időzítés, a lecsengés és a többi hang változatlan. Az új változat −16,0 LUFS, a valódi csúcsszint −1,1 dBTP.
 

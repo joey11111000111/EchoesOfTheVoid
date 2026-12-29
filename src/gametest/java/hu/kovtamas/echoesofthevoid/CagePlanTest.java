@@ -28,7 +28,7 @@ public final class CagePlanTest {
         }
         assert plan.column(0,21)[1+CagePlan.LUG]==JADE;
         assert plan.column(0,35)[20]==JADE;
-        assert CagePlan.selected(2612 ^ PeakRoutes.at(-1588,6991).salt());
+        checkSpiritExclusion();
         var boundary=new DuelField(new net.minecraft.core.BlockPos(22,82,-34));
         var center=boundary.center;
         for(int i=0;i<360;i++) {
@@ -42,6 +42,26 @@ public final class CagePlanTest {
         assert count>2300 && count<2700;
         checkAnimation(center);
         System.out.println("Flat deck "+floor+", patterned "+glass+", steps "+steps+", selected "+count+"/10000");
+    }
+
+    private static void checkSpiritExclusion() {
+        var range=PeakRoutes.at(-1588,6991);
+        var site=HangingCage.site(range,2612);
+        assert site!=null && site.equals(HangingCage.center(range));
+        int cx=site.getX(), cz=site.getZ();
+        for(int x=-CagePlan.EDGE;x<=CagePlan.EDGE;x++) for(int z=-CagePlan.EDGE;z<=CagePlan.EDGE;z++) {
+            boolean blocked=HangingCage.occupiesColumn(site,cx+x,cz+z);
+            assert blocked==(CagePlan.INSTANCE.column(x,z)!=null);
+            if(x*x+z*z<=21*21) assert blocked;
+        }
+        // A player outside the cage can still cause spawn attempts on its deck.
+        for(int dx:new int[]{-70,70}) for(int dz:new int[]{-70,70})
+            assert site.equals(HangingCage.site(PeakRoutes.at(cx+dx,cz+dz),2612));
+        assert !HangingCage.occupiesColumn(null,cx,cz);
+        assert !HangingCage.occupiesColumn(site,cx+CagePlan.EDGE+1,cz);
+        // Known natural roe and crab habitats in the W range.
+        assert !HangingCage.occupiesColumn(site,-1689,7014);
+        assert !HangingCage.occupiesColumn(site,-1695,6986);
     }
 
     private static void checkAnimation(Vec3 center) {

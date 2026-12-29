@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import static hu.kovtamas.echoesofthevoid.GardenContent.*;
 
@@ -88,13 +89,14 @@ final class PeakSpirit extends PathfinderMob {
             if (end.dimension()!=Level.END || end.getGameTime()%60!=0 || !end.getGameRules().get(GameRules.SPAWN_MOBS)) return;
             for (var player : end.players()) {
                 if (player.isSpectator() || !end.getBiome(player.blockPosition()).is(PeakFeature.KEY)) continue;
-                populate(end, player, ROE);
-                populate(end, player, CRAB);
+                var cage = HangingCage.site(PeakRoutes.at(player.getX(), player.getZ()), end.getSeed());
+                populate(end, player, ROE, cage);
+                populate(end, player, CRAB, cage);
             }
         });
     }
 
-    private static void populate(ServerLevel end, ServerPlayer player, EntityType<PeakSpirit> type) {
+    private static void populate(ServerLevel end, ServerPlayer player, EntityType<PeakSpirit> type, BlockPos cage) {
         var around = player.getBoundingBox().inflate(76, 80, 76);
         if (end.getEntitiesOfClass(PeakSpirit.class, around, s -> s.getType()==type).size() >= 5) return;
         var random = end.getRandom();
@@ -102,6 +104,8 @@ final class PeakSpirit extends PathfinderMob {
         for (int attempt=0; attempt<12; attempt++) {
             int x = player.getBlockX()+random.nextInt(99)-49;
             int z = player.getBlockZ()+random.nextInt(99)-49;
+            // The deck and ribs use the same stone as natural crab habitats.
+            if (HangingCage.occupiesColumn(cage, x, z)) continue;
             var chunk = end.getChunkSource().getChunkNow(x>>4,z>>4);
             if (chunk==null || !end.isPositionEntityTicking(p.set(x,player.getBlockY(),z))) continue;
             int top = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z);
@@ -117,6 +121,8 @@ final class PeakSpirit extends PathfinderMob {
                         || !end.getBiome(p).is(PeakFeature.KEY) || end.canSeeSky(p)!=surface
                         || player.distanceToSqr(x+.5,y+1,z+.5)>65*65
                         || end.hasNearbyAlivePlayer(x+.5,y+1,z+.5,20)
+                        // Older worlds can have an active basin away from the generated cage.
+                        || DuelField.at(end, Vec3.atBottomCenterOf(p)) != null
                         || !end.getEntitiesOfClass(PeakSpirit.class,new AABB(p).inflate(5)).isEmpty()) continue;
                 var spirit = new PeakSpirit(type, end);
                 spirit.snapTo(x+.5,y+1,z+.5,random.nextFloat()*360,0);

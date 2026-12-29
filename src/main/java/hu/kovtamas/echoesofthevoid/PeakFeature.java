@@ -80,7 +80,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
         Plan(PeakRoutes.Range r, long worldSeed) {
             range = r;
             seed = worldSeed ^ r.salt();
-            sanctuary = CagePlan.selected(seed) ? HangingCage.center(r) : null;
+            sanctuary = HangingCage.site(r, worldSeed);
             var rand = new SplittableRandom(seed);
             phase = rand.nextDouble(2*PI);
             for (int y=0;y<=MAX_CAP;y++) strata[y]=4*sin(y*.16+phase);

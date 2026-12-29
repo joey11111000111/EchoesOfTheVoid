@@ -10,6 +10,17 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 import static hu.kovtamas.echoesofthevoid.GardenContent.*;
 
 final class HangingCage {
+    static BlockPos site(PeakRoutes.Range range, long worldSeed) {
+        return range != null && CagePlan.selected(worldSeed ^ range.salt()) ? center(range) : null;
+    }
+
+    static boolean occupiesColumn(BlockPos site, int x, int z) {
+        if (site == null) return false;
+        int i = x - site.getX(), j = z - site.getZ();
+        return Math.abs(i) <= CagePlan.EDGE && Math.abs(j) <= CagePlan.EDGE
+                && CagePlan.INSTANCE.column(i, j) != null;
+    }
+
     static BlockPos center(PeakRoutes.Range range) {
         var lane=range.lane();
         double u=(range.salt()&1)==0 ? -132 : 132;
