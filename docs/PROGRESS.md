@@ -2,11 +2,11 @@
 
 ## Legfrissebb állapot · 2026. december 29. · A ketrec hangjai
 
-Tamás a W próbán mindkét zenét rendben hallotta, de időnként „random” hangok zavarták. A legvalószínűbb ok a kikötő hét másodperces, többhangú harangdallama. Az idézés fél sebességgel indította, a söprés előkészítése és a lebegés kezdete pedig különböző hangmagasságokon újra megszólaltatta. Így a dallam rájátszhatott a zenére, akár saját magával is átfedésben.
+Tamás a W próbán mindkét zenét rendben hallotta, de időnként „random” hangok zavarták. A pontosítása szerint csilingelésre, külön kis dallamra hasonlítottak. Ez jól illik a kikötő hét másodperces, többhangú harangdallamára. Az idézés fél sebességgel indította, a söprés előkészítése és a lebegés kezdete pedig különböző hangmagasságokon újra megszólaltatta. Így a dallam rájátszhatott a zenére, akár saját magával is átfedésben.
 
 Ezt a három indítást kivettük. A sikeres idézéskor a résztvevők egyszeri leállító üzenetet kapnak a blokkok harangdallamára, hogy az utolsó felajánlás hangja se nyúljon bele az első számba. A két zene, a fegyverhangok, a képi jelzések és a harc utáni hangok változatlanok.
 
-**Ellenőrzés és következő lépés.** Az offline `-PclientTests build compileGametestJava` sikerült. A JAR-ban ellenőriztük a célzott leállítást és a három hangindítás hiányát. A zeneváltás és a leállás játék nélküli próbája ismét sikerült. Játékot nem indítottunk. A hang forrását még nem azonosítottuk biztosan. A következő W próbán az a kérdés, maradt-e oda nem illő hang, és ha igen, milyen mozdulatnál hallatszik.
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests build compileGametestJava` sikerült. A JAR-ban ellenőriztük a célzott leállítást és a három hangindítás hiányát. A zeneváltás és a leállás játék nélküli próbája ismét sikerült. Játékot nem indítottunk. A következő W próbán az a kérdés, megszűnt-e a csilingelés a harci zene alatt.
 
 ## Előzmény · 2026. december 29. · Battle in the Cage
 
