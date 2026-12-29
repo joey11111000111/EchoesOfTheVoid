@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "echoes_of_the_void:block/deep_shale"
-    }
+    "": [
+      {
+        "model": "echoes_of_the_void:block/deep_shale"
+      },
+      {
+        "model": "echoes_of_the_void:block/deep_shale_1"
+      },
+      {
+        "model": "echoes_of_the_void:block/deep_shale_2"
+      },
+      {
+        "model": "echoes_of_the_void:block/deep_shale_3"
+      }
+    ]
   }
 }

@@ -5,6 +5,8 @@ const ns = 'echoes_of_the_void:'
 const edge = ['1c1c3e','302b58','57457b','8064a1','ba8fc5','f1cbe4']
 const vein = ['28617b','399baf','6dddd9','acfff0','e6ffec']
 const bevel = (x,y) => x+y < 15 ? 1 : 0
+// Preserve the heart's noise after removing the old foundation sprite.
+for (let i=0;i<76;i++) random()
 for (const active of [false,true]) {
     const name = active ? 'gale_heart_lit' : 'gale_heart'
     const light = active ? vein : ['413359','775187','ac6caa','d491b5','ffd2cc']

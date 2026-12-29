@@ -1,3 +1,4 @@
+import {rockFaces} from './rock-faces.mjs'
 import {assets,root,random,block,sprite,json} from './pixels.mjs'
 import {readFileSync} from 'node:fs'
 const ids=['violet_shale','deep_shale','strandstone','frost_opal','tideglass']
@@ -9,6 +10,13 @@ const palettes=[
     ['7388cc','86a7ef','98d3ff','aeedff','ccf5ff','efffff']
 ]
 ids.forEach((id,i)=>{
+    if(id==='deep_shale'){
+        // Keep Strandstone and the crystals on their original random sequence.
+        for(let k=0;k<327;k++) random()
+        block(id)
+        rockFaces(id)
+        return
+    }
     const colors=palettes[i]
     sprite('block/'+id,(dot,fill)=>{
         const beds=Array.from({length:16},()=>random()*1.2)

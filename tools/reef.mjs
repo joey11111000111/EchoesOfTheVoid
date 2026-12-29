@@ -1,11 +1,11 @@
+import {rockFaces} from './rock-faces.mjs'
 import {assets,root,random,block,sprite,json} from './pixels.mjs'
 import {readFileSync} from 'node:fs'
 const green=['102036','0e3036','143e3a','155345','226949','36865b','5b9e66','94c979','d8ef93']
-sprite('block/reefstone',(_,fill)=>fill((x,y)=>{
-    const vein=1.6*Math.cos(.7854*x+Math.sin(y*.39)*1.5)+Math.cos(.7854*y)
-    return green[Math.max(0,Math.floor(2.4+random()*1.8+vein*.86))]
-}))
+// Keep the later sprites on their original random sequence.
+for(let i=0;i<256;i++) random()
 block('reefstone')
+rockFaces('reefstone')
 for(let style=0;style<3;style++){
     sprite('block/sky_kelp'+(style||''),(dot,fill)=>{
         for(let y=0;y<16;y++){
@@ -27,7 +27,7 @@ const id='echoes_of_the_void:block/sky_kelp'
 for(const k of [1,2])json(assets+'models/block/sky_kelp'+k,{parent:'minecraft:block/cross',textures:{cross:id+k}})
 json(assets+'blockstates/sky_kelp',{variants:{'lit=false':[{model:id},{model:id+'1'}],'lit=true':{model:id+'2'}}})
 json(root+'data/minecraft/tags/block/climbable',{values:['echoes_of_the_void:sky_kelp']})
-for(const [lang,kelp,reef,whale] of [['hu_hu','Éginda','Zátonykő','Emlékbálna'],['en_us','Sky Kelp','Reefstone','Echo Whale']]){
+for(const [lang,kelp,reef,whale] of [['hu_hu','Ã‰ginda','ZÃ¡tonykÅ‘','EmlÃ©kbÃ¡lna'],['en_us','Sky Kelp','Reefstone','Echo Whale']]){
     const path=assets+'lang/'+lang
     json(path,{...JSON.parse(readFileSync(path+'.json','utf8')),
         'block.echoes_of_the_void.sky_kelp':kelp,'block.echoes_of_the_void.reefstone':reef,

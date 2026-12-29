@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "echoes_of_the_void:block/nacre"
-    }
+    "": [
+      {
+        "model": "echoes_of_the_void:block/nacre"
+      },
+      {
+        "model": "echoes_of_the_void:block/nacre_1"
+      },
+      {
+        "model": "echoes_of_the_void:block/nacre_2"
+      },
+      {
+        "model": "echoes_of_the_void:block/nacre_3"
+      }
+    ]
   }
 }

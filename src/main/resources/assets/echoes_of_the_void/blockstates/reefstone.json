@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "echoes_of_the_void:block/reefstone"
-    }
+    "": [
+      {
+        "model": "echoes_of_the_void:block/reefstone"
+      },
+      {
+        "model": "echoes_of_the_void:block/reefstone_1"
+      },
+      {
+        "model": "echoes_of_the_void:block/reefstone_2"
+      },
+      {
+        "model": "echoes_of_the_void:block/reefstone_3"
+      }
+    ]
   }
 }
