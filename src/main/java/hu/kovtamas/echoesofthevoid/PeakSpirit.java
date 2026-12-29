@@ -49,7 +49,6 @@ final class PeakSpirit extends PathfinderMob {
         if (!level().isClientSide() && level().getGameTime()>=nextShed &&
                 player.addItem(new net.minecraft.world.item.ItemStack(roe()?ANTLER:SHELL))) {
             nextShed=level().getGameTime()+24000;
-            playSound(CHIME,.7f,roe()?1.25f:.84f);
         }
         return net.minecraft.world.InteractionResult.SUCCESS;
     }

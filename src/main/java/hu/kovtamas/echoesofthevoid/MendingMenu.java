@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -89,9 +88,7 @@ final class MendingMenu extends AbstractContainerMenu {
             original.setDamageValue(0);
             payment.shrink(1);
             visitor.getInventory().setChanged();
-            var end=visitor.level();
-            end.playSound(null,smith.blockPosition(),CHIME,SoundSource.NEUTRAL,.75f,1.25f);
-            end.sendParticles(ParticleTypes.END_ROD,visitor.getX(),visitor.getY()+1,visitor.getZ(),16,.4,.45,.4,.02);
+            visitor.level().sendParticles(ParticleTypes.END_ROD,visitor.getX(),visitor.getY()+1,visitor.getZ(),16,.4,.45,.4,.02);
             visitor.sendOverlayMessage(Component.translatable("echoes_of_the_void.mend.done"));
         }
         visitor.closeContainer();

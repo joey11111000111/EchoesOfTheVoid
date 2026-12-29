@@ -3,9 +3,6 @@
     "subtitle": "subtitles.echoes.whale",
     "sounds": ["echoes_of_the_void:whale_reply"]
   },
-  "harbour.chime": {
-    "sounds": ["echoes_of_the_void:last_bell"]
-  },
   "peaks.wind": {
     "sounds": [{"name": "echoes_of_the_void:hollow_tide", "stream": true}]
   },

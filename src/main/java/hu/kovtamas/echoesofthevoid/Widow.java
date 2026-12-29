@@ -8,12 +8,10 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.network.syncher.*;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
@@ -110,10 +108,7 @@ final class Widow extends PathfinderMob {
         if(w.fighters.isEmpty() || !end.addFreshEntity(w)) return false;
         w.bar=new ServerBossEvent(w.getUUID(),w.getName(),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.PROGRESS);
         w.field.open(end);
-        // The last offering can still be ringing when the duel music begins.
-        var stopChime=new ClientboundStopSoundPacket(CHIME.location(),SoundSource.BLOCKS);
         for(var p:w.fighters.keySet()) {
-            p.connection.send(stopChime);
             p.stopRiding();
             w.bar.addPlayer(p);
         }
@@ -214,7 +209,6 @@ final class Widow extends PathfinderMob {
         }
         if(finished()) {
             long elapsed=end.getGameTime()-returnStart();
-            if(elapsed==65) playSound(CHIME,2,.7f);
             if(elapsed==TidalBasin.ARRIVAL+1 && end.getBlockState(basin()).is(BASIN)
                     && end.getBlockState(basin()).getValue(TidalBasin.OFFERINGS)==TidalBasin.WON)
                 for(var p:end.players()) if(p.position().distanceToSqr(center())<900)

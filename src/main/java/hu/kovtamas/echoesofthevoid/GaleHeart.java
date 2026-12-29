@@ -2,7 +2,6 @@ package hu.kovtamas.echoesofthevoid;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -53,7 +52,6 @@ final class GaleHeart extends BaseEntityBlock {
             if (!level.isClientSide()) {
                 if (!level.setBlock(pos, state.setValue(MOUNTED, true), UPDATE_ALL)) return InteractionResult.FAIL;
                 stack.consume(1, player);
-                level.playSound(null, pos, GardenContent.CHIME, SoundSource.BLOCKS, 1, 1.15f);
             }
             return InteractionResult.SUCCESS;
         }
@@ -78,7 +76,6 @@ final class GaleHeart extends BaseEntityBlock {
             var next = oldReward ? state.setValue(ANCHORED, false)
                     : state.setValue(MOUNTED, false).setValue(TIER, 0).setValue(POWER, 0);
             level.setBlock(pos, next, UPDATE_ALL);
-            level.playSound(null, pos, GardenContent.CHIME, SoundSource.BLOCKS, 1, .75f);
         }
         return InteractionResult.SUCCESS;
     }

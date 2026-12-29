@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · A ketrec hangjai
+## Legfrissebb állapot · 2026. december 29. · A harangdallam eltávolítása
+
+Tamás a külön kis dallamot sehol sem szeretné hallani. A `harbour.chime` összes lejátszását, a regisztrációját, a `last_bell.ogg` fájlt és az azt előállító programot eltávolítottuk. Így az idézéskori leállító üzenet is feleslegessé vált. A műveletek és a képi visszajelzések megmaradtak. A két harci zene és a többi hang változatlan.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests build compileGametestJava` sikerült. A JAR-ban a dallam és a rá mutató hivatkozások hiányoznak. Mind a tíz megmaradt hangeseményhez megvan a megfelelő, változatlan Ogg-fájl. Játékot nem indítottunk. A következő rendes játékpróbán érdemes figyelni, hogy a képi visszajelzések önmagukban is jól észrevehetők-e.
+
+## Előzmény · 2026. december 29. · A ketrec hangjai
 
 Tamás a W próbán mindkét zenét rendben hallotta, de időnként „random” hangok zavarták. A pontosítása szerint csilingelésre, külön kis dallamra hasonlítottak. Ez jól illik a kikötő hét másodperces, többhangú harangdallamára. Az idézés fél sebességgel indította, a söprés előkészítése és a lebegés kezdete pedig különböző hangmagasságokon újra megszólaltatta. Így a dallam rájátszhatott a zenére, akár saját magával is átfedésben.
 

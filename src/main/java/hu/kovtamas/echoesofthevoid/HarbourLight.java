@@ -3,7 +3,6 @@ package hu.kovtamas.echoesofthevoid;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +28,6 @@ final class HarbourLight extends Block {
                                                          Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel server && !state.getValue(BlockStateProperties.LIT)) {
             server.setBlock(pos,state.setValue(BlockStateProperties.LIT,true),UPDATE_CLIENTS);
-            server.playSound(null,pos,GardenContent.CHIME,SoundSource.BLOCKS,.74f,1);
             server.scheduleTick(pos,this,140);
         }
         return InteractionResult.SUCCESS;

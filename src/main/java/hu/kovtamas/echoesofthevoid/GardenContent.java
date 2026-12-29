@@ -63,8 +63,6 @@ final class GardenContent {
             id("music.cage_early"), SoundEvent.createVariableRangeEvent(id("music.cage_early")));
     static final SoundEvent CAGE_FINAL = Registry.register(BuiltInRegistries.SOUND_EVENT,
             id("music.cage_final"), SoundEvent.createVariableRangeEvent(id("music.cage_final")));
-    static final SoundEvent CHIME = Registry.register(BuiltInRegistries.SOUND_EVENT,
-            id("harbour.chime"),SoundEvent.createVariableRangeEvent(id("harbour.chime")));
     static final Block LANTERN = block("harbour_light",HarbourLight::new,BlockBehaviour.Properties.of()
             .sound(SoundType.AMETHYST).strength(1.3f)
             .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)?15:10));

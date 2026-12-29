@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -61,7 +60,6 @@ final class TidalBasin extends Block {
             return;
         }
         end.setBlockAndUpdate(pos,state.setValue(OFFERINGS,0));
-        end.playSound(null,above,CHIME,SoundSource.BLOCKS,2,1.2f);
         for(var p:end.players()) if(p.position().closerThan(above.getCenter(),60))
             p.sendOverlayMessage(Component.translatable("echoes.basin.won"));
     }
@@ -105,6 +103,5 @@ final class TidalBasin extends Block {
             if(n==before) return;
         }
         end.setBlock(pos,state.setValue(OFFERINGS,n),UPDATE_ALL);
-        end.playSound(null,pos,CHIME,SoundSource.BLOCKS,1,.8f+.17f*Integer.bitCount(n));
     }
 }
