@@ -352,6 +352,11 @@ final class WidowRenderer {
         boolean visible=frustum.isVisible(w.getBoundingBox().inflate(4));
         if(guard) {
             if(visible) guard(w,pose);
+            if(w.action()==STRIKE && w.time()<=SLASH) {
+                var target=w.aim().add(0,.08,0);
+                ring(target,BLADE_REACH,.06,GOLD,210);
+                ring(target,BLADE_REACH*(1-clamp((w.time()+clock%1)/SLASH,0,1)),.06,ICE,185);
+            }
             return;
         }
         if(!w.finished()) {
@@ -529,19 +534,72 @@ final class WidowRenderer {
     }
 
     private void guard(Widow w,Pose f) {
-        double stride=w.action()==STALK?.32*sin(clock*.52):0;
-        double swing=w.action()==STRIKE?ease(w.time(),9,14)*(1-ease(w.time(),15,24)):0;
-        int shell=0x5c5489;
+        double t=w.time()+clock%1;
+        double beat=clock*.14+w.getId();
+        boolean strike=w.action()==STRIKE;
+        double draw=strike?ease(t,0,6):0;
+        double cut=strike?ease(t,SLASH-3,SLASH+3):0;
+        double hold=strike?1-ease(t,SLASH+4,RESET):0;
+        double bob=.068*sin(beat)-.21*draw*hold;
+        int shell=0x413076, shade=0x170f35, edge=strike && t<=SLASH+2?GOLD:MINT;
         if(w.action()==EMERGE) ring(f.base.add(0,w.center().y-f.base.y+.055,0),.76,.085,MINT,216);
-        rod(f.at(0,.6,0),f.at(0,1.43,0),.28,.37,shell,231);
-        rod(f.at(0,1.4,0),f.at(0,1.96,0),.29,.32,0x30274b,250);
-        rod(f.at(0,1.81,0),f.at(0,2.02,0),.35,.27,0xa18bd1,246);
-        rod(f.at(-.2,1.69,.27),f.at(.2,1.69,.27),.038,.038,MINT,255);
-        for(int s:new int[]{-1,1}) {
-            rod(f.at(s*.15,.78,0),f.at(s*.19,.07,s*stride),.14,.095,shell,175);
-            rod(f.at(s*.34,1.34,0),f.at(s*.43,1,.4),.15,.085,MAUVE,215);
+        // A ray's mantle around a hollow, pointed mask. Fins fold back on the downswing.
+        var crown=f.at(0,1.92+bob,.02);
+        var keel=f.at(0,.83+bob,-.16);
+        var nose=f.at(0,1.22+bob,.53);
+        rod(keel,crown,.13,.32,shade,240);
+        rod(nose,f.at(0,1.78+bob,.22),.02,.37,shade,255);
+        for(int s=-1;s<=1;s+=2) {
+            double flap=.17*sin(beat+.6*s)+.26*draw*hold;
+            var brow=f.at(s*.42,1.71+bob,.35);
+            var horn=f.at(s*.6,2.12+bob,-.22);
+            var fin=f.at(s*(1.02-flap*.35),1.25+flap,-.54);
+            var back=f.at(0,1.31+bob,-.69);
+            quad(crown,brow,fin,back,shell,240);
+            quad(keel,back,fin,brow,0x7955bb,185);
+            quad(nose,brow,horn,crown,0x9576c4,246);
+            rod(brow,horn,.115,.008,MAUVE,245);
+            rod(brow,fin,.072,.005,edge,225);
+            rod(f.at(s*.04,1.55+bob,.513),brow,.04,.012,ICE,255);
+            rod(nose,brow,.011,.036,GOLD,240);
+            // Trailing streamers lengthen when pursuing a target.
+            var start=keel;
+            for(int j=1;j<=5;j++) {
+                double u=j*.2;
+                var next=f.at(s*(.19+.23*u)+u*.16*sin(beat-4*u),.91+bob-u*.79,
+                        -.21-u*(w.action()==STALK?1.32:.58)+.13*sin(beat+u*5));
+                rod(start,next,.15-.13*u,.13-.13*u,j==5?MINT:MAUVE,202-j*19);
+                start=next;
+            }
         }
-        var hand=f.at(.43,1,.4);
-        rod(hand,f.at(.44,2.12-swing,1+swing),.092,.032,w.action()==STRIKE?GOLD:ICE,239);
+        jewel(f.at(0,1.68+bob,.54),.112,edge);
+        double sweep=(1.34*draw-2.95*cut)*hold;
+        double reach=.65+.65*sin(PI*cut)*hold;
+        var wrist=f.at(.4+reach*sin(sweep),1.02+bob+hold*(.67*draw-.71*cut),reach*cos(sweep));
+        rod(f.at(.36,1.42+bob,.04),wrist,.155,.095,shell,247);
+        var direction=polar(w.angle()+sweep,1);
+        var blade=new Pose(wrist,new Vec3(direction.z,0,-direction.x),direction);
+        sickle(blade,edge);
+    }
+
+    // Wide bevel, luminous inner edge and a hooked point curving back toward the victim.
+    private void sickle(Pose f,int edge) {
+        var root=f.at(0,-.21,0);
+        var socket=f.at(0,.24,.13);
+        rod(root,socket,.065,.09,GOLD,250);
+        jewel(socket,.105,edge);
+        var spine=socket;
+        var lip=socket;
+        for(int i=1;i<=8;i++) {
+            double u=i/8., a=PI*(u-.5);
+            double width=.38*sin(PI*u);
+            var outer=f.at(.12*sin(a),.24+.61*cos(a),.13+.73*(sin(a)+1));
+            var inner=outer.add(0,-width,0).add(f.forward.scale(-width*.45));
+            quad(spine,outer,inner,lip,i<4?0x7650ae:0xc2a5eb,250);
+            rod(spine,outer,.065*(1-u)+.01,.065*(1-u),edge,255);
+            rod(lip,inner,.034,.024,ICE,250);
+            spine=outer;
+            lip=inner;
+        }
     }
 }

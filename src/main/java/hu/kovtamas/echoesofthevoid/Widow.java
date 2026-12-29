@@ -48,7 +48,7 @@ final class Widow extends PathfinderMob {
     private DuelField field;
     private Widow owner;
     private ServerBossEvent bar;
-    private final List<Widow> guards=new ArrayList<>(3);
+    private final List<Widow> guards=new ArrayList<>(GUARD_LIMIT);
     private final Set<UUID> touched=new HashSet<>();
     private final Map<ServerPlayer,Vec3> fighters=new LinkedHashMap<>();
     private int turn;
@@ -287,7 +287,8 @@ final class Widow extends PathfinderMob {
     }
     private void callGuards(ServerLevel end) {
         guards.removeIf(Entity::isRemoved);
-        int n=min(3-guards.size(),fighters.size()+1);
+        int n=reinforcements(fighters.size(),guards.size());
+        if(n==0) return;
         for(int i=0;i<n;i++) {
             double a=turn*.6+2*PI*i/n;
             var w=new Widow(GUARD,end);
@@ -300,6 +301,15 @@ final class Widow extends PathfinderMob {
         playSound(SoundEvents.CONDUIT_ACTIVATE,2,.7f);
     }
 
+    private void stepGuard(Vec3 goal,boolean striking) {
+        var next=guardStep(position(),goal,striking);
+        var local=next.subtract(center());
+        double radius=local.horizontalDistance();
+        double y=radius<1.15?1:radius<2.45?.5:0;
+        double scale=min(1,(DuelField.R-.4)/max(.001,radius));
+        setPos(center().add(local.x*scale,y,local.z*scale));
+    }
+
     private void guard(ServerLevel end,ServerPlayer p) {
         int t=time();
         if(action()==Move.EMERGE) {
@@ -308,17 +318,20 @@ final class Widow extends PathfinderMob {
             return;
         }
         if(action()==Move.STRIKE) {
-            if(t==14 && p.position().distanceToSqr(aim())<4 && distanceToSqr(p)<9) blow(end,p,12);
-            if(t>=33) start(Move.STALK,p.position());
+            if(t>=SLASH-3 && t<=SLASH) stepGuard(aim(),true);
+            if(t==SLASH) {
+                for(var fighter:owner.fighters.keySet())
+                    if(fighter.position().distanceToSqr(aim())<BLADE_REACH*BLADE_REACH && distanceToSqr(fighter)<9)
+                        blow(end,fighter,12);
+            }
+            if(t>=RESET) start(Move.STALK,p.position());
             return;
         }
-        look(p.position());
-        var delta=p.position().subtract(position()).horizontal();
-        var next=position().add(delta.normalize().scale(min(.155,max(0,delta.length()-1.45))));
-        var local=next.subtract(center());
-        double y=local.horizontalDistance()<1.15?1:local.horizontalDistance()<2.45?.5:0;
-        setPos(next.x,center().y+y,next.z);
-        if(distanceToSqr(p)<5) start(Move.STRIKE,p.position());
+        var goal=guardTarget(p.position(),p.getKnownMovement());
+        look(goal);
+        stepGuard(goal,false);
+        if(distanceToSqr(p)<2.6*2.6 && position().distanceToSqr(goal)<3.35*3.35)
+            start(Move.STRIKE,goal);
     }
 
     Vec3 spearOrigin(int i) {

@@ -5,6 +5,24 @@ import static java.lang.Math.*;
 
 /** Timing and geometry shared by damage checks and their visible warnings. */
 final class WidowCombat {
+    static final int GUARD_LIMIT=4, SLASH=10, RESET=26;
+    static final double BLADE_REACH=1.55;
+
+    static int reinforcements(int fighters,int alive) {
+        return max(0,min(GUARD_LIMIT,fighters+2)-alive);
+    }
+
+    static Vec3 guardTarget(Vec3 pos,Vec3 motion) {
+        return pos.add(motion.horizontal().scale(min(6,1.35/max(.001,motion.horizontalDistance()))));
+    }
+
+    static Vec3 guardStep(Vec3 pos,Vec3 goal,boolean striking) {
+        var d=goal.subtract(pos).horizontal();
+        double distance=d.length();
+        if(distance<=1.28) return pos;
+        return pos.add(d.scale(min(striking?.46:.255,distance-1.28)/distance));
+    }
+
     static final int SPEARS=5, WINDUP=11, FLIGHT=8;
     static final double HIT_SQUARED=3.15;
     static int lock(int i){return 1+i*7;}

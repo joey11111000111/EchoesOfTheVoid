@@ -162,7 +162,7 @@ public final class WidowTrial {
                 p.setHealth(20);
                 w.setHealth(205);
             });
-            c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.getType()==Widow.GUARD).size()==2,160);
+            c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.getType()==Widow.GUARD).size()==3,160);
             c.waitTicks(35);
             c.takeScreenshot("guards");
             c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.action()==Widow.Move.SALVO).size()==1,110);

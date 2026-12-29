@@ -43,7 +43,23 @@ public final class CagePlanTest {
         assert count>2300 && count<2700;
         checkAnimation(center);
         checkSalvo();
+        checkGuards();
         System.out.println("Flat deck "+floor+", patterned "+glass+", steps "+steps+", selected "+count+"/10000");
+    }
+
+    private static void checkGuards() {
+        assert reinforcements(1,0)==3 && reinforcements(1,2)==1;
+        assert reinforcements(6,1)==3 && reinforcements(6,4)==0;
+        var walk=new Vec3(.216,0,0);
+        var target=guardTarget(Vec3.ZERO,walk);
+        var guard=new Vec3(-2,0,0);
+        for(int i=0;i<4;i++) guard=guardStep(guard,target,true);
+        var straight=walk.scale(SLASH);
+        assert straight.distanceToSqr(target)<BLADE_REACH*BLADE_REACH;
+        assert straight.distanceToSqr(guard)<9;
+        assert walk.scale(-SLASH).distanceToSqr(target)>BLADE_REACH*BLADE_REACH;
+        assert guardStep(Vec3.ZERO,straight,false).length()>walk.length();
+        assert guardStep(guard,target,true).distanceTo(target)>=1.279;
     }
 
     private static void checkSalvo() {
