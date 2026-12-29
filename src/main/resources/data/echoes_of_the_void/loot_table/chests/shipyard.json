@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 2,
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:purpur_block"},
+        {"type": "minecraft:item", "name": "minecraft:end_stone_bricks"},
+        {"type": "minecraft:item", "name": "minecraft:iron_chain"}
+      ],
+      "functions": [
+        {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 6}}
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.15}],
+      "entries": [{"type": "minecraft:item", "name": "echoes_of_the_void:music_disc_tears_of_the_void"}]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.10}],
+      "entries": [{
+        "type": "minecraft:item",
+        "name": "minecraft:book",
+        "functions": [{
+          "function": "minecraft:set_enchantments",
+          "enchantments": {"echoes_of_the_void:night_vision": 1}
+        }]
+      }]
+    }
+  ]
+}

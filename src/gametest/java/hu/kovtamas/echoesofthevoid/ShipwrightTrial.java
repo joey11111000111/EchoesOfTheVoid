@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
 
 public final class ShipwrightTrial {
@@ -29,6 +30,21 @@ public final class ShipwrightTrial {
             server.runCommand(TP+"-1545 95 6822 0 0");
             c.waitFor(m -> m.level!=null && m.level.dimension()==Level.END,600);
             c.waitTicks(130);
+            server.runOnServer(s -> {
+                var end = s.getLevel(Level.END);
+                var range = PeakRoutes.at(-1545, 6822);
+                var cabin = Shipyard.station(range, 70, 172, 0);
+                int found = 0;
+                for (int y = 70 + 5; y <= 83 + 5; y++) {
+                    var pos = cabin.atY(y);
+                    if (!(end.getBlockEntity(pos) instanceof ChestBlockEntity chest)) continue;
+                    if (!end.getBiome(pos).is(PeakFeature.KEY) || !Shipyard.CABIN.equals(chest.getLootTable())
+                            || !end.isEmptyBlock(pos.above()) || chest.isEmpty())
+                        throw new AssertionError("Invalid shipyard chest at " + pos);
+                    found++;
+                }
+                if (found != 1) throw new AssertionError("Expected one cabin chest at " + cabin + ", found " + found);
+            });
             String approach=server.computeOnServer(s -> {
                 var end=s.getLevel(Level.END);
                 var crew=end.getEntitiesOfClass(Shipwright.class,YARD);

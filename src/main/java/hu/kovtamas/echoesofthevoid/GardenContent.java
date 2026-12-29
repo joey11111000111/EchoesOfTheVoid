@@ -97,6 +97,9 @@ final class GardenContent {
     static final Block HEART = block("gale_heart", GaleHeart::new, BlockBehaviour.Properties.of()
             .strength(2.0f).sound(SoundType.AMETHYST).lightLevel(state -> state.getValue(GaleHeart.POWER)));
     static final Item GALE_CRYSTAL = item("gale_crystal", Item::new, new Item.Properties());
+    static final Item TEARS_DISC = item("music_disc_tears_of_the_void", Item::new,
+            new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)
+                    .jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG, id("tears_of_the_void"))));
     static final BlockEntityType<GaleHeart.Core> SPIRE = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE, id("gale_heart"),
             FabricBlockEntityTypeBuilder.create(GaleHeart.Core::new, HEART).build());
@@ -165,6 +168,7 @@ final class GardenContent {
             out.accept(FILAMENT);
             out.accept(BOOTS);
             out.accept(LENS);
+            out.accept(TEARS_DISC);
         });
     }
 

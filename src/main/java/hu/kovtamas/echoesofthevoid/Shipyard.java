@@ -1,14 +1,19 @@
 package hu.kovtamas.echoesofthevoid;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.storage.loot.LootTable;
 import static hu.kovtamas.echoesofthevoid.GardenContent.*;
 import static java.lang.Math.*;
 
 /** The two work walks and the hull share a local frame, including across chunk boundaries. */
 final class Shipyard {
+    static final ResourceKey<LootTable> CABIN = ResourceKey.create(Registries.LOOT_TABLE, id("chests/shipyard"));
     private static final Block PLANK=Blocks.PURPUR_BLOCK, BEAM=Blocks.PURPUR_PILLAR;
     private static final Block SLAB=Blocks.PURPUR_SLAB, BRICK=Blocks.END_STONE_BRICKS;
 
@@ -19,6 +24,19 @@ final class Shipyard {
         double across=(range.salt()&1)==0 ? dock : dock-188;
         return new BlockPos((int)round(range.x()+across*lane.dz()-t*lane.dx()),y,
                 (int)round(range.z()-across*lane.dx()-t*lane.dz()));
+    }
+
+    // Round one point in world space. A local distance threshold could hit zero or two columns.
+    static void furnish(ChunkAccess chunk, PeakRoutes.Range range, int water, long seed) {
+        var pos = station(range, 70, 172, water + 5);
+        if (!chunk.getPos().contains(pos) || !chunk.getBlockState(pos.below()).is(PLANK)
+                || !chunk.getBlockState(pos).isAir() || !chunk.getBlockState(pos.above()).isAir()) return;
+        var state = Blocks.CHEST.defaultBlockState();
+        chunk.setBlockState(pos, state);
+        var chest = new ChestBlockEntity(pos, state);
+        chest.setLootTable(CABIN);
+        chest.setLootTableSeed(seed);
+        chunk.setBlockEntity(chest);
     }
 
     static void build(ChunkAccess c,BlockPos.MutableBlockPos p,int x,int z,double u,double t,int y,

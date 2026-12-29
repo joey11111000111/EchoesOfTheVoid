@@ -39,6 +39,7 @@ public final class PeakFeature extends Feature<NoneFeatureConfiguration> {
         for (int x=p.getX(); x<p.getX()+16; x++) for (int z=p.getZ(); z<p.getZ()+16; z++)
             plan.build(chunk,pos,x,z,rims);
         plan.fringe(chunk,pos,p.getX(),p.getZ(),rims);
+        Shipyard.furnish(chunk,r,(int)plan.shore,plan.seed);
         return true;
     }
 

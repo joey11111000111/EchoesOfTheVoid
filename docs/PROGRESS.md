@@ -1,6 +1,16 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · A függő hegyek hárfazenéje
+## Legfrissebb állapot · Shores of Longing és Tears of the Void
+
+Tamás a táj és az egykori lakók iránti vágyódás miatt választotta a Shores of Longing nevet. Magyarul A vágyódás partjai. A mentett biomkulcs maradt `inverted_peaks`, így a korábbi területeken is az új név jelenhet meg. Mindkét saját End-biom eleve regisztrált biom. Az Endben a teljes F3 nézet a mentett profiltól függetlenül tartalmazza a biomsort. A saját biomoknál a lefordított név mellett a parancsokhoz használható kulcs is látszik.
+
+A Tears of the Void a meglévő hárfafelvétel. A 179,92 másodperces darab után alapbeállításon 8400–14400 tick szünet következik, így folyamatos ott-tartózkodáskor nagyjából 10–15 percenként indul. A lemez ugyanazt a hangot használja, hogy külön hangmásolat nélkül bármikor lejátszható legyen.
+
+A hajó kabinjában világkoordinátára kerekített egyetlen pont jelöli ki a ládát, hogy forgatás és chunkhatár mellett is egy legyen. Csak az új terep építésekor készül, így a régi hajókat és a már elvitt ládákat békén hagyja. A hajóépítő anyagok mellett két független sorsolás ad 15% esélyt a lemezre és 10%-ot az Éjjellátás I könyvre. A külön zsákmánytábla miatt a lemez kizárólag itt található.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests build compileGametestJava` sikerült. A 2612-es elkülönített hajópróba rövidített futásában a kabin egyetlen, felül szabad ládája a saját táblájával generálódott, és a zsákmány kibontása sikerült. Az F3-képen a név és a kulcs is olvasható. A JAR-ban ellenőriztük a két esélyt, a könyv varázslatát, a lemez erőforrásait és a biommal közös hangot. A zenegépes lejátszást és a hosszú várakozást játékban még nem figyeltük meg. A következő bejáráson a zene ritmusáról kérünk visszajelzést.
+
+## 2026. december 29. · A függő hegyek hárfazenéje
 
 Tamás az eredeti hárfás felvételt választotta. A kiegészítő szólamokkal végzett próbák nem adták vissza megbízhatóan a kívánt hangulatot. Az Inverted Peaks háttérzenéje most a `music.harp_echoes` a `music.sea_memory` helyett. A lejátszás időzítése és a többi hang változatlan. Az új darab folyamatosan olvasott, 44,1 kHz-es sztereó Ogg Vorbis. A FLAC-ból a játékhoz készült másolat 1 dB tartalékot és a végén 250 ms lecsengést kapott a túlvezérlés és a kattanás elkerülésére. A forrás és a helyi adatok nem részei a modnak.
 

@@ -1,0 +1,6 @@
+{
+  "sound_event": "echoes_of_the_void:music.harp_echoes",
+  "description": {"translate": "jukebox_song.echoes_of_the_void.tears_of_the_void"},
+  "length_in_seconds": 179.92,
+  "comparator_output": 12
+}
