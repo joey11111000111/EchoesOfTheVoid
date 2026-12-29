@@ -1,6 +1,14 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Arena
+## Legfrissebb állapot · 2026. december 29. · Longing a győzelem után
+
+Tamásnak tetszett, amikor a győzelem után az arénában megszólalt a *Longing*. A harcban részt vevő játékosnál az Özvegy legyőzése után 120 játékütemmel, nagyjából hat másodperc csend után indul a szám. A vereség, a harc megszakítása vagy egy másik játékos győzelmének megfigyelése nem indítja el. A várakozás alatt a biom elhagyása vagy a játékos halála törli a győzelmi lejátszást.
+
+Az End betöltése után az első természetes alkalommal egyszer sorsolunk, mert a Minecraft menüből örökölt rövid várakozása miatt túl gyakran azonnal indult a zene. Az esély 10%. A biomhatár átlépése nem ad újabb sorsolást. Ha a szám nem indul rögtön, illetve egy lejátszás vége után 9–14 perc szünetet választunk. A háromperces felvétellel ez körülbelül 12–17 perc két indulás között az eddigi 10–15 helyett. Világváltáskor és kilépéskor a kliens elengedi az ellenfélre mutató hivatkozást és törli az időzítést.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests checkMusic build` sikerült. A célzott teszt mind a tíz indulási lehetőséget, a szünet két határát, a győzelmet, a vereséget és a megszakítást ellenőrzi. A Minecraft zenekezelőjével és szimulált hangkimenettel, alapértelmezett zenegyakoriság mellett 1000 betöltésből 96 azonnali indulást kaptunk. Mindkét harci szakaszban csak győzelem után szólt a hárfa 120 ütemnél. A W próba új ellenőrzése lefordult. Játékot nem indítottunk. A következő W próbán a *Cage* hangerejéről és a győzelem utáni csend hosszáról kérünk visszajelzést.
+
+## Előzmény · 2026. december 29. · Arena
 
 Tamás megtartja a *Cage* felvételt, mert illik az ellenfélhez. A harcban még 1–1,5 dB emelést kért. Az eredeti FLAC-ból 1,25 dB erősítéssel, a kiugró csúcsok korlátozásával készült a 177,8 másodperces másolat. Az eredmény −14,8 LUFS, a valódi csúcsszint −1,0 dBTP.
 

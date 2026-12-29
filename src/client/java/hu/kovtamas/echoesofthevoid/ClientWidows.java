@@ -21,9 +21,14 @@ final class ClientWidows {
                 bodies.removeIf(b -> b == w);
             }
         });
-        ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((client, level) ->
-                bodies.removeIf(w -> w.level() != level));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> bodies.clear());
+        ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((client, level) -> {
+            bodies.removeIf(w -> w.level() != level);
+            WidowMusic.reset();
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            bodies.clear();
+            WidowMusic.reset();
+        });
     }
 
     static final List<Widow> LOADED = java.util.Collections.unmodifiableList(bodies);

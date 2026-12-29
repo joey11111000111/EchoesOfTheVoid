@@ -206,6 +206,7 @@ public final class WidowTrial {
             c.waitTicks(30);
             c.takeScreenshot("return");
             c.runOnClient(m->m.options.hideGui=false);
+            c.waitFor(m->m.getMusicManager().isPlayingMusic(WidowMusic.LONGING),140);
         }
         try(var restored=save.open()) {
             c.waitFor(m->m.level!=null && m.level.getBlockState(B.above()).is(EBB),240);

@@ -90,13 +90,15 @@ Indítsd el a [Play.bat](Play.bat) fájlt, majd nyomd meg az **1**-et. A negyedi
 
 Az elytra és a csizma már rajtad van. A lencse a gyorselérési sávban vár, hogy először szabadon láthasd a tájat. Sétálj le a peremről, majd nyomj Shift + Space-t, és engedd fel a Shiftet. A szélhez vedd fel a lencsét a sisak helyére. A mély sodrásokból kilépve kevés magasságod marad, legyen kéznél rakéta. Békés túlélő mód, megtartott felszerelés, kikapcsolt esési sérülés. A void továbbra is halálos.
 
-A harmadik és a negyedik próba rajthelyére az `/execute in minecraft:the_end run tp @s -1591.5 138 6709.5 0 5` paranccsal térhetsz vissza. A két régebbi világban a cél `-1661.5 116 6780.5 -20 1`. A *Longing* szünetekkel szól. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. A tájzenét és a korábbi változatokat külön is meghallgathatod.
+A harmadik és a negyedik próba rajthelyére az `/execute in minecraft:the_end run tp @s -1591.5 138 6709.5 0 5` paranccsal térhetsz vissza. A két régebbi világban a cél `-1661.5 116 6780.5 -20 1`.
+
+Az End betöltése után a biom első felkeresésekor 10% az esélye, hogy a *Longing* rögtön elindul. Egyébként 9–14 percet vár. A biom határának átlépése nem indít új sorsolást. Ha végig itt maradsz, két természetes indulás között nagyjából 12–17 perc telik el. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. A tájzenét és a korábbi változatokat külön is meghallgathatod.
 
 - *Longing* – `/playsound echoes_of_the_void:music.harp_echoes music @s`
 - *What the Sea Remembers* – `/playsound echoes_of_the_void:music.sea_memory music @s`
 - *Soundings – Returning Tide* (eredeti) – `/playsound echoes_of_the_void:music.soundings music @s`
 
-Az Özvegy elleni harc alatt végig a *Cage* szól. A lebegés kezdetén megszakítás nélkül folytatódik, győzelemkor és vereségkor leáll. Külön is meghallgathatod a `/playsound echoes_of_the_void:music.battle_in_the_cage music @s` paranccsal.
+Az Özvegy elleni harc alatt végig a *Cage* szól. A lebegés kezdetén megszakítás nélkül folytatódik, győzelemkor és vereségkor leáll. Ha győztél és a biomban maradsz, körülbelül 6 másodperc múlva elindul a *Longing*. A *Cage* külön is meghallgatható a `/playsound echoes_of_the_void:music.battle_in_the_cage music @s` paranccsal.
 
 <details>
 <summary>Hajógyár és elytrajavítás</summary>
@@ -241,6 +243,7 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\gradlew.bat --offline -PclientTests checkZoom` | A nagyítás fokozatai és átmenetei játékindítás nélkül |
 | `.\gradlew.bat --offline -PclientTests -Plens runClientGameTest` | Önálló lencsepróba a recepttől az üllőn át a kép és a görgő ellenőrzéséig |
 | `.\gradlew.bat --offline -PclientTests -Pplacement runClientGameTest` | Munkapad lerakása és arénavédelem túlélő és kreatív módban |
+| `.\gradlew.bat --offline -PclientTests checkMusic` | A *Longing* indulási esélye, szünetei és győzelem utáni időzítése játék nélkül |
 | `.\gradlew.bat --offline -PclientTests checkCage` | A sík padló, a négy lánc, a kiválasztás, az erőtér, az animációs idő és a fénycsóvák határainak ellenőrzése játék nélkül |
 | `.\gradlew.bat --offline -PclientTests checkWind` | A széltérkép, a központi útvonalak és a mezők működésének ellenőrzése játékindítás és mentések nélkül |
 | `.\dev.ps1 test` | Automatikus End-próba csak a Fabric API-val |

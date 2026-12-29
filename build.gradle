@@ -117,6 +117,14 @@ if (providers.gradleProperty('clientTests').isPresent()) {
         enableAssertions = true
     }
 
+    tasks.register('checkMusic', JavaExec) {
+        group = 'verification'
+        description = 'Checks Longing entry rolls, silence and victory timing without launching Minecraft.'
+        classpath = sourceSets.gametest.runtimeClasspath
+        mainClass = 'hu.kovtamas.echoesofthevoid.LongingScheduleTest'
+        enableAssertions = true
+    }
+
     tasks.register('checkCage', JavaExec) {
         group = 'verification'
         description = 'Checks cage geometry, combat bounds, animation timing and trail bounds without launching Minecraft.'

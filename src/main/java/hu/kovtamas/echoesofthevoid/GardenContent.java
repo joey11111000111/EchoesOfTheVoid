@@ -61,6 +61,8 @@ final class GardenContent {
             .lightLevel(s -> s.getValue(TidalBasin.OFFERINGS)==0 ? 8 : 15));
     static final SoundEvent BATTLE_IN_THE_CAGE = Registry.register(BuiltInRegistries.SOUND_EVENT,
             id("music.battle_in_the_cage"), SoundEvent.createVariableRangeEvent(id("music.battle_in_the_cage")));
+    static final SoundEvent LONGING = Registry.register(BuiltInRegistries.SOUND_EVENT,
+            id("music.harp_echoes"), SoundEvent.createVariableRangeEvent(id("music.harp_echoes")));
     static final Block LANTERN = block("harbour_light",HarbourLight::new,BlockBehaviour.Properties.of()
             .sound(SoundType.AMETHYST).strength(1.3f)
             .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)?15:10));
@@ -144,7 +146,7 @@ final class GardenContent {
 
     static void initialize() {
         for (String path : new String[]{"garden.wind", "music.tidelight", "peaks.wind", "music.soundings",
-                "music.sea_memory", "music.harp_echoes"}) {
+                "music.sea_memory"}) {
             Registry.register(BuiltInRegistries.SOUND_EVENT, id(path), SoundEvent.createVariableRangeEvent(id(path)));
         }
         EbbMenu.register();
