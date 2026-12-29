@@ -121,13 +121,13 @@ public final class WidowTrial {
                     if(!end.getBlockState(B.relative(direction,21).above(CagePlan.LUG)).is(GLASS))
                         throw new AssertionError("Chain missing "+direction);
                 }
-                // Reach in from outside with a fully upgraded anchor.
+                // Reach in from outside with a wide, shallow field.
                 p.teleportTo(outside.getX()+.5,84,outside.getZ()+.5);
                 end.setBlockAndUpdate(outside,EBB.defaultBlockState());
                 var tank=(EbbCore.Reservoir)end.getBlockEntity(outside);
                 tank.setItem(0,new ItemStack(SHARD,64));
                 p.openMenu(tank);
-                if(!p.containerMenu.clickMenuButton(p,4)) throw new AssertionError("Outside anchor");
+                if(!p.containerMenu.clickMenuButton(p,AnchorRules.choice(4,1))) throw new AssertionError("Outside anchor");
                 p.closeContainer();
                 p.connection.teleport(B.getX()+.5,82,B.getZ()-2.5,0,12);
             });
@@ -221,10 +221,9 @@ public final class WidowTrial {
                 p.getInventory().clearContent();
                 var anchor=B.above();
                 var tank=(EbbCore.Reservoir)end.getBlockEntity(anchor);
-                tank.setItem(8,new ItemStack(SHARD,64));
-                tank.setItem(0,new ItemStack(SHARD,1));
+                tank.setItem(0,new ItemStack(SHARD,64));
                 p.openMenu(tank);
-                if(!p.containerMenu.clickMenuButton(p,4)) throw new AssertionError("Ebb purchase");
+                if(!p.containerMenu.clickMenuButton(p,AnchorRules.choice(4,4))) throw new AssertionError("Ebb purchase");
                 p.closeContainer();
                 p.teleportTo(O.getX()+5.5,O.getY()+12,O.getZ()+.5);
             });
@@ -239,7 +238,8 @@ public final class WidowTrial {
                 var p=end.players().getFirst();
                 var anchor=B.above();
                 var tank=(EbbCore.Reservoir)end.getBlockEntity(anchor);
-                if(tank.countItem(SHARD)!=1 || end.getBlockState(anchor).getValue(EbbCore.FIELD)!=4)
+                if(!tank.isEmpty() || end.getBlockState(anchor).getValue(EbbCore.FIELD)!=4
+                        || end.getBlockState(anchor).getValue(EbbCore.HEIGHT)!=4)
                     throw new AssertionError("Ebb purchase or size");
                 end.destroyBlock(anchor,true);
                 end.setBlockAndUpdate(B,BASIN.defaultBlockState().setValue(TidalBasin.OFFERINGS,15));

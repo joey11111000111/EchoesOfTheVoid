@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import static hu.kovtamas.echoesofthevoid.GardenContent.*;
+import static hu.kovtamas.echoesofthevoid.AnchorRules.*;
 
 public final class MobilityTrial {
     private static void boots(TestServerContext server,int level,boolean wear) {
@@ -71,11 +72,13 @@ public final class MobilityTrial {
             tank.setItem(0,new ItemStack(SHARD,32));
             p.openMenu(tank);
             var menu=p.containerMenu;
-            if(menu.clickMenuButton(p,4) || !menu.clickMenuButton(p,2) || !menu.clickMenuButton(p,1))
+            if(menu.clickMenuButton(p,choice(4,4)) || !menu.clickMenuButton(p,choice(3,1))
+                    || !menu.clickMenuButton(p,choice(1,1)) || !tank.isEmpty())
                 throw new AssertionError("Ebb purchase validation");
-            tank.setItem(1,new ItemStack(SHARD,33));
-            if(!menu.clickMenuButton(p,4) || menu.clickMenuButton(p,5) || menu.clickMenuButton(p,8)
-                    || !menu.clickMenuButton(p,0) || !menu.clickMenuButton(p,4) || tank.countItem(SHARD)!=1)
+            tank.setItem(0,new ItemStack(SHARD,33));
+            if(!menu.clickMenuButton(p,choice(1,4)) || tank.countItem(SHARD)!=9
+                    || !menu.clickMenuButton(p,choice(4,4)) || menu.clickMenuButton(p,17) || menu.clickMenuButton(p,-1)
+                    || !menu.clickMenuButton(p,0) || !menu.clickMenuButton(p,choice(4,4)) || tank.countItem(SHARD)!=1)
                 throw new AssertionError("Ebb upgrade charge");
         });
         c.waitFor(mc->mc.screen instanceof EbbScreen && AirMovement.hovering(mc.player),80);
@@ -107,12 +110,13 @@ public final class MobilityTrial {
         server.runOnServer(s->{
             var world=s.overworld();
             var tank=(EbbCore.Reservoir)world.getBlockEntity(pos);
-            if(tank.countItem(SHARD)!=1 || tank.data[1]!=4 || tank.data[0]!=4)
+            if(tank.countItem(SHARD)!=1 || tank.data[PAID_HORIZONTAL]!=4 || tank.data[PAID_VERTICAL]!=4
+                    || tank.data[HORIZONTAL]!=4 || tank.data[VERTICAL]!=4)
                 throw new AssertionError("Redstone changed settings or inventory");
             tank.clearContent();
             world.setBlockAndUpdate(pos,NACRE.defaultBlockState());
             world.setBlockAndUpdate(pos,EBB.defaultBlockState());
-            if(((EbbCore.Reservoir)world.getBlockEntity(pos)).data[1]!=0)
+            if(((EbbCore.Reservoir)world.getBlockEntity(pos)).data[PAID_HORIZONTAL]!=0)
                 throw new AssertionError("Purchase survived replacement");
             world.setBlockAndUpdate(pos,NACRE.defaultBlockState());
         });

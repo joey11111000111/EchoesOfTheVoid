@@ -1,0 +1,91 @@
+package hu.kovtamas.echoesofthevoid;
+
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import static hu.kovtamas.echoesofthevoid.AnchorRules.*;
+import static hu.kovtamas.echoesofthevoid.GardenContent.*;
+
+/** Exercise the real menu and the client field without setting up a duel. */
+public final class AnchorTrial {
+    public static void run(ClientGameTestContext c) {
+        try (var world=c.worldBuilder().create()) {
+            var server=world.getServer();
+            server.runCommand("gamemode survival @a");
+            c.waitFor(m->m.player!=null && m.player.onGround() && m.screen==null,200);
+            BlockPos pos=c.computeOnClient(m->m.player.blockPosition().below());
+            server.runOnServer(s->{
+                var p=s.getPlayerList().getPlayers().getFirst();
+                p.level().setBlockAndUpdate(pos,EBB.defaultBlockState());
+                var tank=(EbbCore.Reservoir)p.level().getBlockEntity(pos);
+                if(tank.getContainerSize()!=1) throw new AssertionError("Expected one shard slot");
+                p.getInventory().setItem(9,new ItemStack(SHARD,64));
+                p.openMenu(tank);
+            });
+            c.waitFor(m->m.screen instanceof EbbScreen screen && screen.getMenu().getSlot(1).hasItem(),100);
+            c.waitTicks(4);
+            c.takeScreenshot("anchor_empty");
+            c.runOnClient(m->{
+                var menu=((EbbScreen)m.screen).getMenu();
+                if(menu.slots.size()!=37) throw new AssertionError("Slot count");
+                m.gameMode.handleContainerInput(menu.containerId,1,0,ContainerInput.QUICK_MOVE,m.player);
+                m.getLanguageManager().setSelected("hu_hu");
+                m.getLanguageManager().onResourceManagerReload(m.getResourceManager());
+            });
+            press(c,6); // 32 wide, 8 high
+            c.waitTicks(5);
+            c.takeScreenshot("anchor_wide");
+            press(c,8);
+            check(c,pos,4,1,24);
+            press(c,7); // Only the height changes.
+            c.waitTicks(4);
+            press(c,8);
+            check(c,pos,4,4,0);
+            press(c,0);
+            c.waitTicks(4);
+            press(c,8);
+            check(c,pos,1,4,0);
+            c.takeScreenshot("anchor_tall");
+            server.runOnServer(s->{
+                var p=s.getPlayerList().getPlayers().getFirst();
+                if(!EbbCore.contains(p) || !EbbCore.fields(p.level()).contains(bounds(pos,1,4)))
+                    throw new AssertionError("Server field");
+                p.level().setBlockAndUpdate(pos.east(),Blocks.REDSTONE_BLOCK.defaultBlockState());
+            });
+            c.waitFor(m->!EbbCore.contains(m.player) && ((EbbScreen)m.screen).getMenu().data[LOCKED]==1,60);
+            c.waitTicks(4);
+            c.takeScreenshot("anchor_locked");
+            server.runOnServer(s->s.overworld().setBlockAndUpdate(pos.east(),Blocks.AIR.defaultBlockState()));
+            check(c,pos,1,4,0);
+            press(c,9);
+            c.waitFor(m->!EbbCore.contains(m.player) && ((EbbScreen)m.screen).getMenu().data[HORIZONTAL]==0,60);
+            press(c,8);
+            check(c,pos,1,4,0);
+            server.runOnServer(s->{
+                s.getPlayerList().getPlayers().getFirst().closeContainer();
+                s.overworld().setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
+            });
+            c.waitFor(m->m.screen==null && !EbbCore.contains(m.player),60);
+        }
+    }
+
+    private static void press(ClientGameTestContext c,int index) {
+        c.runOnClient(m->{
+            var b=m.screen.children().stream().filter(Button.class::isInstance)
+                    .map(Button.class::cast).toList().get(index);
+            if(!b.active) throw new AssertionError("Inactive button "+b.getMessage().getString());
+            b.onPress(null);
+        });
+    }
+
+    private static void check(ClientGameTestContext c,BlockPos pos,int xz,int y,int left) {
+        var box=bounds(pos,xz,y);
+        c.waitFor(m->m.screen instanceof EbbScreen screen && EbbCore.fields(m.level).contains(box)
+                && screen.getMenu().getSlot(0).getItem().getCount()==left
+                && screen.getMenu().data[HORIZONTAL]==xz && screen.getMenu().data[VERTICAL]==y,80);
+        c.waitTicks(3);
+    }
+}

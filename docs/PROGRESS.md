@@ -1,6 +1,14 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Hosszabb csend az Özvegy után
+## Legfrissebb állapot · 2026. december 29. · Az Éghorgony szélessége és magassága
+
+Tamás elfogadta a győzelem utáni 12 másodperces zenei szünetet. Az Éghorgonynál külön szeretné állítani a vízszintes és a függőleges méretet, hogy lapos és magas építkezéshez is elég legyen csak a szükséges teret feloldani. A vízszintes választás az X és Z irány közös teljes hossza, a másik az Y irányé. Mindkét sorban 8, 16, 24 és 32 blokk választható. A két szám összege adja a teljes árat, így a kockák ára változatlan, a maximum 64 szilánk. A horgony irányonként őrzi a legnagyobb feloldást. A szerver egyetlen jóváhagyáskor vonja le a két bővítés árát. A mező helyi indexe csak méretváltozáskor, ki- és bekapcsoláskor vagy betöltéskor frissül. A lencse mind a hat lap tényleges határához igazodik.
+
+A menü a hajóács javítófelületének fejlécét, keretét és színeit követi. A kiválasztott méreteket mentazöld aláhúzás jelzi. A szilánk halvány képe mutatja az egyetlen rekesz helyét. Egy köteg minden beállításhoz elég. Tamás a tesztfázisban nem kér külön átállást a korábbi mentésekhez. A régi oldalhosszt és feloldást mindkét irány átveszi, de a megszűnt nyolc rekesz tartalma nem kerül át.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests verifyFieldIndexTest build` sikerült. Mind a 16 méretpárra ellenőriztük a határokat, az árakat és külön a lencse hullámainak geometriáját. Az elkülönített `-PclientTests -Panchor runClientGameTest` próbában a gyors áthelyezés, a 40 + 24 szilánkos vásárlás, a csak magasságot érintő bővítés, a keskeny mező, a redstone, a ki- és bekapcsolás és a bontás is működött. Az angol és magyar képek után a fizetés gombját 16 képponttal szélesítettük, a Ki gomb megőrzi a kijelölést, a feliratokat csak változáskor állítjuk össze. Az utolsó igazításokat fordítással ellenőriztük. Régi világot nem nyitottunk meg. A következő R próbán Tamástól a két sor áttekinthetőségéről és a lapos mező határának érzékelhetőségéről kérünk visszajelzést.
+
+## Előzmény · 2026. december 29. · Hosszabb csend az Özvegy után
 
 Tamás a W próba után így értékelte a harcot. „Elégedett vagyok az új boss fight-al, szerintem sokkal jobb lett.” A két zene között viszont kevésnek érezte a szünetet. Győzelemkor a *Cage* leállásától a *Longing* kezdetéig 6 helyett 12 másodperc (240 játékütem) telik el. Így a győzelmi animáció után is marad néhány másodperc zenei csend. A harc és a tájzene szokásos időzítése változatlan.
 

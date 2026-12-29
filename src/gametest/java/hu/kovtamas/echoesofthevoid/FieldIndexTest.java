@@ -5,10 +5,12 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import static hu.kovtamas.echoesofthevoid.AnchorRules.*;
 
 /** Standalone check against an exhaustive search, including negative cell boundaries. */
 final class FieldIndexTest {
     public static void main(String[] args) {
+        checkAnchorSizes();
         var anchors = new FieldIndex<AABB>(box -> (int)box.getXsize()/2);
         var spires = new FieldIndex<WindSpire.Column>(c -> (int)Math.ceil(c.radius()));
         var positions = new ArrayList<BlockPos>();
@@ -23,8 +25,7 @@ final class FieldIndexTest {
                     anchors.remove(p);
                     continue;
                 }
-                int r = 4*(1+random.nextInt(4));
-                anchors.put(p, new AABB(p.getX()-r,60-r,p.getZ()-r,p.getX()+r,60+r,p.getZ()+r));
+                anchors.put(p, bounds(p, 1+random.nextInt(4), 1+random.nextInt(4)));
                 double radius = new int[]{12,20,28,55}[random.nextInt(4)];
                 spires.put(p, new WindSpire.Column(p, 3, 200, radius, .7, 0));
             }
@@ -45,6 +46,26 @@ final class FieldIndexTest {
         }
         checkBloomSound(positions,random);
         System.out.println("Anchor, spire and wind bloom index checks passed");
+    }
+
+    private static void checkAnchorSizes() {
+        var pos = new BlockPos(-32, 60, 31);
+        var data = new int[DATA_SIZE];
+        for (int x=1; x<=4; x++) for (int y=1; y<=4; y++) {
+            int button = choice(x,y);
+            assert button>=1 && button<=16 && horizontal(button)==x && vertical(button)==y;
+            var box = bounds(pos,x,y);
+            assert box.getXsize()==8*x && box.getZsize()==8*x && box.getYsize()==8*y;
+            assert box.contains(-32-4*x,60-4*y,31-4*x);
+            assert !box.contains(-32+4*x,60,31) && !box.contains(-32,60+4*y,31);
+            for (int a=0; a<=4; a++) for (int b=0; b<=4; b++) {
+                data[PAID_HORIZONTAL]=a;
+                data[PAID_VERTICAL]=b;
+                assert price(x,y,data)==8*(Math.max(0,x-a)+Math.max(0,y-b));
+                assert price(0,0,data)==0;
+            }
+        }
+        assert horizontal(0)==0 && vertical(0)==0;
     }
 
     private static void checkBloomSound(ArrayList<BlockPos> positions, Random random) {

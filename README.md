@@ -49,9 +49,11 @@ Nyolc üveg közé tett gravititszilánkból nyolc Örvényüveg készül. Négy
 
 A győzelem után az [Éghorgony a medence tetején](docs/sky-anchor-dais.png) jelenik meg. Hagyd szabadon a felette lévő blokkot. Ha valami útban van, a horgony megvárja, amíg felszabadul a hely. A helyén beállíthatod, vagy kibányászhatod és magaddal viheted. A korábbi mentésben szélszívbe illesztett horgony üres kézzel, jobb kattintással visszavehető.
 
-Az Éghorgonyon jobb kattintással nyisd meg a menüt. Tölts be gravititszilánkokat, válassz oldalhosszt, majd hagyd jóvá. A 8, 16, 24 és 32 blokkos méret rendre 16, 32, 48 és 64 szilánkba kerül. Bővítéskor csak a különbözetet fizeted. Nagyobb területhez használj több Éghorgonyt. A régi feloldások legfeljebb 32 blokkig maradnak meg. A kisebb méretek és a kikapcsolás ingyenesek. A horgony működés közben nem fogyaszt. Kibányászáskor a feloldások elvesznek, a fel nem használt szilánkok kiesnek. Régi üzemanyagos horgonyt újra be kell állítani.
+Az Éghorgonyon jobb kattintással nyisd meg a menüt. A **Vízszintes** sorban a mező szélességét és mélységét együtt állítod (X és Z), a **Függőleges** sorban a teljes magasságát (Y). Mindkét sorban 8, 16, 24 vagy 32 blokkot választhatsz. A mentazöld vonalak mutatják a választást, a cím alatt az aktuális és a már feloldott méretet látod.
 
-A kockában felszerelés nélkül is lebegsz. Space emel, Shift süllyeszt, elengedve megállsz. Lebegéskor a sprint kétszeres vízszintes tempót ad a látószög tágítása nélkül. Talajon marad a megszokott séta és sprint. A nyitott elytrát a mező nem fékezi. A Visszhanglencsén át halvány hullámok jelzik a határokat. Ha öt blokknál közelebb érsz valamelyikhez, a lábadhoz legközelebbi pontján körök futnak szét. **Bármilyen redstone-jel kikapcsolja a lebegést**, a jel megszűnésekor visszatér a kiválasztott méret.
+Tegyél gravititszilánkokat az egyetlen rekeszbe, majd a fizetés gombbal hagyd jóvá a két méretet. Az első feloldás ára a két szám összege. Például egy 32 × 32 blokkos, 8 blokk magas mező 40 szilánkba kerül. Ha később 32 blokk magasra bővíted, még 24 szilánkot fizetsz. A teljes ár legfeljebb **64 szilánk**. A két irányban külön megmarad a legnagyobb feloldott méret. Ezen belül az átméretezés és a **Ki** gombbal a kikapcsolás ingyenes. A horgony működés közben nem fogyaszt. Kibányászáskor a feloldások elvesznek, a fel nem használt szilánkok kiesnek.
+
+A mezőben felszerelés nélkül is lebegsz. Space emel, Shift süllyeszt, elengedve megállsz. Lebegéskor a sprint kétszeres vízszintes tempót ad a látószög tágítása nélkül. Talajon marad a megszokott séta és sprint. A nyitott elytrát a mező nem fékezi. A Visszhanglencsén át halvány hullámok jelzik a határokat. Ha öt blokknál közelebb érsz valamelyikhez, a lábadhoz legközelebbi pontján körök futnak szét. **Bármilyen redstone-jel kikapcsolja a lebegést**, a jel megszűnésekor visszatér a kiválasztott méret.
 
 </details>
 
@@ -246,6 +248,8 @@ Windows alatt a `dev.ps1` szükség esetén a Microsoft Store-os Minecraft Launc
 | `.\gradlew.bat --offline -PclientTests -Plens runClientGameTest` | Önálló lencsepróba a recepttől az üllőn át a kép és a görgő ellenőrzéséig |
 | `.\gradlew.bat --offline -PclientTests -Pplacement runClientGameTest` | Munkapad lerakása és arénavédelem túlélő és kreatív módban |
 | `.\gradlew.bat --offline -PclientTests checkMusic` | A *Longing* indulási esélye, szünetei és győzelem utáni időzítése játék nélkül |
+| `.\gradlew.bat --offline -PclientTests verifyFieldIndexTest` | Mind a 16 horgonyméret, a bővítések ára és a helyi mezők keresése játék nélkül |
+| `.\gradlew.bat --offline -PclientTests -Panchor runClientGameTest` | Az Éghorgony menüje, fizetés, átméretezés, redstone és bontás külön próbavilágban |
 | `.\gradlew.bat --offline -PclientTests checkCage` | A sík padló, a négy lánc, a kiválasztás, az erőtér, az animációs idő és a fénycsóvák határainak ellenőrzése játék nélkül |
 | `.\gradlew.bat --offline -PclientTests checkWind` | A széltérkép, a központi útvonalak és a mezők működésének ellenőrzése játékindítás és mentések nélkül |
 | `.\dev.ps1 test` | Automatikus End-próba csak a Fabric API-val |

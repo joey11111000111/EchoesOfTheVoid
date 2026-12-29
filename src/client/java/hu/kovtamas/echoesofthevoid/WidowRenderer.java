@@ -58,20 +58,20 @@ final class WidowRenderer {
             for(var box:fields) {
                 if(box.distanceToSqr(g.eye)>128*128 || !frustum.isVisible(box)) continue;
                 var origin=new Vec3(box.minX,box.minY,box.minZ);
-                double size=box.getXsize();
-                g.anchorFaces(origin,X,Y,Z,size,feet,0);
-                g.anchorFaces(origin,Z,Y,X,size,feet,2);
-                g.anchorFaces(origin,X,Z,Y,size,feet,4);
+                double width=box.getXsize(), height=box.getYsize();
+                g.anchorFaces(origin,X,Y,Z,width,height,width,feet,0);
+                g.anchorFaces(origin,Z,Y,X,width,height,width,feet,2);
+                g.anchorFaces(origin,X,Z,Y,width,width,height,feet,4);
             }
         }
         c.bufferSource().endBatch(RenderTypes.debugQuads());
     }
 
-    private void anchorFaces(Vec3 origin,Vec3 u,Vec3 v,Vec3 normal,double size,Vec3 feet,int seed) {
+    private void anchorFaces(Vec3 origin,Vec3 u,Vec3 v,Vec3 normal,double width,double height,double depth,Vec3 feet,int seed) {
         for(int side=0;side<2;side++) {
             // Stay just inside the field so a flush wall doesn't flicker.
-            var base=origin.add(normal.scale(side==0?.015:size-.015));
-            var face=new AABB(base,base.add(u.scale(size)).add(v.scale(size))).inflate(.02);
+            var base=origin.add(normal.scale(side==0?.015:depth-.015));
+            var face=new AABB(base,base.add(u.scale(width)).add(v.scale(height))).inflate(.02);
             if(!frustum.isVisible(face)) continue;
             // Keep the half-block samples on nearby faces, including the exit warning.
             double step=face.distanceToSqr(eye)>48*48 ? 1 : .5;
@@ -80,18 +80,18 @@ final class WidowRenderer {
             var relative=feet.subtract(base);
             double distance=abs(relative.dot(normal));
             double time=clock*.025+seed+side;
-            int bands=(int)ceil(size/5);
-            double spacing=size/bands;
+            int bands=(int)ceil(height/5);
+            double spacing=height/bands;
             for(int i=0;i<bands;i++) {
                 double phase=time+i*2.4;
                 Vec3 last=null;
                 int opacity=0;
-                for(double x=0;x<=size;x+=step) {
+                for(double x=0;x<=width;x+=step) {
                     double wave=sin(x*.48+phase)+.42*sin(x*.93-time*1.3+i);
                     double y=spacing*(i+.5+.22*wave);
                     var point=base.add(u.scale(x)).add(v.scale(y));
                     double foam=.5+.5*cos(x*.61-phase);
-                    int light=(int)((14+80*foam*foam)*min(1,min(x,size-x)));
+                    int light=(int)((14+80*foam*foam)*min(1,min(x,width-x)));
                     if(last!=null) {
                         ribbon(last,point,point.add(crest),last.add(crest),MINT,opacity,light);
                         ribbon(last,point,point.add(wash),last.add(wash),0x419eb9,opacity/2,light/2);
@@ -103,7 +103,7 @@ final class WidowRenderer {
             // A pair of fading wavefronts marks the nearest point to the player's feet.
             if(distance>=5) continue;
             double x=relative.dot(u), y=relative.dot(v);
-            if(x< -2 || y< -2 || x>size+2 || y>size+2) continue;
+            if(x< -2 || y< -2 || x>width+2 || y>height+2) continue;
             for(int k=0;k<2;k++) {
                 double age=(clock/84+k*.5)%1;
                 double radius=.35+age*2.5;
@@ -114,7 +114,7 @@ final class WidowRenderer {
                 for(int j=0;j<=48;j++) {
                     double angle=j*PI/24;
                     double a=x+cos(angle)*radius, b=y+sin(angle)*radius;
-                    if(a<.14 || b<.14 || a>size-.14 || b>size-.14) {
+                    if(a<.14 || b<.14 || a>width-.14 || b>height-.14) {
                         last=null;
                         continue;
                     }

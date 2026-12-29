@@ -140,6 +140,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
     }
 
     tasks.named('runClientGameTest') {
+        systemProperty 'echoes.anchor', providers.gradleProperty('anchor').isPresent().toString()
         systemProperty 'echoes.stronghold', stronghold.toString()
         systemProperty 'echoes.inside', inside.toString()
         systemProperty 'echoes.placement', providers.gradleProperty('placement').isPresent().toString()
