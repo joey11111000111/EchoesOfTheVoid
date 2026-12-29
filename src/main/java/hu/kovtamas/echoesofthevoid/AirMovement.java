@@ -29,9 +29,18 @@ public final class AirMovement {
         return false;
     }
 
-    public static boolean hovering(Player p) {
+    private static boolean canHover(Player p) {
         return !p.isPassenger() && !p.isSpectator() && !p.getAbilities().flying && !p.isFallFlying()
-                && !p.isInLiquid() && p.isAlive() && DuelField.lift(p);
+                && !p.isInLiquid() && p.isAlive();
+    }
+
+    public static boolean hovering(Player p) {
+        return canHover(p) && DuelField.lift(p);
+    }
+
+    // Both sides calculate break progress. Duel flight is independent of the anchor.
+    public static boolean anchorMining(Player p) {
+        return canHover(p) && EbbCore.contains(p) && DuelField.at(p.level(), p.position()) == null;
     }
 
     // Field membership also includes players standing on a floor, ready to take off.

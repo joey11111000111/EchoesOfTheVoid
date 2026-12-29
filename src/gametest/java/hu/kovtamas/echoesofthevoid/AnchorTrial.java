@@ -6,6 +6,8 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import static hu.kovtamas.echoesofthevoid.AnchorRules.*;
 import static hu.kovtamas.echoesofthevoid.GardenContent.*;
@@ -78,6 +80,10 @@ public final class AnchorTrial {
             c.takeScreenshot("anchor_dim");
             c.waitFor(m->m.gui.getGuiTicks()%20==19,40);
             c.takeScreenshot("anchor_bright");
+            server.runCommand("item replace entity @a weapon.mainhand with minecraft:diamond_pickaxe");
+            c.waitFor(m->m.player.getMainHandItem().is(Items.DIAMOND_PICKAXE) && !m.player.onGround(),60);
+            c.runOnClient(m->checkMining(m.player));
+            server.runOnServer(s->checkMining(s.getPlayerList().getPlayers().getFirst()));
             c.runOnClient(m->m.setScreen(new InventoryScreen(m.player)));
             c.waitTicks(4);
             c.takeScreenshot("anchor_inventory");
@@ -91,6 +97,16 @@ public final class AnchorTrial {
             c.waitFor(m->AnchorIndicator.at(m.player)==AnchorIndicator.EDGE,60);
             server.runOnServer(s->s.overworld().setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState()));
             c.waitFor(m->!EbbCore.contains(m.player) && AnchorIndicator.at(m.player)==AnchorIndicator.HIDDEN,60);
+        }
+    }
+
+    private static void checkMining(Player p) {
+        if (p.onGround() || !p.getMainHandItem().is(Items.DIAMOND_PICKAXE))
+            throw new AssertionError("Expected airborne player with pickaxe");
+        for (var block : new net.minecraft.world.level.block.Block[]{Blocks.STONE, Blocks.DIRT}) {
+            var state = block.defaultBlockState();
+            if (p.getDestroySpeed(state) != p.getMainHandItem().getDestroySpeed(state))
+                throw new AssertionError("Anchor mining penalty on " + block);
         }
     }
 

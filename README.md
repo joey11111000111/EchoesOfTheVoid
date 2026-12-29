@@ -26,7 +26,7 @@ Indítsd el a [Play.bat](Play.bat) fájlt és nyomd meg a **W** billentyűt. A s
 
 **R – Éghorgony kipróbálása a győzelem után.** A [Play.bat](Play.bat) R gombja minden alkalommal a W sablon friss másolatát nyitja meg. Az Éghorgony a medence tetején áll. Jobb kattintással rögtön megnyithatod a menüjét. A felszerelésed mellé 64 gravititszilánkot és egy Echo Lenst kapsz. A perem megtekintéséhez vedd fel a lencsét a sisak helyére.
 
-**Sky Anchor és bontás.** Az aktív mezőben a játékos által kibányászott blokkokból kieső tárgyak kis lendület után a bontás közelében lebegnek. A kézzel eldobott tárgyakra ez nem hat. A lebegő tárgyak felvehetők és a szokásos idő után eltűnnek. Ha az utolsó lefedő mező megszűnik, újra leesnek. A párbaj belső terében a horgony ezt a védelmet sem adja.
+**Sky Anchor és bontás.** Lebegés közben minden szerszámmal és üres kézzel is a talajon megszokott sebességgel bonthatsz. Az aktív mezőben a játékos által kibányászott blokkokból kieső tárgyak kis lendület után a bontás közelében lebegnek. A kézzel eldobott tárgyakra ez nem hat. A lebegő tárgyak felvehetők és a szokásos idő után eltűnnek. Ha az utolsó lefedő mező megszűnik, újra leesnek. A párbaj belső terében a horgony ezt a védelmet sem adja.
 
 A W próbában a békés állatok megjelenhetnek, a szörnyek természetes megjelenése ki van kapcsolva. Így a következő párbajhoz is összegyűjtheted a hozzávalókat. Az R próbában a természetes mobmegjelenés továbbra is ki van kapcsolva.
 
