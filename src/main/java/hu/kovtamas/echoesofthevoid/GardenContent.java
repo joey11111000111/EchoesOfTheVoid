@@ -24,7 +24,7 @@ import net.minecraft.world.level.material.PushReaction;
 final class GardenContent {
     static final Block SHALE = stone("violet_shale", 0);
     static final Block DEEP = stone("deep_shale", 0);
-    static final Block STRAND = stone("strandstone", 3);
+    static final Block STRAND = stone("strandstone", 3, withStep(SoundType.DEEPSLATE, "strandstone"));
     static final Block OPAL = stone("frost_opal", 8);
     static final Block GLASS = stone("tideglass", 14);
     static final Block EDDY = block("eddy_glass", EddyGlass::new, BlockBehaviour.Properties.of()
@@ -72,9 +72,20 @@ final class GardenContent {
             .lightLevel(s -> s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)?15:10));
 
     private static Block stone(String name, int light) {
+        return stone(name, light, light >= 8 ? SoundType.AMETHYST : SoundType.DEEPSLATE);
+    }
+
+    private static Block stone(String name, int light, SoundType sound) {
         return block(name, Block::new, BlockBehaviour.Properties.of().strength(1.7f, 6)
-                .sound(light >= 8 ? SoundType.AMETHYST : SoundType.DEEPSLATE)
+                .sound(sound)
                 .lightLevel(state -> light));
+    }
+
+    private static SoundType withStep(SoundType base, String material) {
+        var key = id("block." + material + ".step");
+        var step = Registry.register(BuiltInRegistries.SOUND_EVENT, key, SoundEvent.createVariableRangeEvent(key));
+        return new SoundType(base.getVolume(), base.getPitch(), base.getBreakSound(), step,
+                base.getPlaceSound(), base.getHitSound(), base.getFallSound());
     }
 
     static final SoundEvent UPDRAFT = Registry.register(BuiltInRegistries.SOUND_EVENT,
@@ -82,7 +93,7 @@ final class GardenContent {
     static final Block MOSS = block("mist_moss", Block::new, BlockBehaviour.Properties.of()
             .strength(0.55f).sound(SoundType.MOSS));
     static final Block NACRE = block("nacre", Block::new, BlockBehaviour.Properties.of()
-            .strength(1.2f).sound(SoundType.AMETHYST));
+            .strength(1.2f).sound(withStep(SoundType.AMETHYST, "nacre")));
     static final Block PEARL = block("tide_pearl", Block::new, BlockBehaviour.Properties.of()
             .strength(0.65f).sound(SoundType.AMETHYST_CLUSTER).lightLevel(state -> 14));
     static final Block PETAL = block("dusk_petal", Block::new, BlockBehaviour.Properties.of()

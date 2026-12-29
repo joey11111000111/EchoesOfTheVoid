@@ -1,4 +1,14 @@
 {
+  "block.strandstone.step": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": ["echoes_of_the_void:strandstone_step1", "echoes_of_the_void:strandstone_step2",
+               "echoes_of_the_void:strandstone_step3", "echoes_of_the_void:strandstone_step4"]
+  },
+  "block.nacre.step": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": ["echoes_of_the_void:nacre_step1", "echoes_of_the_void:nacre_step2",
+               "echoes_of_the_void:nacre_step3", "echoes_of_the_void:nacre_step4"]
+  },
   "whale.reply": {
     "subtitle": "subtitles.echoes.whale",
     "sounds": ["echoes_of_the_void:whale_reply"]
