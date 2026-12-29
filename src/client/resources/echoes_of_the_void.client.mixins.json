@@ -3,6 +3,6 @@
   "package": "hu.kovtamas.echoesofthevoid.client.mixin",
   "client": ["LocalPlayerMixin", "AnchorFovMixin", "InventoryBounds", "WidowMusicMixin",
     "LensCameraMixin", "LensMouseMixin", "LensLightmapMixin", "LensFogMixin", "LensVisionMixin",
-    "StrongholdBlockMixin"],
+    "StrongholdBlockMixin", "EndDebugMixin", "BiomeNameMixin"],
   "injectors": { "defaultRequire": 1 }
 }

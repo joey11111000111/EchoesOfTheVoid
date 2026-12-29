@@ -37,8 +37,8 @@ extend(root+'data/minecraft/tags/block/mineable/pickaxe',v=>{
     v.values=[...new Set([...v.values,...ids.map(x=>'echoes_of_the_void:'+x)])]
 })
 for(const [lang,biome,names] of [
-    ['hu_hu','Fordított csúcsok',['Ibolyapala','Mélységi pala','Partkő','Déropál','Árapályüveg']],
-    ['en_us','Inverted Peaks',['Violet Shale','Abyssal Shale','Strandstone','Frost Opal','Tideglass']]
+    ['hu_hu','A vágyódás partjai',['Ibolyapala','Mélységi pala','Partkő','Déropál','Árapályüveg']],
+    ['en_us','Shores of Longing',['Violet Shale','Abyssal Shale','Strandstone','Frost Opal','Tideglass']]
 ])extend(assets+'lang/'+lang,v=>{
     v['biome.echoes_of_the_void.inverted_peaks']=biome
     ids.forEach((id,i)=>v['block.echoes_of_the_void.'+id]=names[i])

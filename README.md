@@ -35,7 +35,7 @@ Halál után ugyanabban a világban ismét megérintheted a medencét. A készle
 <details>
 <summary>Megidézés másik világban és a jutalom használata</summary>
 
-Az új Inverted Peaks-hegységek nagyjából negyedében található ketrec. A már bejárt területeken a meglévő medencénél lehet elindítani a párbajt, a régi terep megmarad. Üres főkézzel kattints jobb gombbal egy dagályőzre és egy harangrákra. Egy állat egy játéknap után ad újra tárgyat. Az agancságat, a levedlett lemezt, a gravititszilánkot és egy endergyöngyöt tetszőleges sorrendben helyezd be jobb gombbal. A következő kattintásra indul a harc. Békés módban az Özvegy alszik.
+Az új Shores of Longing-hegységek nagyjából negyedében található ketrec. A már bejárt területeken a meglévő medencénél lehet elindítani a párbajt, a régi terep megmarad. Üres főkézzel kattints jobb gombbal egy dagályőzre és egy harangrákra. Egy állat egy játéknap után ad újra tárgyat. Az agancságat, a levedlett lemezt, a gravititszilánkot és egy endergyöngyöt tetszőleges sorrendben helyezd be jobb gombbal. A következő kattintásra indul a harc. Békés módban az Özvegy alszik.
 
 Az idézéshez túlélő módban kattints a medencére. A közvetlenül fölötte lévő blokk legyen üres, és az emelvény lépcsőin se legyen Éghorgony. A kikapcsolt horgonyt is vedd le. A már beadott tárgyak megmaradnak, amíg szabaddá teszed a helyet. Győzelem után a következő párbajhoz újra össze kell gyűjtened a négy hozzávalót.
 
@@ -80,7 +80,7 @@ Normál nehézség, megtartott felszerelés, kikapcsolt esési sérülés. A len
 
 A sablon a `run-dragon/template` könyvtárban marad. Minden indítás új `run-dragon/saves/FirstVictory-…` mentést hoz létre, így a korábbi próbák is megmaradnak. Ezek idővel sok helyet foglalhatnak. Az 5-ös menüpont továbbra is a győzelem utáni, tartós repülési próba.
 
-## Inverted Peaks · negyedik játékpróba
+## Shores of Longing · negyedik játékpróba
 
 Indítsd el a [Play.bat](Play.bat) fájlt, majd nyomd meg az **1**-et. A negyedik próba a `run-yard/saves/InvertedPeaksIV` mappába ment. A **2–4** menüpontban a három korábbi hegyvidéki mentésedet találod, a legújabbtól a legrégebbi felé. Minden világ a friss moddal nyílik meg. Az első látképhez érdemes megvárni a távoli szigetek betöltését. Az új világ 22 chunkos látótávolsággal indul, ezt a videóbeállítások között csökkentheted.
 
