@@ -51,7 +51,7 @@ public final class CrystalTrial {
                 level.setBlockAndUpdate(bud,GardenContent.SEED_OPAL.defaultBlockState());
                 advance(level,bud,0);
             });
-            server.runCommand("fill 6 200 6 10 200 10 echoes_of_the_void:aetherstone outline");
+            server.runCommand("fill 6 200 6 10 200 10 echoes_of_the_void:nacre outline");
             server.runCommand("setblock 8 200 8 echoes_of_the_void:gale_heart[mounted=true]");
             context.waitTicks(10);
             server.runOnServer(s->{

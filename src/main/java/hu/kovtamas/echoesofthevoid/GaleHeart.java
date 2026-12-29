@@ -123,7 +123,7 @@ final class GaleHeart extends BaseEntityBlock {
                 int slot = (x & 1) * 2 + (z & 1);
                 var chunk = chunks[slot];
                 if (chunk == null) chunk = chunks[slot] = level.getChunkSource().getChunkNow(x, z);
-                return chunk != null && chunk.getBlockState(cursor).is(GardenContent.AETHERSTONE);
+                return chunk != null && chunk.getBlockState(cursor).is(GardenContent.NACRE);
             }
         }
 

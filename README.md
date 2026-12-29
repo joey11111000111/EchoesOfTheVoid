@@ -173,17 +173,17 @@ A csizmára varázsasztalnál tehetsz Feláramlást (Updraft I–III). Termikben
 
 **Elytra.** A levegőben tartsd nyomva a Shiftet, és nyomd meg a Space-t, utána engedd fel a Shiftet a rásegítéshez. Széljáró csizma nélkül a Space önmagában is nyitja a szárnyat. A szalagok lencse nélkül láthatatlanok, a felszerelt kristály és az építmény látható marad.
 
-**Építés.** A legfelső réteg egy 5×5-ös, éterkőből (Aetherstone) épített gyűrű. A széltorony szíve (Heart of the Wind Spire) pontosan középre kerüljön a gyűrűvel egy szintben. A sarkok és a szélszív körüli padló szabadon választhatók. Középre, a szélszívre szereld fel jobb kattintással a széltorony koronáját (Crown of the Wind Spire). Az alábbi kis mintán az E az éterkő, az S a szélszív, a pont szabadon választható hely.
+**Építés.** A legfelső réteg egy 5×5-ös, Nacre-ből (gyöngyházból) épített gyűrű. A széltorony szíve (Heart of the Wind Spire) pontosan középre kerüljön a gyűrűvel egy szintben. A sarkok és a szélszív körüli padló szabadon választhatók. Középre, a szélszívre szereld fel jobb kattintással a széltorony koronáját (Crown of the Wind Spire). Az alábbi kis mintán az N a Nacre, az S a szélszív, a pont szabadon választható hely.
 
 ```text
-.EEE.
-E...E
-E.S.E
-E...E
-.EEE.
+.NNN.
+N...N
+N.S.N
+N...N
+.NNN.
 ```
 
-Innen lefelé bővíthető a szerkezet. A második szinthez közvetlenül a felső réteg alatt egy tömör 7×7-es éterkőalap kell, a harmadikhoz alatta egy tömör 9×9-es réteg. Mindkét alap négy sarka szabadon választható. A felső gyűrű akár a tereppel egy síkba süllyeszthető. A légoszlop a legalsó hiánytalan réteg aljától indul. Ha a szélszív Y=115-ön van, az emelés az 5×5-ös toronynál Y=115-től, a 7×7-esnél Y=114-től, a 9×9-esnél Y=113-tól hat. A játékos lábának magassága számít.
+Innen lefelé bővíthető a szerkezet. A második szinthez közvetlenül a felső réteg alatt egy tömör 7×7-es Nacre-alap kell, a harmadikhoz alatta egy tömör 9×9-es réteg. Mindkét alap négy sarka szabadon választható. A felső gyűrű akár a tereppel egy síkba süllyeszthető. A légoszlop a legalsó hiánytalan réteg aljától indul. Ha a szélszív Y=115-ön van, az emelés az 5×5-ös toronynál Y=115-től, a 7×7-esnél Y=114-től, a 9×9-esnél Y=113-tól hat. A játékos lábának magassága számít.
 
 | Külső méret | Éterkő (sarkok nélkül) | Sugár | Legnagyobb magasság |
 |---|---:|---:|---:|
@@ -193,9 +193,9 @@ Innen lefelé bővíthető a szerkezet. A második szinthez közvetlenül a fels
 
 A táblázat a szélszív tetejétől mért magasságot adja meg az Overworldben és az Endben. A Netherben szabad térben a három magasság 160, 180 és 200 blokk. A tető fölött az építési határ nem állítja meg a szelet. A középpont fölötti szilárd mennyezet mindenhol korlátozza az oszlopot.
 
-A legnagyobb hiánytalan fokozat működik. A szélszívre érkező redstone-jel 0-nál teljes erőt ad, 1–14 között fokozatosan gyengíti az emelést, 15-nél kikapcsolja. Az emelés a kapcsolást követi. A spirál megjelenése és eltűnése nagyjából három másodperc alatt halad végig alulról fölfelé. A kristály üres kézzel jobb kattintva vagy a szélszív kibányászásával visszavehető. A régi, egyszintes nagy gyűrűk éterköveiből megépíthetők az új rétegek, és a működéshez a szélkristályt is fel kell szerelni.
+A legnagyobb hiánytalan fokozat működik. A szélszívre érkező redstone-jel 0-nál teljes erőt ad, 1–14 között fokozatosan gyengíti az emelést, 15-nél kikapcsolja. Az emelés a kapcsolást követi. A spirál megjelenése és eltűnése nagyjából három másodperc alatt halad végig alulról fölfelé. A kristály üres kézzel jobb kattintva vagy a szélszív kibányászásával visszavehető. A régi, egyszintes nagy gyűrűk anyagából megépíthetők az új rétegek, és a működéshez a szélkristályt is fel kell szerelni.
 
-**Receptek.** Két gyöngyház és két End Stone egy 2×2-es sakktáblamintában négy éterkövet ad. A szélszívhez középre tegyél egy purpurblokkot, a sarkokba égselymet, a fennmaradó négy helyre árapálygyöngyöt. A szélkristályhoz egy árapálygyöngy köré négy gravititszilánkot rakj gyémánt alakban.
+**Receptek.** A három szinthez összesen 12, 57 vagy 134 Nacre kell. A korábbi Aetherstone azonosítóját a mod Nacre-re irányítja át. A szélszívhez középre tegyél egy purpurblokkot, a sarkokba égselymet, a fennmaradó négy helyre árapálygyöngyöt. A szélkristályhoz egy árapálygyöngy köré négy gravititszilánkot rakj gyémánt alakban.
 
 A kipróbálható mentésben az esési sérülés alapból ki van kapcsolva. A platformra az `/execute in minecraft:overworld run tp @s 8.5 116 15.5 180 20` paranccsal térhetsz vissza.
 

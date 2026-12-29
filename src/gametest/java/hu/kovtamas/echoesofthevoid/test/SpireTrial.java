@@ -23,7 +23,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 final class SpireTrial {
     private static final String HEART = "echoes_of_the_void:gale_heart";
-    private static final String STONE = "echoes_of_the_void:aetherstone";
+    private static final String STONE = "echoes_of_the_void:nacre";
     private static final String CRYSTAL = "echoes_of_the_void:gale_crystal";
     private final ClientGameTestContext context;
     private final TestServerContext server;
@@ -44,7 +44,7 @@ final class SpireTrial {
                 && c.player.isSpectator() && Math.abs(c.player.getY()-y-5)<1, 1200);
         context.waitTicks(15);
         if (dimension == Level.NETHER) run("fill 0 59 0 16 108 16 air");
-        run("fill -2 " + y + " -2 18 " + y + " 18 echoes_of_the_void:nacre");
+        run("fill -2 " + y + " -2 18 " + y + " 18 minecraft:end_stone");
         run("fill 3 " + (y-1) + " 3 13 " + (y-1) + " 13 minecraft:end_stone");
         set(8, 8, HEART);
     }
@@ -268,9 +268,7 @@ final class SpireTrial {
         }).create()) {
             save = world.getWorldSave();
             var server = world.getServer();
-            String n = "echoes_of_the_void:nacre", e = "minecraft:end_stone";
             String silk = "echoes_of_the_void:sky_silk", pearl = "echoes_of_the_void:tide_pearl";
-            recipe(server, STONE, 4, 2, n, e, e, n);
             recipe(server, HEART, 1, 3, silk, pearl, silk, pearl, "minecraft:purpur_block", pearl, silk, pearl, silk);
             String shard = "echoes_of_the_void:gravitite_shard", air = "minecraft:air";
             recipe(server, CRYSTAL, 1, 3, air, shard, air, shard, pearl, shard, air, shard, air);

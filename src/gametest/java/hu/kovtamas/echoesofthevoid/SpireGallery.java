@@ -25,7 +25,7 @@ public final class SpireGallery {
         split();
         for (int x : new int[]{A, B, C}) {
             put(x, 17, ROW, PEARL);
-            put(x, 18, ROW, AETHERSTONE);
+            put(x, 18, ROW, NACRE);
             plan.put(new BlockPos(x, FLOOR+19, ROW), HEART.defaultBlockState().setValue(GaleHeart.MOUNTED, true));
         }
     }
@@ -41,7 +41,7 @@ public final class SpireGallery {
             for (int dx=-half; dx<=half; dx++) {
                 if (abs(dx) + abs(z-80) > 37) continue;
                 boolean rim = abs(dx)==half || z==95 || abs(dx)+abs(z-80)==37;
-                Block tile = rim ? (z%5==0 || dx%6==0 ? PEARL : AETHERSTONE) : NACRE;
+                Block tile = rim && (z%5==0 || dx%6==0) ? PEARL : NACRE;
                 if (z<66 && dx==0) tile = z%6==0 ? PEARL : Blocks.PURPUR_BLOCK;
                 put(B+dx, 0, z, tile);
             }
@@ -70,9 +70,9 @@ public final class SpireGallery {
             for (int i=-r; i<=r; i++) for (int j=-r; j<=r; j++) {
                 int side=Math.min(abs(i), abs(j));
                 int gem=side + Math.min(abs(h-6), abs(h-12));
-                Block tile=h<=3 || h>=15 ? AETHERSTONE : side==r ? PILLAR : Blocks.SMOOTH_QUARTZ;
+                Block tile=h<=3 || h>=15 ? NACRE : side==r ? PILLAR : Blocks.SMOOTH_QUARTZ;
                 if (h>3 && h<15 && Math.max(abs(i),abs(j))==r && gem<=2)
-                    tile=gem==0 ? PEARL : gem==1 ? DARK : AETHERSTONE;
+                    tile=gem==0 ? PEARL : gem==1 ? DARK : NACRE;
                 put(A+i, h, ROW+j, tile);
             }
         }
@@ -88,7 +88,7 @@ public final class SpireGallery {
             if (side==1 && r>1) top-=2;
             for (int h=1; h<=top; h++) {
                 Block tile=side==1 && r==1 ? DARK : side==0 ? PILLAR : Blocks.SMOOTH_QUARTZ;
-                if (h==top || h==1) tile=AETHERSTONE;
+                if (h==top || h==1) tile=NACRE;
                 if (side==0 && h<top && r>0) tile=DARK;
                 if (side==0 && r==4 && h==3) tile=PEARL;
                 if (side==0 && r==3 && h==8) tile=PEARL;
@@ -105,13 +105,13 @@ public final class SpireGallery {
             for (int sign : new int[]{-1,1}) for (int i=inner; i<=outer; i++)
                 for (int j=-depth; j<=depth; j++) {
                     Block tile=i==inner ? PILLAR : Blocks.SMOOTH_QUARTZ;
-                    if (h==1 || h==3 || h==7 || h==11 || h==14 || h==16) tile=AETHERSTONE;
+                    if (h==1 || h==3 || h==7 || h==11 || h==14 || h==16) tile=NACRE;
                     if (abs(j)==depth && abs(i-3)+abs(h-5)<=1) tile=h==5 && i==3 ? PEARL : DARK;
                     put(C+sign*i,h,ROW+j,tile);
                 }
         }
-        for (int i=-2; i<=2; i++) put(C+i,4,ROW,AETHERSTONE);
-        put(C,16,ROW,AETHERSTONE);
+        for (int i=-2; i<=2; i++) put(C+i,4,ROW,NACRE);
+        put(C,16,ROW,NACRE);
     }
 
     public static void build(ServerLevel world) {

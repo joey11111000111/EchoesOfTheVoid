@@ -96,8 +96,6 @@ final class GardenContent {
             .strength(1.3f).sound(SoundType.MOSS));
     static final Block WELL = block("wind_bloom", WindBloom::new, BlockBehaviour.Properties.of()
             .strength(1.4f).sound(SoundType.AMETHYST).lightLevel(state -> 14));
-    static final Block AETHERSTONE = block("aetherstone", Block::new, BlockBehaviour.Properties.of()
-            .strength(1.6f).sound(SoundType.AMETHYST));
     static final Block HEART = block("gale_heart", GaleHeart::new, BlockBehaviour.Properties.of()
             .strength(2.0f).sound(SoundType.AMETHYST).lightLevel(state -> state.getValue(GaleHeart.POWER)));
     static final Item GALE_CRYSTAL = item("gale_crystal", Item::new, new Item.Properties());
@@ -153,6 +151,9 @@ final class GardenContent {
                 "music.sea_memory"}) {
             Registry.register(BuiltInRegistries.SOUND_EVENT, id(path), SoundEvent.createVariableRangeEvent(id(path)));
         }
+        // Old chunk palettes and item stacks should resolve to the same material.
+        BuiltInRegistries.BLOCK.addAlias(id("aetherstone"), id("nacre"));
+        BuiltInRegistries.ITEM.addAlias(id("aetherstone"), id("nacre"));
         EbbMenu.register();
         AirStep.register();
         DragonWind.register();
@@ -166,7 +167,7 @@ final class GardenContent {
         Shipwright.register();
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Identifier.withDefaultNamespace("natural_blocks"))).register(out -> {
-            for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL, AETHERSTONE, HEART,
+            for (var block : new Block[]{MOSS, NACRE, PEARL, PETAL, REED, VEIL, WELL, HEART,
                     SHALE, DEEP, STRAND, OPAL, GLASS, EDDY, BAR, SEED_OPAL, BELL, LANTERN, KELP, REEF}) out.accept(block);
             out.accept(SHARD);
             out.accept(GALE_CRYSTAL);
