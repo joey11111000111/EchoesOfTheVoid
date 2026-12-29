@@ -90,9 +90,9 @@ Indítsd el a [Play.bat](Play.bat) fájlt, majd nyomd meg az **1**-et. A negyedi
 
 Az elytra és a csizma már rajtad van. A lencse a gyorselérési sávban vár, hogy először szabadon láthasd a tájat. Sétálj le a peremről, majd nyomj Shift + Space-t, és engedd fel a Shiftet. A szélhez vedd fel a lencsét a sisak helyére. A mély sodrásokból kilépve kevés magasságod marad, legyen kéznél rakéta. Békés túlélő mód, megtartott felszerelés, kikapcsolt esési sérülés. A void továbbra is halálos.
 
-A harmadik és a negyedik próba rajthelyére az `/execute in minecraft:the_end run tp @s -1591.5 138 6709.5 0 5` paranccsal térhetsz vissza. A két régebbi világban a cél `-1661.5 116 6780.5 -20 1`. A *Tears of the Void* szünetekkel szól. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. A tájzenét és a korábbi változatokat külön is meghallgathatod.
+A harmadik és a negyedik próba rajthelyére az `/execute in minecraft:the_end run tp @s -1591.5 138 6709.5 0 5` paranccsal térhetsz vissza. A két régebbi világban a cél `-1661.5 116 6780.5 -20 1`. A *Longing* szünetekkel szól. A szélhangot a környezeti hangok, a zenét a zene hangerőszabályzója kezeli. A tájzenét és a korábbi változatokat külön is meghallgathatod.
 
-- *Tears of the Void* – `/playsound echoes_of_the_void:music.harp_echoes music @s`
+- *Longing* – `/playsound echoes_of_the_void:music.harp_echoes music @s`
 - *What the Sea Remembers* – `/playsound echoes_of_the_void:music.sea_memory music @s`
 - *Soundings – Returning Tide* (eredeti) – `/playsound echoes_of_the_void:music.soundings music @s`
 

@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Újabb párbaj a W próbában
+## Legfrissebb állapot · 2026. december 29. · Longing
+
+Tamás a többi lemez rövid címeihez illő *Longing* nevet választotta a *Tears of the Void* helyett. A lemez és a háttérzeneként is hallható hárfafelvétel címe magyarul és angolul egyaránt *Longing*. A tárgy és a zenegépes szám azonosítója a már megszerzett lemezek miatt változatlan.
+
+**Ellenőrzés és következő lépés.** Az offline `build` sikerült. A JAR-ban mindkét nyelven ellenőriztük a címet és a meglévő hangfájlra mutató hivatkozást. Játékot nem indítottunk. Továbbra is egy lemez van a modban. A harci zene lemezéről Tamás később dönt, miután még játszott az új felvétellel.
+
+## Előzmény · 2026. december 29. · Újabb párbaj a W próbában
 
 Tamás a győzelem után a következő harc hozzávalóit kereste. „Repkedek már egy ideje, de bálnán kívül eddig egyetlen spirit állatot sem láttam”. A közös W/R sablonban a `spawn_mobs` hamis volt. Ezt a dagályőz és a harangrák megjelenése ellenőrzi, a bálna külön útvonalakon jelenik meg.
 
