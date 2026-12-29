@@ -11,6 +11,7 @@ import static hu.kovtamas.echoesofthevoid.AnchorRules.*;
 final class FieldIndexTest {
     public static void main(String[] args) {
         checkAnchorSizes();
+        checkDrops();
         checkAnchorIndicator();
         var anchors = new FieldIndex<AABB>(box -> (int)box.getXsize()/2);
         var spires = new FieldIndex<WindSpire.Column>(c -> (int)Math.ceil(c.radius()));
@@ -47,6 +48,28 @@ final class FieldIndexTest {
         }
         checkBloomSound(positions,random);
         System.out.println("Anchor, spire and wind bloom index checks passed");
+    }
+
+    private static void checkDrops() {
+        var fields = new FieldIndex<AABB>(box -> (int)box.getXsize()/2);
+        var a = new BlockPos(-32, 80, 0);
+        var b = a.east(4);
+        var drop = new Vec3(-30.5, 80.5, .5);
+        assert !covers(null, drop);
+        fields.put(a, bounds(a, 2, 1));
+        fields.put(b, bounds(b, 1, 1));
+        assert covers(fields, drop) && !covers(fields, drop.add(0, 4, 0));
+        fields.remove(a);
+        assert covers(fields, drop);
+        fields.remove(b);
+        assert !covers(fields, drop);
+        var v = new Vec3(.1, .2, -.1).scale(.32);
+        var point = drop;
+        for (int i=0; i<12; i++) {
+            v = settle(v);
+            point = point.add(v);
+        }
+        assert v == Vec3.ZERO && point.y > drop.y && point.distanceTo(drop) < .2;
     }
 
     private static void checkAnchorSizes() {

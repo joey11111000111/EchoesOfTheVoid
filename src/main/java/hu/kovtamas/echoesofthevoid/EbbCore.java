@@ -41,11 +41,7 @@ final class EbbCore extends BaseEntityBlock {
     }
 
     static boolean contains(Player player) {
-        var fields=index(player.level());
-        if(fields==null) return false;
-        var point=player.position();
-        for(var box:fields.at(point)) if(box.contains(point)) return true;
-        return false;
+        return covers(index(player.level()), player.position());
     }
 
     private static void removeField(Level level,BlockPos pos) {

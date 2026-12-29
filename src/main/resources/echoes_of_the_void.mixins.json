@@ -1,6 +1,6 @@
 {
   "required": true,
   "package": "hu.kovtamas.echoesofthevoid.mixin",
-  "mixins": ["DragonFightAccessor", "LivingEntityMixin", "PeakBiomeSourceMixin", "SurfaceMixin", "DuelTeleportMixin", "DuelExplosionMixin", "PlayerTravelMixin", "PlayerSupportMixin"],
+  "mixins": ["DragonFightAccessor", "LivingEntityMixin", "PeakBiomeSourceMixin", "SurfaceMixin", "DuelTeleportMixin", "DuelExplosionMixin", "PlayerTravelMixin", "PlayerSupportMixin", "AnchorBlockMixin", "AnchorItemMixin"],
   "injectors": { "defaultRequire": 1 }
 }

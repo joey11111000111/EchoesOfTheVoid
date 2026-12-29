@@ -2,6 +2,7 @@ package hu.kovtamas.echoesofthevoid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** Shared by the menu, field calculation and save loader. */
 final class AnchorRules {
@@ -39,6 +40,16 @@ final class AnchorRules {
         int r = width(horizontal) / 2, h = width(vertical) / 2;
         return new AABB(pos.getX()-r, pos.getY()-h, pos.getZ()-r,
                 pos.getX()+r, pos.getY()+h, pos.getZ()+r);
+    }
+
+    static boolean covers(FieldIndex<AABB> fields, Vec3 point) {
+        if (fields == null) return false;
+        for (var box : fields.at(point)) if (box.contains(point)) return true;
+        return false;
+    }
+
+    static Vec3 settle(Vec3 velocity) {
+        return velocity.lengthSqr() < 0.000025 ? Vec3.ZERO : velocity.scale(.65);
     }
 
     private AnchorRules() {}
