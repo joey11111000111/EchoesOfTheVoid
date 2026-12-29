@@ -5,6 +5,18 @@ import static java.lang.Math.*;
 
 /** Timing and geometry shared by damage checks and their visible warnings. */
 final class WidowCombat {
+    static final int AWAKEN=80, BREAK=32, ASCENSION=76;
+
+    static Vec3 transitionPosition(Vec3 center,Vec3 from,int tick,boolean opening) {
+        if(opening) {
+            double rise=WindField.smooth(tick/52.);
+            return center.add(0,1.5*rise+.65*sin(PI*rise),6-rise);
+        }
+        double pull=WindField.smooth((double)tick/BREAK);
+        double lift=WindField.smooth((tick-BREAK)/24.);
+        return from.lerp(center.add(0,2.4,5),pull).add(0,4.6*lift+.7*sin(PI*lift),0);
+    }
+
     static final int GUARD_LIMIT=4, SLASH=10, RESET=26;
     static final double BLADE_REACH=1.55;
 

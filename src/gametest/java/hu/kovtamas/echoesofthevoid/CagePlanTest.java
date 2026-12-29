@@ -42,9 +42,23 @@ public final class CagePlanTest {
         for(int i=0;i<10000;i++) if(CagePlan.selected(i)) count++;
         assert count>2300 && count<2700;
         checkAnimation(center);
+        checkTransitions(boundary);
         checkSalvo();
         checkGuards();
         System.out.println("Flat deck "+floor+", patterned "+glass+", steps "+steps+", selected "+count+"/10000");
+    }
+
+    private static void checkTransitions(DuelField field) {
+        var c=field.center;
+        var start=c.add(0,14,-18);
+        assert transitionPosition(c,start,0,false).equals(start);
+        assert transitionPosition(c,start,BREAK,false).distanceTo(c.add(0,2.4,5))<.001;
+        assert transitionPosition(c,start,ASCENSION,false).distanceTo(c.add(0,7,5))<.001;
+        assert transitionPosition(c,c,AWAKEN,true).distanceTo(c.add(0,1.5,5))<.001;
+        for(int i=0;i<=Math.max(AWAKEN,ASCENSION);i++) {
+            assert field.contains(transitionPosition(c,start,i,false));
+            assert field.contains(transitionPosition(c,c,i,true));
+        }
     }
 
     private static void checkGuards() {

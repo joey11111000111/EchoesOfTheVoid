@@ -6,6 +6,14 @@
   "peaks.wind": {
     "sounds": [{"name": "echoes_of_the_void:hollow_tide", "stream": true}]
   },
+  "widow.awakens": {
+    "subtitle": "subtitles.echoes.widow.awakens",
+    "sounds": ["echoes_of_the_void:widow_awakens"]
+  },
+  "widow.release": {
+    "subtitle": "subtitles.echoes.widow.release",
+    "sounds": ["echoes_of_the_void:widow_release"]
+  },
   "music.battle_in_the_cage": {
     "sounds": [{"name": "echoes_of_the_void:battle_in_the_cage", "stream": true}]
   },

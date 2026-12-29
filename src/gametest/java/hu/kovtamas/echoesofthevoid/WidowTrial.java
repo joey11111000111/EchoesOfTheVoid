@@ -151,7 +151,7 @@ public final class WidowTrial {
                 if(Widow.summon(end,B)) throw new AssertionError("Duplicate");
                 end.destroyBlock(outside,false);
             });
-            c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.action()==Widow.Move.LUNGE).size()==1,100);
+            c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.action()==Widow.Move.LUNGE).size()==1,140);
             c.takeScreenshot("lunge");
             c.waitTicks(26);
             server.runOnServer(s->{
@@ -179,11 +179,14 @@ public final class WidowTrial {
                 p.setHealth(20);
                 w.setHealth(85);
             });
+            c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.action()==Widow.Move.RELEASE
+                    && !w.aerial()).size()==1,25);
             c.waitFor(m->AirMovement.hovering(m.player),60);
             c.waitFor(m->m.getMusicManager().isPlayingMusic(WidowMusic.BATTLE),10);
             c.getInput().holdKeyFor(o->o.keyJump,18);
             c.waitFor(m->m.player.getY()>85,50);
             c.takeScreenshot("release");
+            c.waitFor(m->m.level.getEntitiesOfClass(Widow.class,AREA,w->w.action()==Widow.Move.STALK).size()==1,65);
             server.runOnServer(s->{
                 var end=s.getLevel(Level.END);
                 var p=end.players().getFirst();

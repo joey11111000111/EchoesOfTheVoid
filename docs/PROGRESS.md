@@ -1,6 +1,18 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Longing a győzelem után
+## Legfrissebb állapot · 2026. december 29. · Az Özvegy két átmenete és az őrök
+
+Tamás a W próbán alig érzékelte a harc kezdetét és a szakaszváltást. Az ébredés 80 ütemes (4 s), a 25% életerőnél induló átmenet 76 ütemes (3,8 s). A másodikban a 32. ütemre esik a lebegés, a hang csúcsa és a látható kitörés. A boss mindkét átmenetben szünetelteti a támadást és védett, hogy legyen idő felismerni a változást és helyezkedni. Az őrök már a második átmenet elején eltűnnek. A harci zene végig folyamatos.
+
+Mindkét egyszeri hang a helyi ACE Music V1 Flash generálásaiból készült. Az ébredés mély hangja a 42121-es, a második átmenet két egymásra vágott hangja a 15388-as és 911653-as magból származik. A térbeli lejátszás miatt monó, 48 kHz-es Vorbis fájlokat használunk. Új modell telepítése nem kellett. A mod csak a két kész effektet kapta meg.
+
+Korábban a sorozat mind az öt szigonya egyetlen régi célpozícióból indult, ezért az egyenes séta elég volt. Most hét ütemenként újra céloz az Özvegy. A rögzített pontot 11 ütemes előkészítés és 8 ütemes repülés választja el a becsapódástól. A szerver ugyanazt a helyet használja, amit a kliens megjelöl. Három dobás a várható útvonalat, kettő a két szélét fedi. Így időben irányt váltva ki lehet térni. A következő sorozatig nem marad aktív korábbi céljel.
+
+Az őrök rájaszerű köpenyt, maszkot és ívelt pengét kaptak. A penge nyugalmi szögét a szemből készült előnézet alapján módosítottuk, hogy a széles éle is látszódjon. Egy játékosnál hárman, több játékosnál legfeljebb négyen vannak. Az üldözés sebessége 0,155-ről 0,255 blokkra nőtt ütemenként. A rövid kitörés a megjelölt helyre tart, a vágás a 10. ütemben érkezik, a 26. ütemben folytatódhat az üldözés. Az életerő 18, a sebzés 12 maradt.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests checkCage checkMusic build` sikerült. A célzott teszt ellenőrzi az átmenetek pályáját, az őrök számát, közelítését és kitérési lehetőségét, valamint a szigonyok célzását 16 haladási irányban. Egyenletes sétánál három becsapódás fedte a játékost, az egyes célzások után időben visszafordulva egyik sem. A rajzoló geometriájából kilenc játék nélküli előnézet készült. A két kész hangot külön meghallgattuk, a dekódolás, a JAR és mindkét nyelv feliratai rendben vannak. A W játékpróba frissült és lefordult, játékot nem indítottunk. A következő W próbán Tamástól az átmenetek olvashatóságáról, a zene melletti hangerőről és a szigonyokkal együtt támadó őrök nehézségéről kérünk visszajelzést.
+
+## Előzmény · 2026. december 29. · Longing a győzelem után
 
 Tamásnak tetszett, amikor a győzelem után az arénában megszólalt a *Longing*. A harcban részt vevő játékosnál az Özvegy legyőzése után 120 játékütemmel, nagyjából hat másodperc csend után indul a szám. A vereség, a harc megszakítása vagy egy másik játékos győzelmének megfigyelése nem indítja el. A várakozás alatt a biom elhagyása vagy a játékos halála törli a győzelmi lejátszást.
 

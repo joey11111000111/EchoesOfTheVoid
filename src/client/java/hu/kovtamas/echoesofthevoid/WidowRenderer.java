@@ -376,7 +376,8 @@ final class WidowRenderer {
         int tint=w.aerial()?MINT:MAUVE;
         rim(c.add(0,.055,0),tint,176);
         rim(c.add(0,high,0),tint,115);
-        double pulse=forming ? 1-ease(t,13,39):w.action()==RELEASE?1-ease(t,10,40):0;
+        double pulse=forming ? 1-ease(t,13,39):w.action()==RELEASE?
+                ease(t,BREAK-8,BREAK)*(1-ease(t,BREAK,ASCENSION)):0;
         // The four portcullises are spectral. No temporary blocks survive a logout.
         for(int i=0;i<4;i++) {
             var gate=new Pose(c,polar(i*PI/2+PI/2,1),polar(i*PI/2,1));
@@ -433,12 +434,12 @@ final class WidowRenderer {
             case SALVO -> {
                 for(int i=0;i<SPEARS;i++) {
                     if(t>impact(i)) continue;
-                    boolean locked=t>=lock(i);
+                    boolean locked=w.locked(i);
                     var a=w.spearOrigin(i);
                     var b=locked?w.spearGoal(i):q.add(0,.8,0);
                     if(!frustum.isVisible(new AABB(a,b).inflate(3))) continue;
                     var dir=b.subtract(a).normalize();
-                    var tip=a.lerp(b,clamp((t-launch(i)+clock%1)/FLIGHT,0,1));
+                    var tip=locked?a.lerp(b,clamp((t-launch(i)+clock%1)/FLIGHT,0,1)):a;
                     trident(tip.subtract(dir.scale(2.5)),tip,.7,locked?GOLD:MAUVE,210);
                     if(locked) {
                         var floor=b.add(0,-.7,0);
@@ -449,11 +450,66 @@ final class WidowRenderer {
                     }
                 }
             }
-            case RELEASE -> {
-                for(int i=0;i<3;i++) ring(w.center().add(0,.08+.35*t,0),min(19,t*.8)-i*.42,.16,MINT,210-i*40);
-            }
+            case RISE, RELEASE -> transition(w,feet,t+clock%1);
             default -> {}
         }
+    }
+
+    private void transition(Widow w,Vec3 feet,double t) {
+        boolean opening=w.action()==RISE;
+        var heart=feet.add(0,1.96,0);
+        var floor=new Vec3(feet.x,w.center().y+.07,feet.z);
+        double burst=opening?48:BREAK;
+        double duration=opening?AWAKEN:ASCENSION;
+        double charge=ease(t,0,burst);
+        double bloom=ease(t,burst,burst+16);
+        double fade=1-ease(t,burst+11,duration);
+        if(!opening && t>=burst) {
+            for(int i=0;i<3;i++) {
+                double front=clamp((t-burst-4*i)/34,0,1);
+                ring(w.center().add(0,.08+17*front,0),DuelField.R*sqrt(front),.22-i*.05,
+                        i==1?ICE:MINT,(int)(210*sin(PI*front)));
+            }
+        }
+        if(!frustum.isVisible(new AABB(floor,heart).inflate(8))) return;
+        // A spinning shroud draws inward, then peels open into a fan behind her.
+        int tint=opening?MAUVE:MINT;
+        var f=new Pose(heart,polar(w.angle()+PI/2,1),polar(w.angle(),1));
+        int count=opening?8:12;
+        for(int i=0;i<count;i++) {
+            double a=2*PI*i/count;
+            double spin=a+charge*(opening?5:-3);
+            double length=(i%2==0?1:.76)*(opening?4.1:6.7);
+            var wing=f.at(sin(a)*length,cos(a)*length*(opening?.82:.61)+1,-1.7);
+            var root=heart.add(polar(spin,.36));
+            Vec3 last=root,edge=root;
+            int light=(int)(fade*(150+85*charge));
+            for(int k=1;k<=10;k++) {
+                double u=k*.1;
+                double twist=spin+2.7*u;
+                double r=(1.15+3.4*(1-charge))*u+.48*sin(PI*u);
+                var curl=heart.lerp(floor,u).add(polar(twist,r)).add(0,2.1*sin(PI*u),0);
+                var spread=opening?
+                        heart.lerp(wing,u).add(0,sin(PI*u)*.8,0):
+                        heart.lerp(wing,u).add(f.right.scale(sin(a)*sin(PI*u)*1.25)).add(0,-sin(PI*u),0);
+                var p=curl.lerp(spread,bloom);
+                var normal=polar(twist+PI/2,1).lerp(f.right.scale(cos(a)).add(0,-sin(a),0),bloom);
+                var q=p.add(normal.scale(sin(PI*u)*(.54+.68*bloom)));
+                ribbon(last,p,q,edge,i%2==0?tint:ICE,light/2,light/2);
+                var lip=p.lerp(q,.12);
+                quad(last,p,q,edge,i%2==0?tint:0x806acc,(int)(light*.27));
+                quad(last,p,lip,last.lerp(edge,.12),i%3==0?GOLD:tint,light);
+                last=p;
+                edge=q;
+            }
+            if(fade>.08) jewel(last,fade*(.085+.08*charge),i%2==0?ICE:tint);
+        }
+        double flash=ease(t,burst-8,burst)*(1-ease(t,burst,burst+12));
+        if(flash>0) {
+            rod(floor,heart.add(0,5,0),.55*flash,.03,ICE,(int)(195*flash));
+            ring(heart,.4+6*bloom,.36*flash,ICE,(int)(245*flash));
+        }
+        ring(floor,1.15+3.4*(1-charge)+2*bloom,.09,tint,(int)(210*fade));
     }
 
     private void trident(Vec3 butt,Vec3 tip,double scale,int accent,int alpha) {
@@ -470,7 +526,12 @@ final class WidowRenderer {
     }
 
     private void spirit(Widow w,Pose f,double end) {
-        double fade=1-ease(end,8,66);
+        double t=w.time()+clock%1;
+        boolean awakening=w.action()==RISE;
+        boolean release=w.action()==RELEASE;
+        double fade=awakening?ease(t,3,44):1-ease(end,8,66);
+        double cast=awakening?ease(t,0,48)*(1-ease(t,55,AWAKEN)):
+                release?ease(t,0,BREAK)*(1-ease(t,BREAK+12,ASCENSION)):0;
         int a=(int)(252*fade);
         if(a==0) return;
         int accent=w.aerial()?MINT:MAUVE;
@@ -486,23 +547,23 @@ final class WidowRenderer {
             var base=f.at(.45*sin(b),2.88,.5*cos(b));
             var peak=f.at(.64*sin(b),3.13+.21*cos(j*PI),.56*cos(b));
             rod(base,peak,.092,.008,GOLD,a);
-            if(end<20 && j%2==0) jewel(peak,.052,accent);
+            if(end<20 && j%2==0) jewel(peak,.052+.08*cast,accent);
         }
-        double t=w.time();
         boolean piercing=w.action()==LUNGE;
         boolean caught=w.action()==RECOVER && w.aim().y>w.getY()+.5;
         double reach=caught?1:piercing?ease(t,w.aerial()?12:19,w.aerial()?15:22):0;
         double arc=w.action()==SWEEP?(-1.65+3.3*ease(t,12,22)):piercing || caught?0:.2;
         boolean down=w.action()==PLUNGE;
         double tilt=down?-1.42:w.action()==SWEEP?-.19:piercing || caught?-.08:1.04;
-        var grip=f.at(.69,w.action()==SWEEP?.94:1.58,.2+reach*.75);
+        tilt+=cast*.45;
+        var grip=f.at(.69+.45*cast,w.action()==SWEEP?.94:1.58+1.06*cast,.2+reach*.75);
         var dir=f.right.scale(sin(arc)*cos(tilt)).add(f.forward.scale(cos(arc)*cos(tilt))).add(0,sin(tilt),0);
         trident(grip.subtract(dir.scale(1.34)),grip.add(dir.scale(2.36)),1.08,piercing?GOLD:MINT,a);
         for(int sign:new int[]{-1,1}) {
             var shoulder=f.at(sign*.44,2.16,0);
-            var elbow=f.at(sign*.66,1.78,.07);
-            boolean casting=w.action()==SALVO || w.action()==RALLY || w.action()==RELEASE;
-            var hand=sign==1?grip:casting?f.at(-1.05,2.74,.35):f.at(-.57,1.39+bob,.57);
+            var elbow=f.at(sign*(.66+.23*cast),1.78+.61*cast,.07);
+            boolean casting=w.action()==SALVO || w.action()==RALLY;
+            var hand=sign==1?grip:casting?f.at(-1.05,2.74,.35):f.at(-.57-.65*cast,1.39+bob+1.4*cast,.57);
             rod(shoulder,elbow,.18,.11,0x9775cc,a);
             rod(elbow,hand,.13,.07,0xd4bbff,a);
             rod(shoulder,f.at(sign*.25,2.04,.34),.115,.06,GOLD,a);
@@ -517,7 +578,7 @@ final class WidowRenderer {
             Vec3 last=null, edge=null, highlight=null;
             for(int i=0;i<=7;i++) {
                 double u=i/7., b=angle+.38*u*sway;
-                double r=(veil?.42:.235)+u*(veil?.43:.34);
+                double r=(veil?.42:.235)+u*(veil?.43:.34)+cast*u*u*1.52;
                 double y=(veil?2.9:1.52)*(1-u)+u*endY;
                 double tail=-u*u*(veil?1.18:.45);
                 var p=f.at(sin(b)*r,y,cos(b)*r+tail);
@@ -530,7 +591,7 @@ final class WidowRenderer {
                 last=p;edge=q;highlight=nextHighlight;
             }
         }
-        if(end<55) jewel(f.at(0,1.96,.36),(.225+bob)*(1-ease(end,38,55)),MINT);
+        if(end<55) jewel(f.at(0,1.96,.36),(.225+bob+.2*cast)*(1-ease(end,38,55)),MINT);
     }
 
     private void guard(Widow w,Pose f) {
@@ -564,11 +625,16 @@ final class WidowRenderer {
             rod(nose,brow,.011,.036,GOLD,240);
             // Trailing streamers lengthen when pursuing a target.
             var start=keel;
+            var mantle=brow;
             for(int j=1;j<=5;j++) {
                 double u=j*.2;
                 var next=f.at(s*(.19+.23*u)+u*.16*sin(beat-4*u),.91+bob-u*.79,
                         -.21-u*(w.action()==STALK?1.32:.58)+.13*sin(beat+u*5));
-                rod(start,next,.15-.13*u,.13-.13*u,j==5?MINT:MAUVE,202-j*19);
+                var hem=next.lerp(fin,(1-u)*.59);
+                quad(start,mantle,hem,next,shell,196-26*j);
+                rod(start,next,.094-.08*u,.08-.08*u,j==5?MINT:MAUVE,215-j*18);
+                rod(mantle,hem,.04*(1-u),.016,0x9398fd,155-j*18);
+                mantle=hem;
                 start=next;
             }
         }
@@ -577,7 +643,7 @@ final class WidowRenderer {
         double reach=.65+.65*sin(PI*cut)*hold;
         var wrist=f.at(.4+reach*sin(sweep),1.02+bob+hold*(.67*draw-.71*cut),reach*cos(sweep));
         rod(f.at(.36,1.42+bob,.04),wrist,.155,.095,shell,247);
-        var direction=polar(w.angle()+sweep,1);
+        var direction=polar(w.angle()+sweep+.98*(1-draw*hold),1);
         var blade=new Pose(wrist,new Vec3(direction.z,0,-direction.x),direction);
         sickle(blade,edge);
     }
@@ -593,7 +659,7 @@ final class WidowRenderer {
         for(int i=1;i<=8;i++) {
             double u=i/8., a=PI*(u-.5);
             double width=.38*sin(PI*u);
-            var outer=f.at(.12*sin(a),.24+.61*cos(a),.13+.73*(sin(a)+1));
+            var outer=f.at(.12*sin(a),.24+.68*cos(a)-.28*u*u,.13+.68*(sin(a)+1));
             var inner=outer.add(0,-width,0).add(f.forward.scale(-width*.45));
             quad(spine,outer,inner,lip,i<4?0x7650ae:0xc2a5eb,250);
             rod(spine,outer,.065*(1-u)+.01,.065*(1-u),edge,255);

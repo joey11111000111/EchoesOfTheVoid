@@ -105,7 +105,7 @@ final class Widow extends PathfinderMob {
         if(!end.getEntitiesOfClass(Widow.class,new AABB(basin).inflate(48),w->w.getType()==BODY).isEmpty()) return false;
         var w=new Widow(BODY,end);
         w.entityData.set(HOME,basin.immutable());
-        w.snapTo(w.center().add(0,1.4,6));
+        w.snapTo(transitionPosition(w.center(),w.center(),0,true));
         w.start(Move.RISE,w.center());
         w.field=new DuelField(basin);
         for(var p:end.players()) if(w.inside(p) && p.isAlive() && !p.isSpectator() && !p.isCreative()) {
@@ -114,6 +114,7 @@ final class Widow extends PathfinderMob {
         if(w.fighters.isEmpty() || !end.addFreshEntity(w)) return false;
         w.bar=new ServerBossEvent(w.getUUID(),w.getName(),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.PROGRESS);
         w.field.open(end);
+        w.playSound(WIDOW_AWAKENS,2.5f,1);
         for(var p:w.fighters.keySet()) {
             p.stopRiding();
             w.bar.addPlayer(p);
@@ -145,7 +146,8 @@ final class Widow extends PathfinderMob {
     @Override public boolean hurtServer(ServerLevel end,DamageSource source,float damage) {
         var master=getType()==BODY?this:owner;
         if(master==null || master.finished() || !(source.getEntity() instanceof ServerPlayer p)
-                || !master.fighters.containsKey(p) || !master.inside(p) || action()==Move.EMERGE) return false;
+                || !master.fighters.containsKey(p) || !master.inside(p) || action()==Move.EMERGE
+                || action()==Move.RISE || action()==Move.RELEASE) return false;
         return super.hurtServer(end,source,action()==Move.RECOVER?damage*1.35f:damage);
     }
     @Override public void die(DamageSource source) {
@@ -244,12 +246,10 @@ final class Widow extends PathfinderMob {
         }
         if(fighters.isEmpty()) {discard();return;}
         bar.setProgress(getHealth()/getMaxHealth());
-        if(!aerial() && getHealth()<=getMaxHealth()*.25) {
+        if(!aerial() && action()!=Move.RELEASE && getHealth()<=getMaxHealth()*.25) {
             dismiss();
-            entityData.set(LIFT,true);
-            field.flight=true;
-            for(var p:fighters.keySet()) p.sendOverlayMessage(Component.translatable("echoes.basin.lift"));
-            start(Move.RELEASE,center());
+            start(Move.RELEASE,position());
+            playSound(WIDOW_RELEASE,2.5f,1);
         }
         fight(end,closest(position()));
     }
@@ -267,6 +267,8 @@ final class Widow extends PathfinderMob {
         entityData.set(START,level().getGameTime());
         entityData.set(MOVE,move.ordinal());
         entityData.set(AIM,goal.subtract(center()).toVector3f());
+        // Zero height is reserved for pending shots. Client time can run ahead of a lock packet.
+        if(move==Move.SALVO) for(var point:IMPACTS) entityData.set(point,new org.joml.Vector3f());
         touched.clear();
     }
     private void look(Vec3 target) {
@@ -303,11 +305,12 @@ final class Widow extends PathfinderMob {
 
     private void stepGuard(Vec3 goal,boolean striking) {
         var next=guardStep(position(),goal,striking);
-        var local=next.subtract(center());
+        var c=center();
+        var local=next.subtract(c);
         double radius=local.horizontalDistance();
         double y=radius<1.15?1:radius<2.45?.5:0;
         double scale=min(1,(DuelField.R-.4)/max(.001,radius));
-        setPos(center().add(local.x*scale,y,local.z*scale));
+        setPos(c.x+local.x*scale,c.y+y,c.z+local.z*scale);
     }
 
     private void guard(ServerLevel end,ServerPlayer p) {
@@ -341,6 +344,7 @@ final class Widow extends PathfinderMob {
     Vec3 spearGoal(int i) {
         return center().add(new Vec3(entityData.get(IMPACTS.get(i))));
     }
+    boolean locked(int i) {return entityData.get(IMPACTS.get(i)).y()>0;}
     static double wave(int t){return (t-32)*.68;}
     private void fight(ServerLevel end,ServerPlayer target) {
         int t=time();
@@ -349,9 +353,15 @@ final class Widow extends PathfinderMob {
         var players=fighters.keySet();
         switch(action()) {
             case RISE, RELEASE -> {
+                boolean opening=action()==Move.RISE;
+                setPos(transitionPosition(c,aim(),t,opening));
                 look(q);
-                glide(c.add(0,action()==Move.RISE?1.5:7,5),.32);
-                if(t>=40) start(Move.STALK,q);
+                if(!opening && t==BREAK) {
+                    entityData.set(LIFT,true);
+                    field.flight=true;
+                    for(var p:players) p.sendOverlayMessage(Component.translatable("echoes.basin.lift"));
+                }
+                if(t>=(opening?AWAKEN:ASCENSION)) start(Move.STALK,q);
             }
             case STALK -> {
                 look(q);

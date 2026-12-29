@@ -61,6 +61,10 @@ final class GardenContent {
             .lightLevel(s -> s.getValue(TidalBasin.OFFERINGS)==0 ? 8 : 15));
     static final SoundEvent BATTLE_IN_THE_CAGE = Registry.register(BuiltInRegistries.SOUND_EVENT,
             id("music.battle_in_the_cage"), SoundEvent.createVariableRangeEvent(id("music.battle_in_the_cage")));
+    static final SoundEvent WIDOW_AWAKENS = Registry.register(BuiltInRegistries.SOUND_EVENT,
+            id("widow.awakens"), SoundEvent.createVariableRangeEvent(id("widow.awakens")));
+    static final SoundEvent WIDOW_RELEASE = Registry.register(BuiltInRegistries.SOUND_EVENT,
+            id("widow.release"), SoundEvent.createVariableRangeEvent(id("widow.release")));
     static final SoundEvent LONGING = Registry.register(BuiltInRegistries.SOUND_EVENT,
             id("music.harp_echoes"), SoundEvent.createVariableRangeEvent(id("music.harp_echoes")));
     static final Block LANTERN = block("harbour_light",HarbourLight::new,BlockBehaviour.Properties.of()
