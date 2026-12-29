@@ -14,6 +14,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import static java.lang.Math.*;
 import static hu.kovtamas.echoesofthevoid.Widow.Move.*;
+import static hu.kovtamas.echoesofthevoid.WidowCombat.*;
 
 /** One translucent pass for local fields, the duellists and their telegraphs. */
 final class WidowRenderer {
@@ -425,18 +426,21 @@ final class WidowRenderer {
                     ring(q.add(0,.065+.12*i,0),Widow.wave(t)-.12*i,.19,i==1?ICE:MINT,200-i*32);
             }
             case SALVO -> {
-                for(int i=0;i<Widow.SPEARS;i++) {
-                    int left=Widow.launch(i)-t;
-                    if(left< -10) continue;
+                for(int i=0;i<SPEARS;i++) {
+                    if(t>impact(i)) continue;
+                    boolean locked=t>=lock(i);
                     var a=w.spearOrigin(i);
-                    var b=w.spearGoal(i);
+                    var b=locked?w.spearGoal(i):q.add(0,.8,0);
                     if(!frustum.isVisible(new AABB(a,b).inflate(3))) continue;
                     var dir=b.subtract(a).normalize();
-                    var tip=a.lerp(b,clamp(-left/10.,0,1));
-                    trident(tip.subtract(dir.scale(2.5)),tip,.7,left<=5?GOLD:MAUVE,210);
-                    if(left<=10) {
-                        ring(b.add(0,-.7,0),1.6,.09,GOLD,200);
-                        rod(tip,b,.025,.02,ICE,98);
+                    var tip=a.lerp(b,clamp((t-launch(i)+clock%1)/FLIGHT,0,1));
+                    trident(tip.subtract(dir.scale(2.5)),tip,.7,locked?GOLD:MAUVE,210);
+                    if(locked) {
+                        var floor=b.add(0,-.7,0);
+                        double radius=sqrt(HIT_SQUARED);
+                        ring(floor,radius,.09,GOLD,200);
+                        ring(floor,radius*(impact(i)-t)/(WINDUP+FLIGHT),.08,ICE,185);
+                        if(t<impact(i)) rod(tip,b,.025,.02,ICE,98);
                     }
                 }
             }

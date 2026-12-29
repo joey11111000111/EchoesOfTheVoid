@@ -1,0 +1,24 @@
+package hu.kovtamas.echoesofthevoid;
+
+import net.minecraft.world.phys.Vec3;
+import static java.lang.Math.*;
+
+/** Timing and geometry shared by damage checks and their visible warnings. */
+final class WidowCombat {
+    static final int SPEARS=5, WINDUP=11, FLIGHT=8;
+    static final double HIT_SQUARED=3.15;
+    static int lock(int i){return 1+i*7;}
+    static int launch(int i){return lock(i)+WINDUP;}
+    static int impact(int i){return launch(i)+FLIGHT;}
+
+    // Alternate direct interceptions with shots covering a sidestep. Never chase after lock.
+    static Vec3 intercept(int i,Vec3 local,Vec3 motion,double angle,boolean flying) {
+        double lead=min(WINDUP+FLIGHT,5/max(.001,motion.horizontalDistance()));
+        double side=i==1 ? -2.15 : i==3 ? 2.15 : 0;
+        double x=local.x+lead*motion.x+side*cos(angle);
+        double z=local.z+lead*motion.z-side*sin(angle);
+        double scale=min(1,CagePlan.LIMIT/max(.001,sqrt(x*x+z*z)));
+        double y=local.y+(flying?clamp(motion.y*12,-3,3):0);
+        return new Vec3(x*scale,clamp(y,0,DuelField.HEIGHT)+.8,z*scale);
+    }
+}

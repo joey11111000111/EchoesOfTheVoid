@@ -23,6 +23,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import static java.lang.Math.*;
 import static hu.kovtamas.echoesofthevoid.GardenContent.*;
+import static hu.kovtamas.echoesofthevoid.WidowCombat.*;
 
 /** A single hittable duellist. Only the basin persists. Guards live exactly as long as their summoner. */
 final class Widow extends PathfinderMob {
@@ -35,6 +36,10 @@ final class Widow extends PathfinderMob {
     private static final EntityDataAccessor<org.joml.Vector3fc> AIM=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Float> FACING=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> LIFT=SynchedEntityData.defineId(Widow.class,EntityDataSerializers.BOOLEAN);
+    private static final List<EntityDataAccessor<org.joml.Vector3fc>> IMPACTS=new ArrayList<>(SPEARS);
+    static {
+        for(int i=0;i<SPEARS;i++) IMPACTS.add(SynchedEntityData.defineId(Widow.class,EntityDataSerializers.VECTOR3));
+    }
     enum Move {
         RISE, STALK, LUNGE, SWEEP, RECOVER, ASCEND, SALVO, PLUNGE, RALLY, RELEASE, EMERGE, STRIKE;
         static final Move[] ALL=values();
@@ -77,6 +82,7 @@ final class Widow extends PathfinderMob {
         b.define(AIM,new org.joml.Vector3f());
         b.define(FACING,(float)PI);
         b.define(LIFT,false);
+        for(var point:IMPACTS) b.define(point,new org.joml.Vector3f());
     }
     @Override public boolean isPushable(){return false;}
     @Override public boolean canBeLeashed(){return false;}
@@ -315,15 +321,12 @@ final class Widow extends PathfinderMob {
         if(distanceToSqr(p)<5) start(Move.STRIKE,p.position());
     }
 
-    static final int SPEARS=5;
-    static int launch(int i){return 25+i*8;}
     Vec3 spearOrigin(int i) {
         double a=angle()+(i-2)*.61;
         return position().add(3.2*sin(a),2.6-.42*abs(i-2),3.2*cos(a));
     }
     Vec3 spearGoal(int i) {
-        double offset=switch(i){case 0->-3; case 1->3; case 2->-1.6; case 3->1.6; default->0;};
-        return aim().add(offset*cos(angle()),.8,-offset*sin(angle()));
+        return center().add(new Vec3(entityData.get(IMPACTS.get(i))));
     }
     static double wave(int t){return (t-32)*.68;}
     private void fight(ServerLevel end,ServerPlayer target) {
@@ -399,13 +402,16 @@ final class Widow extends PathfinderMob {
                 if(t>=32) start(Move.SALVO,q);
             }
             case SALVO -> {
-                for(int i=0;i<SPEARS;i++) if(t==launch(i)+10) {
+                for(int i=0;i<SPEARS;i++) {
+                    if(t==lock(i)) entityData.set(IMPACTS.get(i),
+                            intercept(i,q.subtract(c),target.getKnownMovement(),angle(),aerial()).toVector3f());
+                    if(t!=impact(i)) continue;
                     var dest=spearGoal(i);
-                    for(var p:players) if(p.position().add(0,.8,0).distanceToSqr(dest)<3.15) blow(end,p,21);
+                    for(var p:players) if(p.position().add(0,.8,0).distanceToSqr(dest)<HIT_SQUARED) blow(end,p,21);
                     end.sendParticles(ParticleTypes.END_ROD,dest.x,dest.y,dest.z,10,.4,.5,.4,.04);
                     playSound(SoundEvents.TRIDENT_HIT,1,1.4f);
                 }
-                if(t>=70) {
+                if(t>=impact(SPEARS-1)+3) {
                     look(q);
                     start(Move.PLUNGE,bound(new Vec3(q.x,aerial()?q.y:c.y+.2,q.z)));
                 }

@@ -2,6 +2,7 @@ package hu.kovtamas.echoesofthevoid;
 
 import net.minecraft.world.phys.Vec3;
 import static hu.kovtamas.echoesofthevoid.CagePlan.Tile.*;
+import static hu.kovtamas.echoesofthevoid.WidowCombat.*;
 
 public final class CagePlanTest {
     public static void main(String[] args) {
@@ -41,7 +42,27 @@ public final class CagePlanTest {
         for(int i=0;i<10000;i++) if(CagePlan.selected(i)) count++;
         assert count>2300 && count<2700;
         checkAnimation(center);
+        checkSalvo();
         System.out.println("Flat deck "+floor+", patterned "+glass+", steps "+steps+", selected "+count+"/10000");
+    }
+
+    private static void checkSalvo() {
+        for(int j=0;j<16;j++) {
+            double a=j*Math.PI/8;
+            var walk=new Vec3(.216*Math.sin(a),0,.216*Math.cos(a));
+            int hits=0;
+            for(int i=0;i<SPEARS;i++) {
+                var here=walk.scale(lock(i));
+                var b=intercept(i,here,walk,.3,false);
+                var straight=walk.scale(impact(i)).add(0,.8,0);
+                if(straight.distanceToSqr(b)<HIT_SQUARED) hits++;
+                var turn=here.add(walk.scale(6)).add(walk.scale(-13)).add(0,.8,0);
+                assert turn.distanceToSqr(b)>HIT_SQUARED;
+                var edge=intercept(i,walk.scale(89),walk.scale(20).add(0,8,0),a,true);
+                assert edge.horizontalDistance()<=CagePlan.LIMIT+.0001 && edge.y<=DuelField.HEIGHT+.8;
+            }
+            assert hits==3;
+        }
     }
 
     private static void checkSpiritExclusion() {
