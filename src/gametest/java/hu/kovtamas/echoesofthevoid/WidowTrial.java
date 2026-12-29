@@ -138,6 +138,7 @@ public final class WidowTrial {
                     && !AirMovement.hovering(m.player),100);
             c.runOnClient(m->m.player.setXRot(-9));
             c.waitTicks(25);
+            c.waitFor(m->m.getMusicManager().isPlayingMusic(WidowMusic.EARLY),10);
             c.takeScreenshot("awakening");
             server.runOnServer(s->{
                 var end=s.getLevel(Level.END);
@@ -167,6 +168,7 @@ public final class WidowTrial {
             c.runOnClient(m->m.player.setXRot(-65));
             c.waitTicks(4);
             c.takeScreenshot("salvo");
+            c.waitFor(m->m.getMusicManager().isPlayingMusic(WidowMusic.EARLY),10);
             c.runOnClient(m->m.player.setXRot(-9));
             server.runOnServer(s->{
                 var end=s.getLevel(Level.END);
@@ -177,6 +179,7 @@ public final class WidowTrial {
                 w.setHealth(85);
             });
             c.waitFor(m->AirMovement.hovering(m.player),60);
+            c.waitFor(m->m.getMusicManager().isPlayingMusic(WidowMusic.FINAL),10);
             c.getInput().holdKeyFor(o->o.keyJump,18);
             c.waitFor(m->m.player.getY()>85,50);
             c.takeScreenshot("release");
@@ -198,6 +201,7 @@ public final class WidowTrial {
                 if(!end.isEmptyBlock(B.above()) || !end.getBlockTicks().hasScheduledTick(B,BASIN))
                     throw new AssertionError("Early or unscheduled anchor");
             });
+            awaitMusicStop(c);
             c.waitTicks(30);
             c.takeScreenshot("return");
             c.runOnClient(m->m.options.hideGui=false);
@@ -245,9 +249,14 @@ public final class WidowTrial {
                 }
                 TidalBasin.use(end,B,p,ItemStack.EMPTY);
                 if(boss(end).finished() || Widow.summon(end,B))throw new AssertionError("Duplicate invocation");
-                p.kill(end);
+            });
+            c.waitFor(m->m.getMusicManager().isPlayingMusic(WidowMusic.EARLY),100);
+            restored.getServer().runOnServer(s->{
+                var end=s.getLevel(Level.END);
+                end.players().getFirst().kill(end);
             });
             c.waitFor(m->m.player!=null && !m.player.isAlive(),100);
+            awaitMusicStop(c);
             c.waitTicks(12);
             restored.getServer().runOnServer(s->{
                 var end=s.getLevel(Level.END);
@@ -266,6 +275,11 @@ public final class WidowTrial {
                 System.out.println("No duplicate summon, retry still available after defeat");
             });
         }
+    }
+
+    private static void awaitMusicStop(ClientGameTestContext c) {
+        c.waitFor(m->!m.getMusicManager().isPlayingMusic(WidowMusic.EARLY)
+                && !m.getMusicManager().isPlayingMusic(WidowMusic.FINAL),10);
     }
 
     private static Widow boss(ServerLevel end) {

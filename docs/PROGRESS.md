@@ -1,6 +1,14 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · Shores of Longing és Tears of the Void
+## Legfrissebb állapot · 2026. december 29. · Battle in the Cage
+
+Tamás két felvétele váltotta fel a *The Drowned Waltz* harci zenét. A párbaj elején az *Early Stage* szól. A *Final Stage* ugyanazt a szinkronizált jelet követi, amely a ketrecben engedélyezi a lebegést. Így akkor is vált, ha a játékos a földön marad. A Minecraft zenelejátszója szakaszon belül ismételhet. Az Özvegy legyőzésekor már a lezáró mozdulat elején leáll a zene, a játékos halálakor pedig akkor is, ha más még harcol. A leállítás csak a két harci számra vonatkozik.
+
+A két 48 kHz-es sztereó Ogg Vorbis fájlt a játék folyamatosan olvassa. A váltás gyorsasága miatt a felvételek elejéről 0,66 és 0,70 másodperc csendet levágtunk. A fájlvégeken rövid lecsengés védi az ismétlést a kattanástól. Mindkét szám 1,6 dB-lel halkabb a forrásánál, így a korábbi harci zene −17,6 LUFS hangosságát tartja. Az eredeti FLAC-ok változatlanok, a csomagba csak a játékhoz készült másolatok kerültek.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests build compileGametestJava` sikerült. A Minecraft saját JOrbis olvasója a JAR-ból mindkét számot végig dekódolta (88,38 és 89,22 másodperc). Játék nélkül, a valódi `MusicManager` és a csomagolt `WidowMusic` kódjával, szimulált ellenfelet, játékost és hangkimenetet használva mindkét szakaszban ellenőriztük a váltást, az ismétlést és a leállást győzelem, vereség, illetve a helyszín elhagyása után. A W próba új zenei ellenőrzései lefordultak. Játékot nem indítottunk. A következő W próbán a váltás időzítéséről és a harci hangok melletti hangerőről kérünk visszajelzést.
+
+## Előzmény · Shores of Longing és Tears of the Void
 
 Tamás a táj és az egykori lakók iránti vágyódás miatt választotta a Shores of Longing nevet. Magyarul A vágyódás partjai. A mentett biomkulcs maradt `inverted_peaks`, így a korábbi területeken is az új név jelenhet meg. Mindkét saját End-biom eleve regisztrált biom. Az Endben a teljes F3 nézet a mentett profiltól függetlenül tartalmazza a biomsort. A saját biomoknál a lefordított név mellett a parancsokhoz használható kulcs is látszik.
 

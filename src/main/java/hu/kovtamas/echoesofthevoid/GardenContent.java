@@ -59,8 +59,10 @@ final class GardenContent {
     static final Block BASIN = block("tidal_basin",TidalBasin::new,BlockBehaviour.Properties.of().noOcclusion()
             .strength(-1,3600000).pushReaction(PushReaction.BLOCK).sound(SoundType.AMETHYST)
             .lightLevel(s -> s.getValue(TidalBasin.OFFERINGS)==0 ? 8 : 15));
-    static final SoundEvent WALTZ = Registry.register(BuiltInRegistries.SOUND_EVENT,
-            id("music.drowned_waltz"), SoundEvent.createVariableRangeEvent(id("music.drowned_waltz")));
+    static final SoundEvent CAGE_EARLY = Registry.register(BuiltInRegistries.SOUND_EVENT,
+            id("music.cage_early"), SoundEvent.createVariableRangeEvent(id("music.cage_early")));
+    static final SoundEvent CAGE_FINAL = Registry.register(BuiltInRegistries.SOUND_EVENT,
+            id("music.cage_final"), SoundEvent.createVariableRangeEvent(id("music.cage_final")));
     static final SoundEvent CHIME = Registry.register(BuiltInRegistries.SOUND_EVENT,
             id("harbour.chime"),SoundEvent.createVariableRangeEvent(id("harbour.chime")));
     static final Block LANTERN = block("harbour_light",HarbourLight::new,BlockBehaviour.Properties.of()

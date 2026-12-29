@@ -9,8 +9,11 @@
   "peaks.wind": {
     "sounds": [{"name": "echoes_of_the_void:hollow_tide", "stream": true}]
   },
-  "music.drowned_waltz": {
-    "sounds": [{"name": "echoes_of_the_void:drowned_waltz", "stream": true}]
+  "music.cage_early": {
+    "sounds": [{"name": "echoes_of_the_void:cage_early", "stream": true}]
+  },
+  "music.cage_final": {
+    "sounds": [{"name": "echoes_of_the_void:cage_final", "stream": true}]
   },
   "music.sea_memory": {
     "sounds": [{"name": "echoes_of_the_void:sea_memory", "stream": true}]
