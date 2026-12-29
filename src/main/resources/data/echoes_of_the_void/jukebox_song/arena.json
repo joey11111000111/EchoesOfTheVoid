@@ -1,0 +1,6 @@
+{
+  "sound_event": "echoes_of_the_void:music.battle_in_the_cage",
+  "description": {"translate": "jukebox_song.echoes_of_the_void.arena"},
+  "length_in_seconds": 177.8,
+  "comparator_output": 13
+}

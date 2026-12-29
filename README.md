@@ -101,6 +101,8 @@ Az Özvegy elleni harc alatt végig a *Cage* szól. A lebegés kezdetén megszak
 <details>
 <summary>Hajógyár és elytrajavítás</summary>
 
+A hajó kabinjának ládájában a *Longing* és az *Arena* lemezre külön-külön 15% az esély. Akár mindkettőt megtalálhatod egy ládában. Az *Arena* a ketrecben hallható *Cage* felvételt játssza le.
+
 Az 1-es próbában keresd a félkész hajót és a mellette futó pallókat. Jobb kattintás egy hajóácsra megmutatja a javítás árát és az elytra tartósságát. Egy gravititszilánkért (Gravitite Shard) teljesen helyreállítja a szárnyat. A neve és a varázslatai megmaradnak. Csak a megerősítéskor fizetsz.
 
 Ha több pár van nálad, vedd a fő kezedbe azt, amelyiket javíttatnád. Egyébként a sérült, viselt elytrát ajánlja fel először. A szilánkot a függő kristály csúcsáról gyűjtheted. Gyors próbához használható a `/give @s echoes_of_the_void:gravitite_shard` parancs is.
@@ -266,4 +268,4 @@ Tartós tesztvilág a `run/saves/` alá kerülhet. A normál Minecraft-profilok 
 
 Ha a próba mentése még hiányzik, az indító előbb lefuttatja a kiválasztott világ előkészítését. Ez új világot hoz létre, bejárja, újranyitja, ellenőrzi a felszerelést és a szabályokat, majd az első indításhoz lemásolja. Létező próbamappát nem ír felül. A mentést és a többi modot a Git nem tárolja.
 
-Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/widow.mjs`, a `node tools/ebb.mjs`, a `node tools/whale-reply.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/reef.mjs`, a `node tools/soundings.mjs` és a `node tools/sea-memory.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A Cage kész Ogg Vorbis felvétel. A normál fordításhoz egyik eszköz sem szükséges.
+Az eredeti textúrák és hangok elkészített változata a repó része. Újragenerálásukhoz a gyökérből futtatható a `node tools/drift.mjs`, a `node tools/gardens.mjs`, a `node tools/tides.mjs`, a `node tools/wind-bloom.mjs`, a `node tools/spire.mjs`, a `node tools/widow.mjs`, a `node tools/arena.mjs`, a `node tools/ebb.mjs`, a `node tools/whale-reply.mjs`, a `node tools/peaks.mjs`, a `node tools/shore.mjs`, a `node tools/reef.mjs`, a `node tools/soundings.mjs` és a `node tools/sea-memory.mjs` (Node 24, a hanghoz FFmpeg libvorbis támogatással). A Cage kész Ogg Vorbis felvétel. A normál fordításhoz egyik eszköz sem szükséges.

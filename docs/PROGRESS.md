@@ -1,6 +1,14 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · A ketrecben ne jelenjenek meg szellemállatok
+## Legfrissebb állapot · 2026. december 29. · Arena
+
+Tamás megtartja a *Cage* felvételt, mert illik az ellenfélhez. A harcban még 1–1,5 dB emelést kért. Az eredeti FLAC-ból 1,25 dB erősítéssel, a kiugró csúcsok korlátozásával készült a 177,8 másodperces másolat. Az eredmény −14,8 LUFS, a valódi csúcsszint −1,0 dBTP.
+
+Az *Arena* lemez ugyanezt a hangot használja. A borostyánszínű címke megkülönbözteti a *Longing* lemeztől, a komparátor jele 13. A kabinban a két lemezt egymástól függetlenül, 15–15% eséllyel sorsoljuk, így a *Longing* esélye megmaradt.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests build compileGametestJava` sikerült. A JAR-ból végig dekódoltuk a zenét a Minecraft JOrbis olvasójával. Ellenőriztük a két külön sorsolást, a címeket, a modelleket és a lemeztextúrákat. Játékban a ládát és a zenegépet nem próbáltuk. A következő W próbán a zene hangerejéről kérünk visszajelzést.
+
+## Előzmény · 2026. december 29. · A ketrecben ne jelenjenek meg szellemállatok
 
 Tamás a párbaj közben megjelenő harangrákokat látott a pályán. A fedett padló egyes kövei a természetes élőhelyükön is előfordulnak. A dagályőz és a harangrák helykeresése most a világépítéshez használt terv alapján kihagyja a ketrec és a lelátók oszlopait, harcon kívül is. A ketrec helyét a két fajhoz közösen, játékosonként egyszer számítjuk ki a három másodpercenkénti kereséskor. A kizárt helyeken a terepet sem kell lekérdezni. Régi medencéknél az aktív párbaj határa külön is védi a küzdőteret.
 
