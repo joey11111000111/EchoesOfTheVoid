@@ -1,21 +1,23 @@
 # Blokkok közös felülvizsgálata
 
-Tamás a következő fejezet előtt szeretné lezárni a jelenlegi 25 blokkot. Mi hiányozna, ha kivennénk egyet? A táj olvashatósága és az építési lehetőség is érték. Csak a már működő szerepeket számítjuk. A hangjavaslatokat is a helyi ACE Music modellel készítjük. Játékindítás nélkül, körönként közös képpel és lépésmintákkal dolgozunk.
+Tamás a következő fejezet előtt szeretné lezárni a kiinduló 25 blokkot. Mi hiányozna, ha kivennénk egyet? A táj olvashatósága és az építési lehetőség is érték. Csak a már működő szerepeket számítjuk. A hangjavaslatokat is a helyi ACE Music modellel készítjük. Játékindítás nélkül, körönként közös képpel és lépésmintákkal dolgozunk.
 
-## 1. Kőzetek és építőanyagok · Tamás véleményére vár
+## 1. Kőzetek és építőanyagok · második változat
 
-Mind a hat kőzet önmagát adja bontáskor. Az első négyhez nincs közvetlen barkácsrecept egyik irányban sem. Két Gyöngyház és két End-kő átlósan négy Éterkövet ad. Más receptben egyikük sem szerepel. A Berakásos árapálylépcső bontásából is Gyöngyház lesz.
+Tamás angolul játszik. Az angol játékbeli neveket használjuk. Az Abyssal Shale és a vanilla Deepslate két különböző blokk. Az öt megmaradt blokk önmagát adja bontáskor és egyik sem vesz részt közvetlen barkácsreceptben.
 
-| Sorszám és blokk | Jelenlegi szerep | Lépés ma | Javaslat, még nyitott |
-|---|---|---|---|
-| 01 Ibolyapala | A függő hegy felső kőzete, építmények falazata | Mélypala | A világosabb réteg megőrzése |
-| 02 Mélységi pala | Alsó kőzet, sötét tartók és padlóberakások | Mélypala | Az 01-gyel közös hang. Az összevonás a mélység színjelzésébe kerülne |
-| 03 Partkő | A régi vízvonal és az épületszegélyek, 3-as fény | Mélypala | Szemcsés lépés, hogy hallható legyen az anyagváltás |
-| 04 Zátonykő | Zöld padok, az Éginda egyik világképzési feltétele | Moha | Ritkítani a szabályosan ismétlődő sötét foltokat. Nincs a csákány címkében |
-| 05 Gyöngyház | Kerti ágak, világos berakások, Éterkő alapanyaga | Ametisztblokk | Enyhébb hullámminta és rövid héjkoppanás |
-| 06 Éterkő | A széltorony ellenőrzött gyűrűje és alapzata, összesen 12, 57 vagy 134 darab | Ametisztblokk | Tompább hang. Mérlegelni, hogy a Gyöngyház átvehetné-e a szerepét, elveszítve a külön jelölést és az anyagszaporítást |
+| Blokk | Döntés és indok | Nyitott kérdés |
+|---|---|---|
+| 01 Violet Shale | Marad a visszafogott felső kőzetréteg | Közös lépéshang a 02-vel |
+| 02 Abyssal Shale | A sötét tartók és alsó réteg megkülönböztetéséhez marad. Rövid törésvonalak és palarétegek készültek | Új textúra és hang. Az első hang kissé fás volt, Tamás kérte a megőrzését |
+| 03 Strandstone | A vízvonal és épületszegélyek kedvelt textúrája és 3-as fénye maradt, az elfogadott hang bekerült | Lezárva |
+| 04 Reefstone | A Sky Kelp alatti zöld kőzet csákánnyal bányászható. Szabálytalan pórusok váltották a rácsos mintát | Új textúra és hang. Az első hang túlságosan hasonlított a palákra |
+| 05 Nacre | Kerti ágak, világos berakások és Wind Spire alapanyag. Maradt a hullám, finom türkiz és rózsaszín fényekkel. Az elfogadott hang bekerült | Új textúra |
+| 06 Aetherstone | Kivezetve. Egyetlen szerepét átveszi a Nacre, így a zavaróan ismétlődő minta, a köztes recept és a külön tárgy megszűnik | Nincs további hang- vagy textúraterv |
 
-A helyi előnézetek az `out/block-review/01/` mappában maradnak, a modon és a Giten kívül. A 01.png soronként két blokkot mutat. A WAV-okban négy eredeti lépést fél másodperc szünet után négy javasolt követ, a hangerőt összehasonlításhoz igazítottuk. A steps.wav sorban tartalmazza mind az öt párt. Az ACE Music 43101, 43102, 43103 és 43105 magjaiból rövid részleteket vágtunk, szűrtünk és rétegeztünk. A 43104 dallamos lett, kimaradt. A helyi készítőszkriptek a projekt gyökeréből a build/block-review munkamappával futottak.
+A Wind Spire összesen 12, 57 vagy 134 Nacre-t igényel. A korábbi recept fele End Stone volt, így az új anyagigény nőtt. A régi blokk- és tárgyazonosító Fabric-alias, a tényleges betöltés nincs kipróbálva. A 01, 02 és 04 lépéshangja a döntésig a modban még Deepslate, Deepslate és Moss.
+
+Az out/block-review/01 mappában a compare.png balra a régi, jobbra az új textúrákat mutatja. A shale-AB.wav és reef-AB.wav első négy lépése az első javaslat, a következő négy az új próba. A második változat a helyi ACE Music 43201–43203 generálásaiból készült, a B minták külön is megvannak. A korábbi 01.png és számozott WAV-ok az első összehasonlítást őrzik. Az első hangok magjai 43101, 43102, 43103 és 43105. A nyers helyi fájlok a Giten és a modon kívül maradnak.
 
 ## Hátralévő körök
 

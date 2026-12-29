@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Blokkok közös felülvizsgálata
+## Legfrissebb állapot · 2026. december 29. · Wind Spire és az első öt anyag
+
+A [blokklista](BLOCK-REVIEW.md) tartalmazza Tamás döntéseit és indokaikat. Aetherstone helyett Nacre, régi azonosítókhoz Fabric-aliasok, Reefstone csákánycímke, Strandstone és Nacre saját lépések. Az Abyssal Shale, Reefstone és Nacre négy-négy előre elkészített modellt használ, új ütemenkénti munka nélkül.
+
+Az offline `-PclientTests compileGametestJava build` sikerült. A JAR-ban 12 modell textúráját és 8 monó 48 kHz-es hangot ellenőriztünk, nincs külön Aetherstone erőforrás. Elkülönített újrageneráláskor minden textúra egyezett. A két hangpárban 4+4 lépést ellenőriztünk. Játékindítás és teljesítménymérés nem volt. A régi torony és tárgyak betöltése mentésmásolaton, valamint a játékbeli hangarány még ellenőrizendő. Következik a három textúra és a két hangpár elbírálása, majd új chatben a kristályok és üvegek.
+
+## Előzmény · 2026. december 29. · Blokkok közös felülvizsgálata
 
 Az [első hat blokk](BLOCK-REVIEW.md) előnézete és öt lépéshangpárja elkészült. Ellenőriztük a modelleket, a recepteket, a bontást, a világképzést és a széltorony alapzatát, valamint a hangfájlokban a nyolc lépést és a szünetet. Az összehasonlítás helyi, a kockák árnyalása szemléltető, a hangok játékbeli térhatása és hangereje még nem ítélhető meg. A mod változatlan. Következik Tamás visszajelzése az első körről. A korábbi R próba nyitott kérdése megmarad.
 
