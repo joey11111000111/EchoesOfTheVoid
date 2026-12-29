@@ -2,9 +2,12 @@ package hu.kovtamas.echoesofthevoid;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.LevelResource;
@@ -39,8 +42,14 @@ public final class EchoesOfTheVoid implements ModInitializer {
         var pos = HangingCage.center(PeakRoutes.at(-1588,6991));
         if (!end.getBlockState(pos).is(GardenContent.BASIN)) return;
         boolean reward=Boolean.getBoolean("echoes.rewardPreview");
-        // W and R share a no-spawn template. Only W needs wildlife for another duel.
+        // W and R share a template. Only W needs the extra combat gear and wildlife for another duel.
         if (!reward) {
+            var shield = player.getOffhandItem();
+            if (shield.is(Items.SHIELD)) {
+                var enchantments = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+                shield.enchant(enchantments.getOrThrow(Enchantments.UNBREAKING), 3);
+            }
+            player.addItem(new ItemStack(Items.GOLDEN_APPLE, 64));
             var rules = end.getGameRules();
             rules.set(GameRules.SPAWN_MONSTERS, false, end.getServer());
             rules.set(GameRules.SPAWN_MOBS, true, end.getServer());

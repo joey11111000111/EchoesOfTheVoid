@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Az Özvegy két átmenete és az őrök
+## Legfrissebb állapot · 2026. december 29. · Tartósabb pajzs és aranyalma a W próbában
+
+Tamás elsőre elesett az átdolgozott harcban. „Eltört a pajzs, még mielőtt a lebegős fázishoz eljutottam volna.” A W friss másolatában az első belépéskor Unbreaking III kerül a pajzsra, az íj mellé a 7-es gyorshelyre pedig 64 sima aranyalma. Így a meglévő közös sablon is használható, az R próba, a korábbi menetek és a harc nehézségi beállításai változatlanok. Halál után ugyanabban a menetben a készlet továbbra sem töltődik újra.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests -Pwidow build compileGametestJava` sikerült. A sablon játékosadatainak másolatán, szimulált játékossal és a Minecraft saját leltárával ellenőriztük a két indítás felszerelését. A W pajzsán visszaolvasás után is III-as volt a varázslat, a 7-es helyre 64 aranyalma került. A többi tárgy és az R kezdőkészlete változatlan maradt. Játékot nem indítottunk. A következő W próbán az a kérdés, meddig bírja a pajzs, és mennyi aranyalma fogy a harcban.
+
+## Előzmény · 2026. december 29. · Az Özvegy két átmenete és az őrök
 
 Tamás a W próbán alig érzékelte a harc kezdetét és a szakaszváltást. Az ébredés 80 ütemes (4 s), a 25% életerőnél induló átmenet 76 ütemes (3,8 s). A másodikban a 32. ütemre esik a lebegés, a hang csúcsa és a látható kitörés. A boss mindkét átmenetben szünetelteti a támadást és védett, hogy legyen idő felismerni a változást és helyezkedni. Az őrök már a második átmenet elején eltűnnek. A harci zene végig folyamatos.
 

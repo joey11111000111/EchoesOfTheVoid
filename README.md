@@ -32,6 +32,8 @@ Korábbi W mentésben előbb a `/gamerule minecraft:spawn_monsters false`, majd 
 
 A próbában normál nehézségű túlélő mód, bekapcsolt esési sérülés és megtartott felszerelés vár. A szigeten a sárkányt egyszer már legyőztük. Mind a négy gyémántpáncéldarabon Protection IV van. A pajzs a másik kézben, a két Sharpness V-ös gyémántfegyver, a 64 aranyrépa, a 16 endergyöngy és az első 64 repülési rakéta a gyorselérési sávban van. A Power V-ös íj a 6-os gyorshelyre került. Az elytrát, a második 64 rakétát és a két 64-es köteg nyilat a leltár első sorában találod. A repülés választható. A lencsét bátran otthon hagyhatod.
 
+A **W** próbában a pajzson Unbreaking III van, az íj mellett a 7-es gyorshelyen pedig 64 aranyalmát találsz.
+
 **A párbaj kezdetén a ketrec bezárul.** Mindenki a medence közelében, a küzdőtéren készüljön fel. Aki csak nézné, a négy különálló lelátó egyikéről figyelhet. A harc végéig a belső térben a saját Éghorgonyod hatása szünetel, akkor is, ha a mező kívülről nyúlik be. A kitéréshez nem kell lépcsőkkel számolnod a központi emelvényen kívül. A ketrec alatt a void van. Kilépés előtt állj szilárd talajra. Megszakított harc után a felajánlások megmaradnak.
 
 Halál után ugyanabban a világban ismét megérintheted a medencét. A készleteid fogynak és a tárgyaid kopnak. A **W** minden új indításkor friss másolatot készít a `run-widow/template-cage` sablonból, így azonos felszereléssel is újrakezdheted. A korábbi menetek megmaradnak a `run-widow/saves` könyvtárban.
