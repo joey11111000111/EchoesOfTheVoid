@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Reefstone lépés és Sky Anchor
+## Legfrissebb állapot · 2026. december 29. · Sky Anchor és Nacre
+
+Tamás most a lebegést választotta. Egy későbbi Gravity Well szerepét nem kell fenntartani, ha egy másik megoldás elegendő. A játékos bontásakor a Block.dropResources által a mezőben létrehozott tárgyak kis lendülettel megállnak. Az aktív párbaj belsejében ez szünetel. A szerver menthető címkével különbözteti meg a tárgyakat, a normál felvétel és élettartam megmaradt. Az eldobott tárgyakkal nem olvadnak össze. Csak a megjelölt tárgyak keresnek helyi mezőt, az utolsó mező megszűnésekor újra leesnek. A más útvonalon keletkező tárgyak, például egy láda tartalma, nem részei a védelemnek.
+
+A [Nacre](BLOCK-REVIEW.md) hangjai a csontzörgés miatt teljesen új forrásból készültek. Az offline `-PclientTests verifyFieldIndexTest build` sikerült, a lefedés, átfedés, eltávolítás és leálló mozgás ellenőrzésével. A JAR-ban 20 monó hangminta és a két új mixin jelenlétét ellenőriztük. Játékindítás nem volt, a mixinek tényleges működése, a visszatöltés és a hangérzet játékban még nyitott. Következő R próbán bontás a peremnél, kézi eldobás, mező kikapcsolása. A Nacre elfogadása után új chatben jönnek a kristályok és üvegek.
+
+## Előzmény · 2026. december 29. · Reefstone lépés és Sky Anchor
 
 Tamás elfogadta a Reefstone mintáját, a lépést játékban különösen halknak találta. Az eredeti B forrásokból újrakódolt négy lépés azonos 400 ms-os mérési ablakkal kb. −38,4 helyett −32,6 LUFS, közel a Strandstone-hoz. Offline build és a négy JAR-erőforrás egyezése rendben. Az out/block-review/01/reef-level.wav sorrendje régi Reefstone, új Reefstone, Shale. A játékbeli hangerőt még nem ellenőriztük.
 
