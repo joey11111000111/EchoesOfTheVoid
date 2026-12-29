@@ -1,6 +1,14 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Longing
+## Legfrissebb állapot · 2026. december 29. · Cage
+
+Tamás a *Cage* című új felvételt szeretné kipróbálni az Özvegy ellen. A korábbi harci zene helyére került, a hangesemény azonosítója és a lejátszás menete változatlan. Így ugyanabban a párbajban összehasonlítható a két változat hangulata. A harci lemez kérdése továbbra is nyitott.
+
+A játékhoz készült 48 kHz-es sztereó Ogg Vorbis másolatot a korábbi hangerőhöz igazítottuk (−1,6 dB, az eredmény −17,7 LUFS). Az ismétlés előtti szünet rövidítéséhez két másodperc csendet levágtunk a végéről. Az eredeti FLAC változatlan.
+
+**Ellenőrzés és következő lépés.** Az offline `build` sikerült. A JAR-ban ellenőriztük a címet mindkét nyelven, és a Minecraft JOrbis olvasója végig dekódolta a 177,8 másodperces felvételt. A játék nélküli próbában a zene a lebegés kezdetén folytatódott, és mindkét szakaszban leállt győzelemkor vagy vereségkor. Játékot nem indítottunk. A következő W próbán az a kérdés, hogyan illik a *Cage* a harc tempójához.
+
+## Előzmény · 2026. december 29. · Longing
 
 Tamás a többi lemez rövid címeihez illő *Longing* nevet választotta a *Tears of the Void* helyett. A lemez és a háttérzeneként is hallható hárfafelvétel címe magyarul és angolul egyaránt *Longing*. A tárgy és a zenegépes szám azonosítója a már megszerzett lemezek miatt változatlan.
 
