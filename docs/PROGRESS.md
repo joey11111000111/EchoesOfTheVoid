@@ -1,6 +1,14 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Battle in the Cage
+## Legfrissebb állapot · 2026. december 29. · A ketrec hangjai
+
+Tamás a W próbán mindkét zenét rendben hallotta, de időnként „random” hangok zavarták. A legvalószínűbb ok a kikötő hét másodperces, többhangú harangdallama. Az idézés fél sebességgel indította, a söprés előkészítése és a lebegés kezdete pedig különböző hangmagasságokon újra megszólaltatta. Így a dallam rájátszhatott a zenére, akár saját magával is átfedésben.
+
+Ezt a három indítást kivettük. A sikeres idézéskor a résztvevők egyszeri leállító üzenetet kapnak a blokkok harangdallamára, hogy az utolsó felajánlás hangja se nyúljon bele az első számba. A két zene, a fegyverhangok, a képi jelzések és a harc utáni hangok változatlanok.
+
+**Ellenőrzés és következő lépés.** Az offline `-PclientTests build compileGametestJava` sikerült. A JAR-ban ellenőriztük a célzott leállítást és a három hangindítás hiányát. A zeneváltás és a leállás játék nélküli próbája ismét sikerült. Játékot nem indítottunk. A hang forrását még nem azonosítottuk biztosan. A következő W próbán az a kérdés, maradt-e oda nem illő hang, és ha igen, milyen mozdulatnál hallatszik.
+
+## Előzmény · 2026. december 29. · Battle in the Cage
 
 Tamás két felvétele váltotta fel a *The Drowned Waltz* harci zenét. A párbaj elején az *Early Stage* szól. A *Final Stage* ugyanazt a szinkronizált jelet követi, amely a ketrecben engedélyezi a lebegést. Így akkor is vált, ha a játékos a földön marad. A Minecraft zenelejátszója szakaszon belül ismételhet. Az Özvegy legyőzésekor már a lezáró mozdulat elején leáll a zene, a játékos halálakor pedig akkor is, ha más még harcol. A leállítás csak a két harci számra vonatkozik.
 

@@ -89,7 +89,7 @@ final class TidalBasin extends Block {
                 p.sendOverlayMessage(Component.translatable("echoes.basin.blocked"));
             else if(end.getDifficulty()==Difficulty.PEACEFUL)
                 p.sendOverlayMessage(Component.translatable("echoes.basin.peaceful"));
-            else if(!p.isCreative() && Widow.summon(end,pos)) end.playSound(null,pos,CHIME,SoundSource.HOSTILE,1,.5f);
+            else if(!p.isCreative()) Widow.summon(end,pos);
             return;
         } else {
             Item[] gifts={ANTLER,SHELL,SHARD,Items.ENDER_PEARL};

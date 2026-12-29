@@ -8,10 +8,12 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.network.syncher.*;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
@@ -108,7 +110,10 @@ final class Widow extends PathfinderMob {
         if(w.fighters.isEmpty() || !end.addFreshEntity(w)) return false;
         w.bar=new ServerBossEvent(w.getUUID(),w.getName(),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.PROGRESS);
         w.field.open(end);
+        // The last offering can still be ringing when the duel music begins.
+        var stopChime=new ClientboundStopSoundPacket(CHIME.location(),SoundSource.BLOCKS);
         for(var p:w.fighters.keySet()) {
+            p.connection.send(stopChime);
             p.stopRiding();
             w.bar.addPlayer(p);
         }
@@ -245,7 +250,6 @@ final class Widow extends PathfinderMob {
             field.flight=true;
             for(var p:fighters.keySet()) p.sendOverlayMessage(Component.translatable("echoes.basin.lift"));
             start(Move.RELEASE,center());
-            playSound(CHIME,3,1.45f);
         }
         fight(end,closest(position()));
     }
@@ -357,7 +361,6 @@ final class Widow extends PathfinderMob {
                     start(Move.ASCEND,bound(c.add(8*sin(turn),high?min(14,q.y-c.y+4):10,8*cos(turn))));
                 } else if(length<4 && turn%3==2 && abs(q.y-getY())<2) {
                     start(Move.SWEEP,position());
-                    playSound(CHIME,1.8f,1.2f);
                 } else {
                     var pass=q.add(dir.scale(7));
                     start(Move.LUNGE,bound(new Vec3(pass.x,q.y+.12,pass.z)));
