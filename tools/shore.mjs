@@ -50,6 +50,7 @@ json(assets+'blockstates/gravitite',{variants})
 json(data+'loot_table/blocks/gravitite',{type:'minecraft:block',pools:[{rolls:1,
     conditions:[{condition:'minecraft:survives_explosion'}],
     entries:[{type:'minecraft:item',name:ns+'gravitite_shard'}]}]})
+recipe('nacre',{G:ns+'gravitite_shard'},['GGG','GGG','GGG'],ns+'gravitite_shard')
 recipe('tideglass',{G:ns+'gravitite_shard'},['GG','GG'],ns+'gravitite_shard')
 extend(root+'data/minecraft/tags/block/mineable/pickaxe',v=>{
     v.values=[...new Set([...v.values,ns+'budding_opal',ns+'gravitite'])]
