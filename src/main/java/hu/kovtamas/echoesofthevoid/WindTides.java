@@ -14,13 +14,12 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import static hu.kovtamas.echoesofthevoid.WindField.*;
 import static java.lang.Math.*;
 
-/** The server takes a single terrain snapshot per observed thermal, without generating terrain. */
+/** Only summoned currents need persistent state. Older terrain snapshots expire normally. */
 final class WindTides extends SavedData {
     static final int PERIOD=3000;
     static final int RADIUS=24;
@@ -67,57 +66,11 @@ final class WindTides extends SavedData {
         for(var e:active(level)) {
             if(now<e.birth || now>=e.end) continue;
             if(e.gift) winds.add(e.wind(now));
-            else if(e.floor==0) for(int i=0;i<winds.size();i++) {
-                var t=winds.get(i);
-                if(e.x==t.x() && e.z==t.z()) winds.set(i,t.fromVoid());
-            }
         }
     }
 
-    // Projection of the entire tilted column onto the ground. A heightmap includes even a
-    // single block floating above the void. Delay the decision if any needed chunk is missing.
-    static int floorFor(ServerLevel end,Thermal t) {
-        double x0=t.xAt(0),z0=t.zAt(0),dx=t.xAt(CEILING)-x0,dz=t.zAt(CEILING)-z0;
-        double r=t.radius()+.71, length=dx*dx+dz*dz;
-        int left=(int)floor(min(x0,x0+dx)-r),right=(int)ceil(max(x0,x0+dx)+r);
-        int near=(int)floor(min(z0,z0+dz)-r),far=(int)ceil(max(z0,z0+dz)+r);
-        for(int i=left>>4;i<=right>>4;i++) for(int j=near>>4;j<=far>>4;j++) {
-            // From the chunk centre every block centre is less than 11 blocks away.
-            double cx=i*16+8-x0,cz=j*16+8-z0;
-            double t0=length==0?0:clamp((cx*dx+cz*dz)/length,0,1);
-            cx-=dx*t0;
-            cz-=dz*t0;
-            if(cx*cx+cz*cz>(r+11)*(r+11)) continue;
-            var c=end.getChunkSource().getChunkNow(i,j);
-            if(c!=null && c.getHighestFilledSectionIndex()<0) continue;
-            for(int x=max(i*16,left);x<=min(i*16+15,right);x++)for(int z=max(j*16,near);z<=min(j*16+15,far);z++) {
-                double a=x+.5-x0,b=z+.5-z0;
-                double u=length==0?0:clamp((a*dx+b*dz)/length,0,1);
-                double h=a-dx*u,k=b-dz*u;
-                if(h*h+k*k>r*r)continue;
-                if(c==null)return -1;
-                if(c.getHeight(Heightmap.Types.WORLD_SURFACE,x,z)>=end.getMinY())return FLOOR;
-            }
-        }
-        return 0;
-    }
-
-    private void observe(ServerLevel end,ServerPlayer p,long now){
-        int i=cellX(p.getX()),j=cellZ(p.getZ());
-        for(int a=i-1;a<=i+1;a++) for(int b=j-1;b<=j+1;b++){
-            var t=thermal(a,b,now);
-            if(t==null || hypot(t.x()-p.getX(),t.z()-p.getZ())>300)continue;
-            if(entries.stream().anyMatch(e->e.x==t.x() && e.z==t.z() && !e.gift))continue;
-            int base=floorFor(end,t);
-            if(base<0)continue;
-            long birth=now-t.life().elapsed();
-            entries.add(new Tide(t.x(),t.z(),birth,birth+t.life().period(),base,false));
-            changed();
-        }
-    }
-
-    void create(double x,double z,long now,int floor){
-        entries.add(new Tide(x,z,now,now+PERIOD,floor,true));
+    void create(double x,double z,long now){
+        entries.add(new Tide(x,z,now,now+PERIOD,FLOOR,true));
         changed();
     }
     void sustain(double x,double z,long birth,long now){
@@ -139,9 +92,8 @@ final class WindTides extends SavedData {
             if(end.dimension()!=Level.END || now%10!=0)return;
             var state=of(end);
             if(state.entries.removeIf(e->now>=e.end))state.changed();
-            if(DragonWind.unlocked(end)) for(var p:end.players())state.observe(end,p,now);
             for(var p:end.players()){
-                var snap=new Snapshot(state.entries.stream().filter(e->(e.gift || e.floor==0)
+                var snap=new Snapshot(state.entries.stream().filter(e->e.gift
                         && hypot(e.x-p.getX(),e.z-p.getZ())<700).toList());
                 if(!snap.equals(last.get(p)) && ServerPlayNetworking.canSend(p,Snapshot.TYPE)){
                     ServerPlayNetworking.send(p,snap);

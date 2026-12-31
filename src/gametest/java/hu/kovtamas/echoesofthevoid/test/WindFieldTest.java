@@ -25,6 +25,7 @@ final class WindFieldTest {
                 check(t.x() == last.x() && t.z() == last.z() && last.life().power() < 0.001, "fade");
                 check(next == null || (next.life().power() == 0 && next.x() != t.x()), "rebirth");
                 var peak = WindField.thermal(i, j, change - t.life().period()/2);
+                check(peak.floor() == 0 && peak.strength(t.xAt(8), 8, t.zAt(8)) > 0, "low current");
                 check(peak.strength(t.xAt(200), 200, t.zAt(200)) == 1, "tilted core");
                 check(peak.strength(t.xAt(200) + t.radius() + 1, 200, t.zAt(200)) == 0, "outside");
             }

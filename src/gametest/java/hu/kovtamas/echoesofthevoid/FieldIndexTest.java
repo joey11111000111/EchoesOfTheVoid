@@ -9,7 +9,34 @@ import static hu.kovtamas.echoesofthevoid.AnchorRules.*;
 
 /** Standalone check against an exhaustive search, including negative cell boundaries. */
 final class FieldIndexTest {
+    private static void shape(SpireShape.Blocks blocks, int count, int depth, int tier, int target) {
+        var result = SpireShape.measure(blocks);
+        if (result.count() != count || result.depth() != depth || result.tier() != tier || result.target() != target)
+            throw new AssertionError("Unexpected Nacre structure " + result);
+    }
+
+    private static void checkShapes() {
+        shape((x,y,z) -> x == 0 && z == 0 && y > 0, 24, 24, 1, 57);
+        shape((x,y,z) -> x == 0 && z == 0 && y > 0 && y != 12, 11, 11, 0, 12);
+        shape((x,y,z) -> x == 1 && y >= 1, 0, 0, 0, 12);
+        shape((x,y,z) -> x > 0 && z == 0 && y == 0, 8, 0, 0, 12);
+        shape((x,y,z) -> y == 1 && x*x + z*z <= 18, 61, 1, 2, 134);
+        shape((x,y,z) -> x != 0 || z != 0 || y != 0, 7224, 24, 3, 134);
+        for (int layers = 1; layers <= 3; layers++) {
+            int n = layers;
+            shape((x,y,z) -> {
+                int r = Math.max(Math.abs(x), Math.abs(z));
+                return y < n && r <= 2+y && (y > 0 || r == 2) && Math.abs(x)+Math.abs(z) < 4+2*y;
+            }, new int[]{0,12,57,134}[n], n-1, n, n == 1 ? 57 : 134);
+        }
+        shape((x,y,z) -> false, 0, 0, 0, 12);
+        var column = new WindSpire.Column(new BlockPos(0,100,0), 1, 40, 12, 1, 0, 24);
+        if (column.baseY() != 76 || column.topY() != 141 || column.strength(new Vec3(.5,76,.5)) != 1
+                || column.strength(new Vec3(.5,75,.5)) != 0) throw new AssertionError("Custom base");
+    }
+
     public static void main(String[] args) {
+        checkShapes();
         checkAnchorSizes();
         checkDrops();
         checkAnchorIndicator();
@@ -29,7 +56,7 @@ final class FieldIndexTest {
                 }
                 anchors.put(p, bounds(p, 1+random.nextInt(4), 1+random.nextInt(4)));
                 double radius = new int[]{12,20,28,55}[random.nextInt(4)];
-                spires.put(p, new WindSpire.Column(p, 3, 200, radius, .7, 0));
+                spires.put(p, new WindSpire.Column(p, 3, 200, radius, .7, 0, 2));
             }
             for (int n=0; n<3000; n++) {
                 double x = n%3==0 ? 32*(n%7-3)-.01 : random.nextDouble(-130,130);

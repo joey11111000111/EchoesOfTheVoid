@@ -12,6 +12,8 @@ A játékos maga tervezhesse meg két rendszeresen látogatott hely között a r
 
 **Első javasolt próba.** Három gyűrű között legyen egy vízszintes és egy emelkedő szakasz. Ellenőrizni kell, hogy a kanyar berepülhető-e, oldalra ki lehet-e lépni, és betöltetlen végpont, kereszteződés vagy bontás esetén nem marad-e téves sodrás. A 128 blokkot elsőre a középpontok térbeli távolságán mérnénk.
 
-## Wind Spire későbbi formája
+## Wind Spire · 2026. december 31.
 
-A mostani háromfokozatú piramis marad. Tamás az A változatot, az egyszerű tömör obeliszket tartotta elég könnyen megépíthetőnek. Ha visszatérünk rá, a három fokozatot tényleges blokkokból érdemes egymás mellett kipróbálni. Egyik se legyen olcsóbb a mostani 12, 57, 134 éterkőnél. Az emelés már a legalsó réteg mellett induljon, hogy a torony tövétől is használható legyen. A korábbi piramisok és felszerelt koronák maradjanak használhatók.
+A korábbi obeliszk és piramis vita lezárult. Tamás szabad formát választott, hogy a torony a saját épület részévé válhasson. A [működés és kezelés](../README.md#wind-spire--saját-feláramlás) megtartja a korábbi költségeket és a teljes régi gyűrűket. A számolás a Heart felől indul, így a közelben tárolt, különálló Nacre nem erősíti a tornyot.
+
+A szél a fal túloldalán is folytatódik, mert egyetlen blokk sem kapcsolhatja le egy egész épület emelését. Így a szervernek sem kell az áramlat útjában lévő blokkokat keresnie. A játékos tényleges ütközése és az élőlények számára járható út külön kérdés.

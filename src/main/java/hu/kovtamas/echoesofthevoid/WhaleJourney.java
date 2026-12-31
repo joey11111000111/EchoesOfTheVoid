@@ -40,8 +40,7 @@ record WhaleJourney(Vec3 start, Vec3 centre, Vec3 forward, long birth) {
         long now=end.getGameTime();
         WhaleJourney best=null;
         double score=-Double.MAX_VALUE;
-        int base=WindField.FLOOR;
-        // Keep the new centre in the forward cone. Open void and separation break ties,
+        // Keep the new centre in the forward cone. Clearance and separation break ties,
         // but neither can send a rider back past the tail.
         var nearby=FlightWind.nearby(end,start).thermals();
         for(int k=0;k<=8;k++){
@@ -55,16 +54,11 @@ record WhaleJourney(Vec3 start, Vec3 centre, Vec3 forward, long birth) {
                 double clearance=hypot(centre.x-t.xAt(start.y),centre.z-t.zAt(start.y))-t.radius();
                 merit+=clamp(clearance-24,-70,0)*.13;
             }
-            var sample=new WindField.Thermal(centre.x,centre.z,0,0,WindTides.RADIUS,1,WindField.Life.FIXED,0);
-            int floor=WindTides.floorFor(end,sample);
-            if(floor<0)continue;
-            if(floor==0)merit+=.75;
             if(merit<=score || !trial.open(end)) continue;
             best=trial;
-            base=floor;
             score=merit;
         }
-        if(best!=null) WindTides.of(end).create(best.centre.x,best.centre.z,now,base);
+        if(best!=null) WindTides.of(end).create(best.centre.x,best.centre.z,now);
         return best;
     }
 

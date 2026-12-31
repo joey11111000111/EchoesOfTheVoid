@@ -58,17 +58,17 @@ public final class CrystalTrial {
                 var level=s.overworld();
                 for(int n=1;n<=5;n++) advance(level,bud,n);
                 level.setBlockAndUpdate(bud.below(10),Blocks.STONE.defaultBlockState());
-                advance(level,bud,5);
+                advance(level,bud,6);
                 level.removeBlock(bud.below(10),false);
             });
             server.runCommand("setblock 8 199 8 minecraft:redstone_block");
             context.waitTicks(10);
-            server.runOnServer(s->advance(s.overworld(),bud,5));
+            server.runOnServer(s->advance(s.overworld(),bud,6));
             server.runCommand("setblock 8 199 8 air");
             context.waitTicks(10);
             server.runOnServer(s->{
                 var level=s.overworld();
-                for(int n=6;n<=OpalBud.LIMIT;n++) advance(level,bud,n);
+                for(int n=7;n<=OpalBud.LIMIT;n++) advance(level,bud,n);
                 advance(level,bud,OpalBud.LIMIT);
                 var p=s.getPlayerList().getPlayers().getFirst();
                 var tip=bud.below(OpalBud.LIMIT);
@@ -104,34 +104,22 @@ public final class CrystalTrial {
             server.runOnServer(s->{
                 if (s.overworld().getBlockState(bud).getValue(BlockStateProperties.LIT))
                     throw new AssertionError("Harbour light stuck on");
-                System.out.println("Natural current, shielding and harbour light passed");
+                System.out.println("Natural current, growth above a floor and harbour light passed");
             });
         }
     }
 
     private static void checkThermal(ServerLevel end) {
-        // A single obstruction near the far end of a tilted column rules out the void origin.
-        var tilted=new WindField.Thermal(480,480,.22,-.13,18,1,WindField.Life.FIXED,WindField.FLOOR);
-        for(int i=26;i<35;i++)for(int j=26;j<35;j++)end.getChunk(i,j);
-        if(WindTides.floorFor(end,tilted)!=0)throw new AssertionError("Open void has a floor");
-        var test=BlockPos.containing(tilted.xAt(225)+14,24,tilted.zAt(225));
-        end.setBlockAndUpdate(test,Blocks.STONE.defaultBlockState());
-        if(WindTides.floorFor(end,tilted)!=12)throw new AssertionError("Missed obstruction in tilted footprint");
-        end.removeBlock(test,false);
-        if(tilted.strength(tilted.xAt(8),8,tilted.zAt(8))!=0 ||
-                tilted.fromVoid().strength(tilted.xAt(8),8,tilted.zAt(8))<=0)
-            throw new AssertionError("Low-altitude lift");
-        System.out.println("Void origin, edge obstruction and low-altitude lift passed");
         for (int i=5;i<16;i++) {
             var t=WindField.thermal(i,-3,end.getGameTime());
             if (t==null || t.strength(t.xAt(110),110,t.zAt(110))<.3) continue;
             var root=BlockPos.containing(t.xAt(110),111,t.zAt(110));
             end.getChunkAt(root);
-            for(int y=WindField.FLOOR;y<111;y++) end.removeBlock(root.atY(y),false);
+            for(int y=108;y<111;y++) end.removeBlock(root.atY(y),false);
             end.setBlockAndUpdate(root,GardenContent.SEED_OPAL.defaultBlockState());
             advance(end,root,1);
             end.setBlockAndUpdate(root.below(20),Blocks.STONE.defaultBlockState());
-            advance(end,root,1);
+            advance(end,root,2);
             return;
         }
         throw new AssertionError("Missing natural current");

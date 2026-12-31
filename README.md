@@ -139,7 +139,7 @@ A bálna nagyjából 17,5 másodperc alatt úszik oda. Amíg rajta maradsz, kör
 <details>
 <summary>Gravitite termesztése és a szilánkok felhasználása</summary>
 
-A próba felszerelésében három sarjadó déropál van. Építs egy 5×5-ös Wind Spire-t, és helyezd az egyik sarjadó tömböt 20 blokkal a szélszív fölé. Bontsd vissza az ideiglenes támaszokat. A csúcs alatt maradjon szabad a levegő útja. Természetes Void Current is jó, amíg aktív. A vízszintes Void Stream nem táplálja a kristályt.
+A próba felszerelésében három sarjadó déropál van. Építs egy I. fokozatú Wind Spire-t, és helyezd az egyik sarjadó tömböt 20 blokkal a szélszív fölé. Bontsd vissza az ideiglenes támaszokat. A következő növekedés helyén legyen levegő. A távolabbi padló nem zavarja a szelet. Természetes Void Current is jó, amíg aktív. A vízszintes Void Stream nem táplálja a kristályt.
 
 A közelben maradva a kristály véletlenszerű időközönként egy blokkal nyúlik lefelé, legfeljebb 14 blokkig. A szél elültével megmarad az addigi hossz. Üres kézzel jobb kattintás a csúcsra egy szilánkot ad, ha van helyed, rögtön a felszerelésedbe. A tő tovább nőhet. Négy szilánk négyzetben árapályüveget ad. Egy purpurblokk körül keresztben négy szilánkból kikötői lámpás készíthető.
 
@@ -175,29 +175,21 @@ A csizmára varázsasztalnál tehetsz Feláramlást (Updraft I–III). Termikben
 
 **Elytra.** A levegőben tartsd nyomva a Shiftet, és nyomd meg a Space-t, utána engedd fel a Shiftet a rásegítéshez. Széljáró csizma nélkül a Space önmagában is nyitja a szárnyat. A szalagok lencse nélkül láthatatlanok, a felszerelt kristály és az építmény látható marad.
 
-**Építés.** A legfelső réteg egy 5×5-ös, Nacre-ből (gyöngyházból) épített gyűrű. A széltorony szíve (Heart of the Wind Spire) pontosan középre kerüljön a gyűrűvel egy szintben. A sarkok és a szélszív körüli padló szabadon választhatók. Középre, a szélszívre szereld fel jobb kattintással a széltorony koronáját (Crown of the Wind Spire). Az alábbi kis mintán az N a Nacre, az S a szélszív, a pont szabadon választható hely.
+**Építés.** A Heart of the Wind Spire alá vagy oldalához építs legalább 12 Nacre blokkot. Egy 12 magas oszlop is elég. A lapjukkal egymáshoz kapcsolódó blokkok számítanak, a Heart szintjétől 24 blokkal lejjebb, X és Z irányban mindkét oldalon 8 blokkig. A határon kívüli rész nem köti össze a belső ágakat. A régi teljes 5×5-ös gyűrű és a piramisok továbbra is működnek. Az emelés a legalsó beszámított blokk aljától indul.
 
-```text
-.NNN.
-N...N
-N.S.N
-N...N
-.NNN.
-```
+**Kezelés.** A Heart blokkon üres kézzel jobb kattintva láthatod a szerkezet fokozatát és a Nacre mennyiségét. A Crown of the Wind Spire jobb kattintással szerelhető fel. A levételhez üres kézzel használd a Shift + jobb kattintást.
 
-Innen lefelé bővíthető a szerkezet. A második szinthez közvetlenül a felső réteg alatt egy tömör 7×7-es Nacre-alap kell, a harmadikhoz alatta egy tömör 9×9-es réteg. Mindkét alap négy sarka szabadon választható. A felső gyűrű akár a tereppel egy síkba süllyeszthető. A légoszlop a legalsó hiánytalan réteg aljától indul. Ha a szélszív Y=115-ön van, az emelés az 5×5-ös toronynál Y=115-től, a 7×7-esnél Y=114-től, a 9×9-esnél Y=113-tól hat. A játékos lábának magassága számít.
-
-| Külső méret | Éterkő (sarkok nélkül) | Sugár | Legnagyobb magasság |
+| Fokozat | Nacre | Sugár | Legnagyobb magasság |
 |---|---:|---:|---:|
-| 5×5 | 12 | 12 | 40 |
-| 7×7 | 57 | 28 | 100 |
-| 9×9 | 134 | 55 | 200 |
+| I | 12 | 12 | 40 |
+| II | 57 | 28 | 100 |
+| III | 134 | 55 | 200 |
 
-A táblázat a szélszív tetejétől mért magasságot adja meg az Overworldben és az Endben. A Netherben szabad térben a három magasság 160, 180 és 200 blokk. A tető fölött az építési határ nem állítja meg a szelet. A középpont fölötti szilárd mennyezet mindenhol korlátozza az oszlopot.
+A magasság a Heart tetejétől értendő. A Netherben a három magasság 160, 180 és 200 blokk. A Wind Spire, Wind Bloom, Void Current és Void Stream hatása fal vagy födém túloldalán is megmarad. A játékos továbbra is ütközik a blokkokkal. A Wind Spire közvetlenül a mennyezet alatt nem nyomja felfelé az Elytrával repülő játékost.
 
-A legnagyobb hiánytalan fokozat működik. A szélszívre érkező redstone-jel 0-nál teljes erőt ad, 1–14 között fokozatosan gyengíti az emelést, 15-nél kikapcsolja. Az emelés a kapcsolást követi. A spirál megjelenése és eltűnése nagyjából három másodperc alatt halad végig alulról fölfelé. A kristály üres kézzel jobb kattintva vagy a szélszív kibányászásával visszavehető. A régi, egyszintes nagy gyűrűk anyagából megépíthetők az új rétegek, és a működéshez a szélkristályt is fel kell szerelni.
+A Heart redstone-jel nélkül teljes erőt ad. 1–14 között fokozatosan gyengül az emelés, 15-nél kikapcsol. A spirál megjelenése és eltűnése nagyjából három másodperc alatt halad végig alulról fölfelé.
 
-**Receptek.** A három szinthez összesen 12, 57 vagy 134 Nacre kell. A korábbi Aetherstone azonosítóját a mod Nacre-re irányítja át. A szélszívhez középre tegyél egy purpurblokkot, a sarkokba égselymet, a fennmaradó négy helyre árapálygyöngyöt. A szélkristályhoz egy árapálygyöngy köré négy gravititszilánkot rakj gyémánt alakban.
+**Receptek.** Kilenc Gravitite Shard 3×3-ban egy Nacre blokkot ad. Visszabontó recept nincs. A korábbi Aetherstone azonosítóját a mod Nacre-re irányítja át. A szélszívhez középre tegyél egy purpurblokkot, a sarkokba égselymet, a fennmaradó négy helyre árapálygyöngyöt. A szélkristályhoz egy árapálygyöngy köré négy gravititszilánkot rakj gyémánt alakban.
 
 A kipróbálható mentésben az esési sérülés alapból ki van kapcsolva. A platformra az `/execute in minecraft:overworld run tp @s 8.5 116 15.5 180 20` paranccsal térhetsz vissza.
 
@@ -206,7 +198,7 @@ A kipróbálható mentésben az esési sérülés alapból ki van kapcsolva. A p
 A [Play.bat](Play.bat) menüjében válaszd a 7-est. A konzol maradjon nyitva. A külön világod a `run-currents/saves/VoidCurrents/` könyvtárban marad. Első alkalommal a felszerelés már rajtad van.
 
 1. Nézz vízszintesen a világító sáv mentén, sétálj le a peremről, majd zuhanás közben nyomj Shift + Space-t, majd engedd fel a Shiftet.
-2. Célozd meg a fölfelé futó szalagok közös tengelyét. A ferde termik közepét emelkedés közben is kövesd. A teljes szélességükben szabad void fölötti termikek Y=0-ról indulnak, a többiek Y=12-ről. Az alsó határon az emelés még nulla. A következő 20 blokkban erősödik, Y=200 fölött fokozatosan gyengül és Y=235-nél elfogy. A széleken is gyengébb. Ha messze a következő termik, gyűjts magasságot egy széles ívvel. Fentről messzebbre látszanak a szalagok is.
+2. Célozd meg a fölfelé futó szalagok közös tengelyét. A ferde termik közepét emelkedés közben is kövesd. A természetes Void Current mindig Y=0-ról indul. Az alsó határon az emelés még nulla. A következő 20 blokkban erősödik, Y=200 fölött fokozatosan gyengül és Y=235-nél elfogy. A széleken is gyengébb. Ha messze a következő termik, gyűjts magasságot egy széles ívvel. Fentről messzebbre látszanak a szalagok is.
 3. A vízszintes szalagok közé bárhol berepülhetsz. Fordulj a fények mozgásának irányába, nézz vízszintesen és kövesd a kanyarokat. A teljes erejű sodrás közepén megtartod a magasságod. Oldalt bármikor kisorolhatsz. A Shiftet nyomva tartva mindkét fajta rásegítést elengedheted.
 4. Az Echo Lens láthatóvá teszi a szelet, a repülés erejét nem módosítja. A sisak helyére kerül. A [recepthez](#receptkönyv-és-echo-lens) három bőr, két Eye of Ender és egy távcső kell.
 

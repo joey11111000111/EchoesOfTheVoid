@@ -33,21 +33,14 @@ final class OpalBud extends Block {
     }
 
     private static boolean windAt(ServerLevel level, BlockPos pos) {
-        // Read wind at the growing end, never at the roof. A blocked side of a spire
-        // can't feed a farm through a floor even if the central shaft is open.
         var point=Vec3.atCenterOf(pos);
         for (var c:WindSpire.columnsAt(level,point)) {
-            if (c.hasCore() && c.strength(point)>0 && clear(level,pos,c.pos().getY())) return true;
+            if (c.hasCore() && c.strength(point)>0) return true;
         }
         if (level.dimension()!=Level.END || pos.getY()<0) return false;
         for(var t:FlightWind.columns(level,point)) {
-            if (t.strength(point.x,point.y,point.z)>.01 && clear(level,pos,t.floor()-1))return true;
+            if (t.strength(point.x,point.y,point.z)>.01)return true;
         }
         return false;
-    }
-
-    private static boolean clear(ServerLevel level, BlockPos p, int floor) {
-        int height=p.getY()-floor-1;
-        return height<=0 || WindSpire.openHeight(level,p.atY(floor),height)==height;
     }
 }

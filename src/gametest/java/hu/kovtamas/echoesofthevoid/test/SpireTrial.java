@@ -70,12 +70,14 @@ final class SpireTrial {
         }
     }
 
-    private void tier(int value) {
+    private void tier(int value) { tier(value, value - 1); }
+
+    private void tier(int value, int depth) {
         context.waitFor(c -> {
             var state = c.level.getBlockState(center);
             var property = state.getBlock().getStateDefinition().getProperty("tier");
             return property != null && Integer.valueOf(value).equals(state.getValue(property))
-                    && MobilityTrial.matchesSpireBase(c.level, center, value);
+                    && MobilityTrial.matchesSpireBase(c.level, center, value, depth);
         }, 100);
     }
 
@@ -97,6 +99,11 @@ final class SpireTrial {
         server.runCommand("item replace entity @a weapon.mainhand with air");
         context.waitFor(c -> c.player.getMainHandItem().isEmpty());
         context.getInput().holdKeyFor(o -> o.keyUse, 2);
+        power(15);
+        context.getInput().holdKey(o -> o.keyShift);
+        context.waitTicks(4);
+        context.getInput().holdKeyFor(o -> o.keyUse, 2);
+        context.getInput().releaseKey(o -> o.keyShift);
         power(0);
         tier(0);
         var crystal = BuiltInRegistries.ITEM.getValue(Identifier.parse(CRYSTAL));
@@ -246,6 +253,37 @@ final class SpireTrial {
         });
     }
 
+    static void shape(ClientGameTestContext context) {
+        try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+            s.setName("Spire Shape");
+            s.setSeed("2612");
+            s.setAllowCommands(true);
+        }).create()) {
+            var server = world.getServer();
+            String shard = "echoes_of_the_void:gravitite_shard";
+            recipe(server, STONE, 1, 3, shard, shard, shard, shard, shard, shard, shard, shard, shard);
+            recipe(server, "echoes_of_the_void:tideglass", 1, 2, shard, shard, shard, shard);
+            var sky = new SpireTrial(context, server, Level.OVERWORLD, 200);
+            sky.pyramid(1);
+            sky.interactWithCrystal();
+            server.runCommand("gamemode spectator @a");
+            sky.run("fill 6 200 6 10 200 10 air replace " + STONE);
+            sky.tier(0);
+            sky.run("fill 8 188 8 8 199 8 " + STONE);
+            sky.tier(1, 12);
+            sky.run("fill 5 201 5 11 201 11 minecraft:glass");
+            sky.run("setblock 8 187 8 " + STONE);
+            sky.tier(1, 13);
+            sky.run("setblock 8 193 8 air");
+            sky.tier(0);
+            sky.run("setblock 8 193 8 " + STONE);
+            sky.tier(1, 13);
+            sky.run("setblock 8 187 8 air");
+            sky.tier(1, 12);
+            System.out.println("Spire recipes, crown, custom shape, roof and depth sync passed");
+        }
+    }
+
     static void run(ClientGameTestContext context) {
         // Optional upgrade of the original 6 preview. Only the copy under build/ is opened.
         String source = System.getProperty("echoes.galleryFrom");
@@ -324,19 +362,22 @@ final class SpireTrial {
             sky.land();
             sky.step();
             MobilityTrial.run(context,server);
+            // Remove decorative contacts so the legacy base has exactly 134 blocks.
+            sky.run("fill 7 115 7 9 115 9 minecraft:end_stone replace " + STONE);
             sky.pyramid(3);
             sky.tier(3);
             sky.run("setblock 8 113 8 air");
-            sky.tier(2);
+            sky.tier(2, 2);
             sky.run("setblock 8 113 8 " + STONE);
             sky.tier(3);
             sky.run("setblock 8 114 8 air");
-            sky.tier(1);
+            sky.tier(2, 2);
             sky.run("setblock 8 114 8 " + STONE);
             sky.tier(3);
             sky.run("setblock 8 117 8 minecraft:glass");
             context.waitTicks(10);
-            sky.jump(false);
+            sky.tier(3);
+            sky.jump(true);
             sky.run("setblock 8 117 8 air");
             context.waitTicks(10);
             sky.fly();

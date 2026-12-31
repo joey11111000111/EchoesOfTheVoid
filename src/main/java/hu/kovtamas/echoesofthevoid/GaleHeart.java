@@ -2,6 +2,12 @@ package hu.kovtamas.echoesofthevoid;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -55,18 +61,28 @@ final class GaleHeart extends BaseEntityBlock {
             }
             return InteractionResult.SUCCESS;
         }
-        if (hand == InteractionHand.MAIN_HAND && stack.isEmpty()) return recover(state, level, pos, player);
+        if (hand == InteractionHand.MAIN_HAND && stack.isEmpty()) return inspect(state, level, pos, player);
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
             Player player, BlockHitResult hit) {
         if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
-        return recover(state, level, pos, player);
+        return inspect(state, level, pos, player);
     }
 
-    private static InteractionResult recover(BlockState state, Level level, BlockPos pos, Player player) {
-        if (!player.mayBuild()) return InteractionResult.PASS;
+    private static InteractionResult inspect(BlockState state, Level level, BlockPos pos, Player player) {
+        if (!player.isShiftKeyDown() || !player.mayBuild()) {
+            if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof Core core) {
+                var shape = core.measure(level);
+                String status = !state.getValue(MOUNTED) ? "crown" : level.getBestNeighborSignal(pos) == 15
+                        ? "off" : shape.tier() == 3 ? "max" : "progress";
+                server.sendOverlayMessage(Component.translatable("echoes_of_the_void.spire." + status,
+                        switch (shape.tier()) { case 1 -> "I"; case 2 -> "II"; case 3 -> "III"; default -> "-"; },
+                        shape.count(), shape.target()));
+            }
+            return InteractionResult.SUCCESS;
+        }
         // Previously mounted Ebb Cores are still recoverable.
         boolean oldReward = state.getValue(ANCHORED);
         if (!oldReward && !state.getValue(MOUNTED)) return InteractionResult.PASS;
@@ -105,59 +121,68 @@ final class GaleHeart extends BaseEntityBlock {
             super.setRemoved();
         }
 
-        // The 9x9 footprint covers at most two chunks on each axis. Reuse those
-        // lookups only within this check so edits and chunk unloads take effect as usual.
-        private static final class BaseCheck {
-            private final Level level;
-            private final BlockPos.MutableBlockPos cursor;
-            private final LevelChunk[] chunks = new LevelChunk[4];
+        private int depth;
+        private boolean depthChanged;
+        private final Object[] revisions = new Object[4];
+        private SpireShape.Result shape;
 
-            BaseCheck(Level level, BlockPos center) {
-                this.level = level;
-                cursor = center.mutable();
-            }
-
-            boolean stone(BlockPos center, int dx, int dz) {
-                cursor.setWithOffset(center, dx, 0, dz);
-                int x = cursor.getX() >> 4, z = cursor.getZ() >> 4;
-                int slot = (x & 1) * 2 + (z & 1);
-                var chunk = chunks[slot];
-                if (chunk == null) chunk = chunks[slot] = level.getChunkSource().getChunkNow(x, z);
-                return chunk != null && chunk.getBlockState(cursor).is(GardenContent.NACRE);
-            }
+        // Only depth is needed on the client. Rebuild derived data after a server reload.
+        @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+            var tag = new CompoundTag();
+            tag.putInt("SpireDepth", depth);
+            return tag;
         }
 
-        private static int tier(Level level, BlockPos center) {
-            var base = new BaseCheck(level, center);
-            for (int i = -1; i <= 1; i++) {
-                if (!base.stone(center, i, 2) || !base.stone(center, i, -2)
-                        || !base.stone(center, 2, i) || !base.stone(center, -2, i)) {
-                    return 0;
-                }
-            }
-            if (!foundation(base, center.below(), 3)) return 1;
-            return foundation(base, center.below(2), 4) ? 3 : 2;
+        @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+            return ClientboundBlockEntityDataPacket.create(this);
         }
 
-        private static boolean foundation(BaseCheck base, BlockPos center, int radius) {
-            for (int x = -radius; x <= radius; x++) {
-                for (int z = -radius; z <= radius; z++) {
-                    if (Math.abs(x) == radius && Math.abs(z) == radius) continue;
-                    if (!base.stone(center, x, z)) return false;
-                }
+        @Override protected void loadAdditional(ValueInput input) {
+            super.loadAdditional(input);
+            depth = input.getIntOr("SpireDepth", 0);
+            depthChanged = true;
+            shape = null;
+        }
+
+        // A 17-wide interval always spans exactly two chunks. Do not retain or load chunks.
+        private SpireShape.Result measure(Level level) {
+            int left = (worldPosition.getX() - SpireShape.RANGE) >> 4;
+            int near = (worldPosition.getZ() - SpireShape.RANGE) >> 4;
+            var source = level.getChunkSource();
+            boolean dirty = shape == null;
+            for (int i = 0; i < 4; i++) {
+                var chunk = source.getChunkNow(left + i % 2, near + i / 2);
+                Object token = chunk == null ? null : ((NacreRevision) chunk).echoesOfTheVoidRevision();
+                if (token != revisions[i]) dirty = true;
+                revisions[i] = token;
             }
-            return true;
+            if (dirty) {
+                var chunks = new LevelChunk[4];
+                for (int i = 0; i < 4; i++) chunks[i] = source.getChunkNow(left + i % 2, near + i / 2);
+                var cursor = worldPosition.mutable();
+                shape = SpireShape.measure((x, down, z) -> {
+                    cursor.setWithOffset(worldPosition, x, -down, z);
+                    var chunk = chunks[((cursor.getX() >> 4) - left) + 2 * ((cursor.getZ() >> 4) - near)];
+                    return chunk != null && chunk.getBlockState(cursor).is(GardenContent.NACRE);
+                });
+            }
+            return shape;
         }
 
         static void tick(Level level, BlockPos pos, BlockState state, Core core) {
             long time = level.getGameTime();
             // Mounting a crystal changes the block state and wakes the core immediately.
-            if (core.initialized && state == core.last
-                    && ((time + pos.asLong()) % 4 != 0 || !state.getValue(MOUNTED))) return;
+            if (core.initialized && !core.depthChanged && state == core.last
+                    && (level.isClientSide() || (time + pos.asLong()) % 4 != 0 || !state.getValue(MOUNTED))) return;
             if (!level.isClientSide()) {
                 int power = state.getValue(MOUNTED) ? 15 - level.getBestNeighborSignal(pos) : 0;
-                int tier = power > 0 ? tier(level, pos) : 0;
+                var base = power > 0 ? core.measure(level) : null;
+                int tier = base == null ? 0 : base.tier();
+                int previousDepth = core.depth;
+                core.depth = tier == 0 ? 0 : base.depth();
                 var next = state.setValue(TIER, tier).setValue(POWER, tier == 0 ? 0 : power);
+                if (state == next && previousDepth != core.depth)
+                    level.sendBlockUpdated(pos, state, state, UPDATE_CLIENTS);
                 if (state != next) {
                     level.setBlock(pos, next, UPDATE_CLIENTS);
                     state = next;
@@ -170,8 +195,9 @@ final class GaleHeart extends BaseEntityBlock {
             if (tier == 0) WindSpire.remove(level, pos);
             else {
                 if (!core.initialized || core.last.getValue(TIER) != tier) core.activated = time;
-                WindSpire.update(level, pos, tier, state.getValue(POWER), core.activated);
+                WindSpire.update(level, pos, tier, state.getValue(POWER), core.activated, core.depth);
             }
+            core.depthChanged = false;
             core.initialized = true;
             core.last = state;
         }

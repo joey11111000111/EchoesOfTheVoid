@@ -152,6 +152,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
         systemProperty 'echoes.rematch', providers.gradleProperty('rematch').isPresent().toString()
         systemProperty 'echoes.dragonTrial', dragon.toString()
         systemProperty 'echoes.currentTrial', currents.toString()
+        systemProperty 'echoes.spireShape', providers.gradleProperty('spireShape').isPresent().toString()
         systemProperty 'echoes.spireTrial', spires.toString()
         if (spires && providers.gradleProperty('galleryFrom').isPresent()) {
             systemProperty 'echoes.galleryFrom', file('run-spires/saves/WindSpireUpdraft').absolutePath

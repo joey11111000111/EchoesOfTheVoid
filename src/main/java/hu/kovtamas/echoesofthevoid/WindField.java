@@ -6,7 +6,7 @@ import java.util.SplittableRandom;
 public final class WindField {
     public static final int SPACING = 368;
     public static final int INNER_GAP = 1024;
-    public static final int FLOOR = 12, CEILING = 235;
+    public static final int FLOOR = 0, CEILING = 235;
     static final int OFFSET_X = -160, OFFSET_Z = -48;
     private static final double TAU = 2 * Math.PI;
 
@@ -54,7 +54,6 @@ public final class WindField {
 
     public record Thermal(double x, double z, double slopeX, double slopeZ, double radius,
                           double lift, Life life, int floor) {
-        Thermal fromVoid() {return new Thermal(x,z,slopeX,slopeZ,radius,lift,life,0);}
         public double xAt(double y) { return x + (y - 110) * slopeX; }
         public double zAt(double y) { return z + (y - 110) * slopeZ; }
 

@@ -1,6 +1,14 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 31. · Nacre
+## Legfrissebb állapot · 2026. december 31. · Szabad Wind Spire
+
+Tamás elfogadta az egyirányú 9 Gravitite Shard → 1 Nacre receptet a táj megóvására és a [szabad építést](WIND-ROUTES.md) számlálóval. A Heart üres kézzel jobb kattintva állapotot mutat, a Crown levétele Shift + jobb kattintás. A szerver a négy érintett chunk változásjelét nézi, a szerkezetet Nacre változásakor vagy chunkcserekor számolja újra. A mélység külön jut el a kliensre, hogy azonos fokozaton is kövesse a torony tövét.
+
+A Wind Spire és Wind Bloom nem vizsgál mennyezetet, a Void Stream eleve folytatódott az akadályok után. A természetes Void Current mindig Y=0-ról indul, a korábbi terepmintavételt kivettük. A Gravitite számára csak a növekedés tényleges helyén szükséges levegő. A falak fizikailag megmaradnak.
+
+Sikerült az offline verifyFieldIndexTest, verifyWindFieldTest, build és a célzott `-PclientTests -PspireShape runClientGameTest`. A külön tesztvilágban működött a két Shard recept, a régi gyűrű, a Crown kezelése, a torony megszakítása, helyreállítása és az azonos fokozaton történő mélységváltás Glass tetővel. A régi mentés újranyitását, a farmot és a repülés érzetét ebben a körben nem próbáltuk. Következő kézi próbán a számláló és a tőből induló emelés a kérdés.
+
+## Előzmény · 2026. december 31. · Nacre
 
 A [hatodik hangpróba](BLOCK-REVIEW.md) gyémántszerű kristályból indul ki, mert a kitartott üveghang fémtálra emlékeztette Tamást. Az offline build sikerült. A 0.4.0-dev JAR mind a 20 különböző monó, 48 kHz-es Vorbis mintája egyezik a forrással, dekódolva egyik sem éri el a kivezérlési határt. Játékot nem indítottunk. Következő lépés a hangérzet visszajelzése és a két nyitott terv egyeztetése.
 

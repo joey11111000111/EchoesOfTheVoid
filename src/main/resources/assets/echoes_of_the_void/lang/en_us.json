@@ -1,4 +1,8 @@
 {
+  "echoes_of_the_void.spire.progress": "Wind Spire %1$s  •  Nacre %2$s / %3$s",
+  "echoes_of_the_void.spire.max": "Wind Spire %1$s  •  Nacre %2$s / %3$s  •  Max",
+  "echoes_of_the_void.spire.crown": "Wind Spire %1$s  •  Nacre %2$s / %3$s  •  Crown required",
+  "echoes_of_the_void.spire.off": "Wind Spire %1$s  •  Nacre %2$s / %3$s  •  Redstone off",
   "enchantment.echoes_of_the_void.night_vision": "Night Vision",
   "key.echoes_of_the_void.zoom": "Echo Lens zoom",
   "enchantment.echoes_of_the_void.updraft": "Updraft",

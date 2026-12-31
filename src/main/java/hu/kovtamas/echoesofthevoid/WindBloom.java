@@ -49,41 +49,30 @@ final class WindBloom extends BaseEntityBlock {
         static Supplier<Vec3> camera = () -> null;
         private final Vec3 source;
         private ArrayList<ItemEntity> items;
-        private AABB bounds;
-        private int height = -1;
+        private final AABB bounds;
 
         Current(BlockPos pos, BlockState state) {
             super(GardenContent.CURRENT, pos, state);
             source = Vec3.atBottomCenterOf(pos.above());
+            bounds = AABB.ofSize(source.add(0, HEIGHT / 2.0, 0), RADIUS * 2, HEIGHT, RADIUS * 2);
         }
 
         Vec3 nearestPoint(Vec3 listener) {
-            if (height < 2) return null;
-            return new Vec3(source.x, Math.clamp(listener.y, source.y, source.y + height), source.z);
+            return new Vec3(source.x, Math.clamp(listener.y, source.y, source.y + HEIGHT), source.z);
         }
 
         double distanceToSqr(Vec3 listener) {
-            if (height < 2) return Double.POSITIVE_INFINITY;
-            return listener.distanceToSqr(source.x, Math.clamp(listener.y, source.y, source.y + height), source.z);
+            return listener.distanceToSqr(source.x, Math.clamp(listener.y, source.y, source.y + HEIGHT), source.z);
         }
 
         static boolean supports(ServerPlayer player) {
             var pos = LAST_BLOOM.get(player);
             return pos != null && player.getY() >= pos.getY()+1 && player.getY() < pos.getY()+1+HEIGHT
                     && player.level().isLoaded(pos) && player.level().getBlockEntity(pos) instanceof Current wind
-                    && wind.height >= 2 && player.getY() < wind.source.y + wind.height && wind.inside(player);
+                    && wind.inside(player);
         }
 
         static void tick(Level level, BlockPos pos, BlockState state, Current wind) {
-            // Stagger obstruction checks. A solid lid switches off the whole current.
-            if (wind.height < 0 || (level.getGameTime() + pos.asLong()) % 10 == 0) {
-                int height = WindSpire.openHeight(level, pos, HEIGHT);
-                if (wind.height != height) {
-                    wind.height = height;
-                    wind.bounds = AABB.ofSize(wind.source.add(0, height / 2.0, 0), RADIUS * 2, height, RADIUS * 2);
-                }
-            }
-            if (wind.height < 2) return;
             if (level.isClientSide()) {
                 var eye = camera.get();
                 // Glow particles bypass the vanilla range limiter. Bound the work on large gardens.
@@ -128,7 +117,7 @@ final class WindBloom extends BaseEntityBlock {
 
         private void lift(Entity e, double speed, double gravity) {
             var v = e.getDeltaMovement();
-            double remaining = source.y + height - 1.5 - e.getY();
+            double remaining = source.y + HEIGHT - 1.5 - e.getY();
             double target = Math.min(speed, remaining * 0.18);
             // Ease into a hover near the crest. Never remove forward momentum.
             double vertical = Math.max(-0.22, v.y + Math.clamp((target - v.y) * 0.38, -0.1, 0.19) + gravity);
@@ -140,7 +129,7 @@ final class WindBloom extends BaseEntityBlock {
             var random = level.getRandom();
             double angle = level.getGameTime() * 0.18 + source.x;
             for (int n = 0; n < 2; n++) {
-                double h = n == 0 ? 0.04 : random.nextDouble() * height;
+                double h = n == 0 ? 0.04 : random.nextDouble() * HEIGHT;
                 double r = 0.3 + random.nextDouble() * 1.25;
                 double a = angle + Math.PI * n + h * 0.4;
                 if (n == 0 && random.nextBoolean()) continue;

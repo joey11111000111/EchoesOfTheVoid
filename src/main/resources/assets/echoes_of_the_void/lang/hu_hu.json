@@ -1,4 +1,8 @@
 {
+  "echoes_of_the_void.spire.progress": "Széltorony %1$s  •  Gyöngyház %2$s / %3$s",
+  "echoes_of_the_void.spire.max": "Széltorony %1$s  •  Gyöngyház %2$s / %3$s  •  Maximum",
+  "echoes_of_the_void.spire.crown": "Széltorony %1$s  •  Gyöngyház %2$s / %3$s  •  Korona szükséges",
+  "echoes_of_the_void.spire.off": "Széltorony %1$s  •  Gyöngyház %2$s / %3$s  •  Redstone kikapcsolta",
   "enchantment.echoes_of_the_void.night_vision": "Éjjellátás",
   "key.echoes_of_the_void.zoom": "Visszhanglencse nagyítása",
   "enchantment.echoes_of_the_void.updraft": "Feláramlás",

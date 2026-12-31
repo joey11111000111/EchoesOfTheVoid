@@ -81,6 +81,10 @@ public final class EndSmokeTest implements FabricClientGameTest {
             EternalTrial.run(context);
             return;
         }
+        if (Boolean.getBoolean("echoes.spireShape")) {
+            SpireTrial.shape(context);
+            return;
+        }
         if (Boolean.getBoolean("echoes.spireTrial")) {
             SpireTrial.run(context);
             return;

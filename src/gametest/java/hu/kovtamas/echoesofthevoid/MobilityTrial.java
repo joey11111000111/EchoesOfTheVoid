@@ -25,12 +25,12 @@ public final class MobilityTrial {
         });
     }
 
-    public static boolean matchesSpireBase(Level level, BlockPos heart, int tier) {
+    public static boolean matchesSpireBase(Level level, BlockPos heart, int tier, int depth) {
         for (var column : WindSpire.columns(level)) {
             if (!column.pos().equals(heart)) continue;
             if (column.tier() != tier || tier == 0) return false;
             // Sample beside the widest foundation, inside the full-strength radius.
-            var base = Vec3.atBottomCenterOf(heart.below(tier - 1)).add(6, 0, 0);
+            var base = Vec3.atBottomCenterOf(heart.below(depth)).add(6, 0, 0);
             return column.strength(base) > .99 && column.strength(base.add(0,-.001,0)) == 0;
         }
         return tier == 0;
