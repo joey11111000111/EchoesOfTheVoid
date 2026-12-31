@@ -2,7 +2,7 @@
 
 Tamás a következő fejezet előtt szeretné lezárni a kiinduló 25 blokkot. Mi hiányozna, ha kivennénk egyet? A táj olvashatósága és az építési lehetőség is érték. Csak a már működő szerepeket számítjuk. A hangjavaslatokat is a helyi ACE Music modellel készítjük. Játékindítás nélkül, körönként közös képpel és lépésmintákkal dolgozunk.
 
-## 1. Kőzetek és építőanyagok · ötödik változat
+## 1. Kőzetek és építőanyagok · hatodik változat
 
 Tamás angolul játszik. Az angol játékbeli neveket használjuk. Az Abyssal Shale és a vanilla Deepslate két különböző blokk. Az öt megmaradt blokk önmagát adja bontáskor és egyik sem vesz részt közvetlen barkácsreceptben.
 
@@ -12,12 +12,18 @@ Tamás angolul játszik. Az angol játékbeli neveket használjuk. Az Abyssal Sh
 | 02 Abyssal Shale | A sötét tartók és alsó réteg megkülönböztetéséhez marad. Rövid törésvonalak és palarétegek készültek | A kevésbé fás B lépés bekerült |
 | 03 Strandstone | A vízvonal és épületszegélyek kedvelt textúrája és 3-as fénye maradt, az elfogadott hang bekerült | Lezárva |
 | 04 Reefstone | A Sky Kelp alatti zöld kőzet csákánnyal bányászható. A második minta túl szemcsés volt, ezért szélesebb zöld rétegek és kevés mélyedés váltották fel | Tamás elfogadta a réteges textúrát. A B lépést játékban túl halknak találta, ezért a Strandstone szintjére emeltük |
-| 05 Nacre | Kerti ágak, világos berakások és Wind Spire alapanyag. Maradt a hullám, finom türkiz és rózsaszín fényekkel. Tamás elfogadta a textúrát, a lépést túl tompának találta | A negyedik változatban is maradt csontos koppanás. Az ötödik változat véleményezésre vár |
+| 05 Nacre | Kerti ágak, világos berakások és Wind Spire alapanyag. Maradt az elfogadott hullámos textúra, finom türkiz és rózsaszín fényekkel. Tamás gyémántszerű kristálynak tekinti | Az ötödik hang fémtálra emlékeztetett. A hatodik véleményezésre vár |
 | 06 Aetherstone | Kivezetve. Egyetlen szerepét átveszi a Nacre, így a zavaróan ismétlődő minta, a köztes recept és a külön tárgy megszűnik | Nincs további hang- vagy textúraterv |
 
 A Wind Spire összesen 12, 57 vagy 134 Nacre-t igényel. A korábbi recept fele End Stone volt, így az új anyagigény nőtt. A régi blokk- és tárgyazonosító Fabric-alias, a tényleges betöltés nincs kipróbálva. A 01, 02 és 04 második hangjavaslatát Tamás válasza alapján elfogadottnak vettük.
 
-A Nacre legújabb hangpárjai az out/block-review/01/glass/compare.wav fájlban hallhatók a lépés, lerakás és törés sorrendjében, mindig előbb az előző, utána az új. A helyi ACE Music 43501 és 43502 kitartott üveghangjaiból készült az öt esemény 20 mintája. A tompa koppanás miatt kimaradt a mély réteg, az indítás lágyabb, a hangerő közel azonos.
+### Hatodik próba
+
+A helyi ACE Music 43601–43604 mintái gyémántfelületen tett lépésekből, csiszolt gyémántok ütközéséből, hasadásból és apró gyémántok leejtéséből indultak ki. A fémes utózengés miatt rövidre vágtuk a csillanást. Az out/block-review/01/diamond/diamond.wav sorrendje step, place, hit, break, fall. A compare.wav a lépést, lerakást és törést páronként mutatja, előbb az ötödik, majd a hatodik változattal.
+
+### Ötödik próba
+
+Az out/block-review/01/glass/compare.wav a helyi ACE Music 43501 és 43502 kitartott üveghangjaiból készült változatot őrzi.
 
 ### Negyedik próba
 

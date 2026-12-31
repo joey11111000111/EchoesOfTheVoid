@@ -1,6 +1,12 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 29. · Bontás lebegés közben
+## Legfrissebb állapot · 2026. december 31. · Nacre
+
+A [hatodik hangpróba](BLOCK-REVIEW.md) gyémántszerű kristályból indul ki, mert a kitartott üveghang fémtálra emlékeztette Tamást. Az offline build sikerült. A 0.4.0-dev JAR mind a 20 különböző monó, 48 kHz-es Vorbis mintája egyezik a forrással, dekódolva egyik sem éri el a kivezérlési határt. Játékot nem indítottunk. Következő lépés a hangérzet visszajelzése és a két nyitott terv egyeztetése.
+
+Tamás a táj megóvására 9 Gravitite Shard → 1 Nacre receptet vetett fel. A 3×3-as minta szabad, a 2×2-es Tideglass. Újra nyitott a Wind Spire alakja is. Javaslat az egyedi, összefüggő Nacre építmény megtartott 12/57/134 küszöbökkel és az akadályig működő feláramlással, hogy a Gravitite farmok használhatók maradjanak. A régi építmények támogatása külön ellenőrzendő, mert az első fokozat gyűrűje nem ér a Heart of the Wind Spire blokkhoz. A receptek és a szerkezet szabályai még változatlanok.
+
+## Előzmény · 2026. december 29. · Bontás lebegés közben
 
 Tamás építkezés közben a talajon megszokott bontási sebességet szeretné. A Player.getDestroySpeed egyetlen onGround ellenőrzésénél mindkét oldalon kihagyjuk az öttel osztást, ha a Sky Anchor tartja a játékost. A valódi talajérintés, a víz, a szerszámok, a hatások és a párbaj szabályai változatlanok. A [Nacre](BLOCK-REVIEW.md) ötödik hangpróbája lágyabb indítású, a korábbi mély koppanás nélkül.
 
