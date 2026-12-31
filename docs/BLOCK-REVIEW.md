@@ -2,9 +2,9 @@
 
 Tamás a következő fejezet előtt szeretné lezárni a kiinduló 25 blokkot. Mi hiányozna, ha kivennénk egyet? A táj olvashatósága és az építési lehetőség is érték. Csak a már működő szerepeket számítjuk. A hangjavaslatokat is a helyi ACE Music modellel készítjük. Játékindítás nélkül, körönként közös képpel és lépésmintákkal dolgozunk.
 
-## 1. Kőzetek és építőanyagok · hatodik változat
+## 1. Kőzetek és építőanyagok · hetedik változat
 
-Tamás angolul játszik. Az angol játékbeli neveket használjuk. Az Abyssal Shale és a vanilla Deepslate két különböző blokk. Az öt megmaradt blokk önmagát adja bontáskor és egyik sem vesz részt közvetlen barkácsreceptben.
+Tamás angolul játszik. Az angol játékbeli neveket használjuk. Az Abyssal Shale és a vanilla Deepslate két különböző blokk. Az öt megmaradt blokk önmagát adja bontáskor és a Nacre kilenc Gravitite Shardból is elkészíthető.
 
 | Blokk | Döntés és indok | Nyitott kérdés |
 |---|---|---|
@@ -12,10 +12,14 @@ Tamás angolul játszik. Az angol játékbeli neveket használjuk. Az Abyssal Sh
 | 02 Abyssal Shale | A sötét tartók és alsó réteg megkülönböztetéséhez marad. Rövid törésvonalak és palarétegek készültek | A kevésbé fás B lépés bekerült |
 | 03 Strandstone | A vízvonal és épületszegélyek kedvelt textúrája és 3-as fénye maradt, az elfogadott hang bekerült | Lezárva |
 | 04 Reefstone | A Sky Kelp alatti zöld kőzet csákánnyal bányászható. A második minta túl szemcsés volt, ezért szélesebb zöld rétegek és kevés mélyedés váltották fel | Tamás elfogadta a réteges textúrát. A B lépést játékban túl halknak találta, ezért a Strandstone szintjére emeltük |
-| 05 Nacre | Kerti ágak, világos berakások és Wind Spire alapanyag. Maradt az elfogadott hullámos textúra, finom türkiz és rózsaszín fényekkel. Tamás gyémántszerű kristálynak tekinti | Az ötödik hang fémtálra emlékeztetett. A hatodik véleményezésre vár |
+| 05 Nacre | Kerti ágak, világos berakások és Wind Spire alapanyag. Maradt az elfogadott hullámos textúra, finom türkiz és rózsaszín fényekkel. Tamás gyémántszerű kristálynak tekinti | Az ötödik hang fémtálra emlékeztetett. A hatodik gyémántszerű volt, de túl aprónak hatott. A hetedik véleményezésre vár |
 | 06 Aetherstone | Kivezetve. Egyetlen szerepét átveszi a Nacre, így a zavaróan ismétlődő minta, a köztes recept és a külön tárgy megszűnik | Nincs további hang- vagy textúraterv |
 
 A Wind Spire összesen 12, 57 vagy 134 Nacre-t igényel. A korábbi recept fele End Stone volt, így az új anyagigény nőtt. A régi blokk- és tárgyazonosító Fabric-alias, a tényleges betöltés nincs kipróbálva. A 01, 02 és 04 második hangjavaslatát Tamás válasza alapján elfogadottnak vettük.
+
+### Hetedik próba
+
+Tamás szerint a hatodik hang kis gyémántdarabokhoz illik. A tömb súlyához a helyi ACE Music 43801–43803 felvételeiből mélyebb ütés, lépés és hasadás társul a lelassított hatodik próbához. Az out/block-review/01/mass/mass.wav sorrendje step, place, hit, break, fall. A compare.wav lépés, lerakás és törés páronként, először a hatodik, majd a hetedik változat.
 
 ### Hatodik próba
 

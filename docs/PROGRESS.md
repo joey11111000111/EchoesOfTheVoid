@@ -1,6 +1,10 @@
 # Fejlesztési állapot
 
-## Legfrissebb állapot · 2026. december 31. · Szabad Wind Spire
+## Legfrissebb állapot · 2026. december 31. · Tömör Nacre
+
+A [hetedik változat](BLOCK-REVIEW.md) a gyémánttömb súlyát erősíti, mert Tamás a hatodikban apró darabokat hallott. Az offline build, verifyFieldIndexTest és verifyWindFieldTest sikerült. A JAR-ban 20 különböző monó, 48 kHz-es, túlvezérlés nélküli Nacre mintát és mindkét nyelv számlálóját ellenőriztük. A végleges keverést játékban még nem hallgattuk meg. Tamás hangvisszajelzése után jöhet a kristályok és üvegek köre.
+
+## Előzmény · 2026. december 31. · Szabad Wind Spire
 
 Tamás elfogadta az egyirányú 9 Gravitite Shard → 1 Nacre receptet a táj megóvására és a [szabad építést](WIND-ROUTES.md) számlálóval. A Heart üres kézzel jobb kattintva állapotot mutat, a Crown levétele Shift + jobb kattintás. A szerver a négy érintett chunk változásjelét nézi, a szerkezetet Nacre változásakor vagy chunkcserekor számolja újra. A mélység külön jut el a kliensre, hogy azonos fokozaton is kövesse a torony tövét.
 
